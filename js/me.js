@@ -5,10 +5,10 @@ var ui=OR.ui,E=OR.esc;
 OR.name=function(){return String(OR.me().name||'').trim()};
 /* פנייה בשם: "בוקר טוב, דוד" */
 OR.withName=function(t){var n=OR.name();return n?t.replace(/[.!]?$/,'')+', '+n:t};
-var LIFE=[['single','רווק','רווקה'],['married','נשוי','נשואה'],['widowed','אלמן','אלמנה'],['divorced','גרוש','גרושה'],['','לא לציין','לא לציין']];
+var LIFE=[['single','רווק','רווקה'],['married','נשוי','נשואה'],['','לא לציין','לא לציין']];
 OR.lifeName=function(m){m=m||OR.me();var x=LIFE.filter(function(l){return l[0]&&l[0]===m.life})[0];return x?(m.g==='f'?x[2]:x[1]):''};
 OR.lifeForm=function(o){var f=o.g==='f';return '<label for="myname">איך לקרוא לך? <small>לא חובה</small></label><input type="text" id="myname" maxlength="24" autocomplete="given-name" placeholder="שם פרטי" value="'+E(o.name||'')+'">'+
- '<h3 class="lfh">מצב משפחתי <small>לא חובה</small></h3>'+'<div class="lifeseg">'+ui.seg('life',LIFE.map(function(x){return [x[0]||'none',f?x[2]:x[1]]}),o.life||'none')+'</div>'+
+ '<h3 class="lfh">רווק או נשוי? <small>לא חובה. רק כדי להתאים את התפילות והברכות</small></h3>'+'<div class="lifeseg">'+ui.seg('life',LIFE.map(function(x){return [x[0]||'none',f?x[2]:x[1]]}),o.life||'none')+'</div>'+
  (o.life!=='single'?'<label class="sw"><span>יש ילדים בבית</span><input type="checkbox" id="mykids"'+(o.kids?' checked':'')+'></label>':'')+
  '<p class="sub" style="margin-top:9px;font-size:14.5px;color:var(--ink2)">הסיפורים, הברכות וסדר היום מתאימים את עצמם. הפרטים נשארים רק במכשיר הזה.</p>'};
 /* עורך משותף למסך הכניסה ולהגדרות */
