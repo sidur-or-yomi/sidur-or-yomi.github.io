@@ -10,7 +10,7 @@ function fem(){return me().g==='f'}
 function groups(){
  var f=fem(),chabad=OR.art&&OR.art.lookKey&&OR.art.lookKey(me().father)==='chabad';
  return [
-  ['תפילה',[['wake','מודה אני וברכות השחר','לפתוח את היום בתודה'],f?null:['tefillin','תפילין','כל יום חול'],['shacharit',f?'תפילת הבוקר':'שחרית',''],['mincha','מנחה',''],['arvit','ערבית',''],['bed','קריאת שמע שעל המיטה','לסגור את היום']].filter(Boolean)],
+  ['תפילה',[['wake','מודה אני וברכות השחר','לפתוח את היום בתודה'],f?null:['tefillin','תפילין','כל יום חול'],['shacharit',f?'תפילת הבוקר':'שחרית',''],['mincha','מנחה',''],['arvit','ערבית',''],f?null:['me:minyan','אני מתפלל במניין','הסידור ייפתח עם קדיש, ברכו וחזרת הש״ץ, בלי לשאול כל פעם'],['bed','קריאת שמע שעל המיטה','לסגור את היום']].filter(Boolean)],
   ['לימוד',chabad?[['t:chitas','חומש, תהילים ותניא','השיעור היומי']]:[['t:halacha','הלכה יומית','הלכה אחת קצרה ביום'],['t:mikra','שניים מקרא ואחד תרגום','פרשת השבוע, עלייה ביום'],['t:mishna','משנה יומית','שתי משניות ביום'],['t:daf','הדף היומי','דף גמרא ביום'],['iyun','סוגיה בעיון','סוגיה אחת ביום, במקומה בגמרא. הדף שלי יהיה לימוד, בלי סיפורים'],['t:tehillim','תהילים יומי','לפי ימי החודש']]],
   ['לב',[['moment','רגע של אמונה','סיפור קצר וחיזוק, דקה ביום'],['home',f?'תפילה אישית':'תפילה מהלב','במילים שלי'],['hitbodedut','התבודדות','לדבר עם בורא עולם במילים שלי']]],
   f?['הבית',[['candles','הדלקת נרות','בערב שבת'],['challah','הפרשת חלה','ביום שישי']]]:null
@@ -30,12 +30,12 @@ OR.mine={
  level:function(){var m=OR.mine.get();if(!m)return 'steady';var t=tracks(),nt=Object.keys(t).filter(function(k){return t[k]}).length,np=['shacharit','mincha','arvit'].filter(function(k){return m[k]}).length,n=OR.mine.count();
   return n<=2&&!nt&&np<2?'light':np===3&&nt>=1||n>=7?'full':'steady'}
 };
-function row(x){var k=x[0],tr=/^t:/.test(k),id=tr?k.slice(2):k,m=OR.mine.get()||{},on=tr?(id==='chitas'?!!m.chitas:!!tracks()[id]):!!m[id];
+function row(x){var k=x[0],tr=/^t:/.test(k),id=tr?k.slice(2):k,m=OR.mine.get()||{},on=k==='me:minyan'?!!OR.me().minyan:tr?(id==='chitas'?!!m.chitas:!!tracks()[id]):!!m[id];
  return '<label class="sw"><span><b style="font-weight:650">'+E(x[1])+'</b>'+(x[2]?'<br><small>'+E(x[2])+'</small>':'')+'</span><input type="checkbox" data-mine="'+k+'"'+(on?' checked':'')+'></label>'}
 function body(){return '<p class="mi-in">'+OR.T('בחר','בחרי')+' מה '+OR.T('אתה רוצה','את רוצה')+' לעשות כל יום. רק זה יופיע ב״דרך של היום״. אפשר להתחיל מדבר אחד קטן, ולהוסיף כשרוצים.</p>'+
  groups().map(function(g){return '<h3 class="mi-h">'+E(g[0])+'</h3><div class="mi-g">'+g[1].map(row).join('')+'</div>'}).join('')+
  '<div class="mi-f">'+ui.b('minedone','שמרתי','btn')+'<small>נשמר רק במכשיר הזה. אפשר לשנות בכל רגע.</small></div>'}
-function set(k,on){var m=Object.assign({},OR.mine.get()||{});
+function set(k,on){if(k==='me:minyan'){OR.setMe({minyan:!!on});return}var m=Object.assign({},OR.mine.get()||{});
  if(/^t:/.test(k)){var id=k.slice(2);if(id==='chitas'){if(on)m.chitas=1;else delete m.chitas}else{var t=Object.assign({},tracks());if(on)t[id]=1;else delete t[id];St.set('learn.mine',t)}}
  else if(on)m[k]=1;else delete m[k];
  St.set('mine',m)}
