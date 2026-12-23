@@ -93,7 +93,9 @@ var blobs={};
 /* בתצוגה מקדימה הציורים מגיעים באריזה אחת. באפליקציה עצמה אלה קבצים רגילים */
 var U=OR.url=function(p){var b=OR.bundle;if(!b||!b[p])return p;if(!blobs[p]){var r=atob(b[p]),u=new Uint8Array(r.length),i;for(i=0;i<u.length;i++)u[i]=r.charCodeAt(i);blobs[p]=URL.createObjectURL(new Blob([u],{type:'image/webp'}));b[p]=1}return blobs[p]};
 /* הציור הקבוע של קהילה: כל אחת מקבלת ציור משלה מתוך עולם הבית */
-A.face=function(id){var L=LOOKS[A.lookKey(id)],c=OR.community&&OR.community(id);if(c&&c.pic)return c.pic;if(LOOKS[id]||MAIN[id])return L.p;var a=L.more;return a[hash(id)%a.length]};
+/* לחצרות החסידות יש ציור משלהן: המקום, לא האדם */
+var COURT={breslov:1,chabad:1,gur:1,belz:1,vizhnitz:1,satmar:1,sanz:1,bobov:1,karlin:1,slonim:1};
+A.face=function(id){if(COURT[id])return 'court-'+id;var L=LOOKS[A.lookKey(id)],c=OR.community&&OR.community(id);if(c&&c.pic)return c.pic;if(LOOKS[id]||MAIN[id])return L.p;var a=L.more;return a[hash(id)%a.length]};
 var MAIN={morocco:1,tunisia:1,egypt:1,iraq:1,kurdistan:1,syria:1,iran:1,bukhara:1,caucasus:1,yemen:1,ethiopia:1,india:1,turkey:1,italy:1,jerusalem:1,yekke:1,litvak:1,poland:1,hungary:1,russia:1,breslov:1,chabad:1,gur:1,belz:1,religious:1};
 A.pic=function(k,o){o=o||{};return '<img class="pic '+(o.cls||'')+'" src="'+U('img/'+(o.small?'t':'p')+'/'+k+'.webp')+'" alt="'+OR.esc(o.alt||'')+'"'+(o.eager?'':' loading="lazy"')+' decoding="async">'};
 /* סמל מצויר קטן על רקע שקוף: img/i */
