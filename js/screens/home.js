@@ -134,7 +134,9 @@ OR.act.dayopen=function(){OR.store.set('dayopen',!OR.store.get('dayopen',false))
 /* ---------- הבית שלי ---------- */
 var side='father';
 function hilulot(d,ids){var h=OR.sets.hilulot;if(!h)return [];var out=[],i;for(i=0;i<9&&out.length<4;i++){var x=E().day(E().add(d.iso,i));h.on(x).forEach(function(r){if(ids&&!(r.c||[]).some(function(c){return ids[c]}))return;out.push({r:r,in:i,d:x})})}return out}
-OR.family=function(id){var c=OR.sets.communities,o={},x=c&&c.byId[id];if(!x)return o;o[id]=1;c.list.forEach(function(y){if(y.parent===id)o[y.id]=1});if(x.parent)o[x.parent]=1;return o};
+/* הבית של אבא כולל גם את החסידות שנבחרה בנפרד (me.court) */
+OR.family=function(id){var c=OR.sets.communities,o={},me=OR.me();function add(i){var x=c&&c.byId[i];if(!x)return;o[i]=1;c.list.forEach(function(y){if(y.parent===i)o[y.id]=1});if(x.parent)o[x.parent]=1;if(x.group==='hasidut')o.hasid=1}
+ add(id);if(id&&id===me.father&&me.court)add(me.court);return o};
 /* גדולי הבית: רק מי שבאמת מהבית, לפי הרשימה של הקהילה. רבותינו שכל ישראל לומדים מהם אינם נספרים לבית אחד */
 OR.greats=function(id){var c=OR.community(id),P=OR.sets.people,s={},o=[];if(!c||!P)return o;function add(p){if(p&&!s[p.id]){s[p.id]=1;o.push(p)}}(c.greats||c.sages||[]).forEach(function(i){add(P.byId[i])});P.list.forEach(function(p){if(p.lvl>1&&/^(acharonim|recent)$/.test(p.era)&&(p.c||[]).indexOf(id)>=0&&(p.c||[]).length<5)add(p)});return o};
 function house(n,d){
