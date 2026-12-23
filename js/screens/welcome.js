@@ -28,7 +28,7 @@ function page(){
  var L=A.look(pick.father||'eretz'),x=com().byId[pick.father],h=x&&x.hello||{},b='',t='',s='',next='הלאה';
  if(step===0){t='ברוכים הבאים';s='סידור, תהילים, פרדס ודור דור. הכול במקום אחד.';
   b='<h1>למי הסידור?</h1><p class="lead">התפילות, סדר היום והסיפורים מסתדרים לפי זה. ממלאים רק פעם אחת, וזה נשמר במכשיר.</p><div class="two">'+ui.b('wm:m',ui.pi('tefillin',56)+'<span>גבר</span>',pick.g==='m'?'on':'','',' aria-pressed="'+(pick.g==='m')+'"')+ui.b('wm:f',ui.pi('candles',56)+'<span>אישה</span>',pick.g==='f'?'on':'','',' aria-pressed="'+(pick.g==='f')+'"')+'</div>'+
-  '<h2>באיזו עיר?</h2><input type="search" id="wcq" placeholder="כותבים אות ראשונה, למשל נ" aria-label="חיפוש עיר" autocomplete="off" style="margin-bottom:8px"><div id="wcr" class="chips" style="margin-bottom:8px"></div><select id="wcity" aria-label="עיר">'+(pick.city?'':'<option value="" selected disabled>לבחור עיר</option>')+cities(pick.city)+'</select><p class="lead" style="margin-top:7px;font-size:14.5px">לפיה מחושבים זמני היום. אפשר לשנות תמיד.</p><div id="lf" class="lf"></div>'}
+  '<h2>באיזו עיר?</h2><input type="search" id="wcq" placeholder="בוחרים עיר, או כותבים אות ראשונה" aria-label="עיר" autocomplete="off"><div id="wcr" class="chips" style="margin-top:8px;max-height:176px;overflow:auto"></div><select id="wcity" hidden style="display:none" aria-label="עיר">'+(pick.city?'':'<option value="" selected disabled>לבחור עיר</option>')+cities(pick.city)+'</select><p class="lead" style="margin-top:7px;font-size:14.5px">לפיה מחושבים זמני היום. אפשר לשנות תמיד.</p><div id="lf" class="lf"></div>'}
  if(step===1){t=x?x.n:'הבית שלי';s=x?(h.shabbat||x.intro||''):'';
   b='<h1>מה המנהג של בית אבא?</h1><p class="lead">לפיו נקבעים הנוסח, המנהגים, ההילולות והסיפורים.</p>'+tiles('father')+court();
   if(x&&rites().length>1)b+='<h2>לפי איזה סידור מתפללים?</h2>'+ui.seg('wr',rites().map(function(r){return [r,OR.rites[r]]}),pick.rite);
@@ -40,8 +40,10 @@ function page(){
 }
 function ready(){return step===0?!!pick.g&&!!pick.city:step===1?!!pick.father:true}
 function draw(keep){var y=scrollY;OR.theme({g:pick.g||'m',father:pick.father||'eretz'});OR.$('#app').innerHTML=page();window.scrollTo(0,keep?y:0);bind();if(!keep){var h=OR.$('#app h1');h.tabIndex=-1;h.focus({preventScroll:true})}}
-function bind(){var lf=OR.$('#lf');if(lf)OR.lifeEdit(lf,pick);var s=OR.$('#wcity');if(s)s.onchange=function(){pick.city=s.value;draw(true)};var cq=OR.$('#wcq'),cr=OR.$('#wcr');if(cq&&cr&&s){cq.oninput=function(){var v=cq.value.trim(),C=OR.engine.cities,l=!v?[]:C.filter(function(c){return c.n.indexOf(v)===0}).concat(C.filter(function(c){return c.n.indexOf(v)>0})).slice(0,8);
-  cr.innerHTML=l.map(function(c){return '<button type="button" class="chip'+(c.id===pick.city?' on':'')+'" data-c="'+c.id+'">'+OR.esc(c.n)+'</button>'}).join('');if(l[0]){s.value=l[0].id;pick.city=l[0].id}};
+function bind(){var lf=OR.$('#lf');if(lf)OR.lifeEdit(lf,pick);var s=OR.$('#wcity');if(s)s.onchange=function(){pick.city=s.value;draw(true)};var cq=OR.$('#wcq'),cr=OR.$('#wcr');if(cq&&cr&&s){var C=OR.engine.cities,cn=function(){var c=C.filter(function(x){return x.id===pick.city})[0];return c?c.n:''},show=function(v){var l=!v?C.slice().sort(function(a,b){return a.n.localeCompare(b.n,'he')}):(function(){var a=C.filter(function(c){return c.n.indexOf(v)===0});if(!a.length)a=C.filter(function(c){return c.n.indexOf(v)>0});return a.sort(function(x,y){return x.n.localeCompare(y.n,'he')})})();
+   cr.innerHTML=l.map(function(c){return '<button type="button" class="chip'+(c.id===pick.city?' on':'')+'" data-c="'+c.id+'">'+OR.esc(c.n)+'</button>'}).join('');return l};
+  cq.value=cn();cq.onfocus=function(){cq.select();show('')};
+  cq.oninput=function(){var l=show(cq.value.trim());if(l.length===1){s.value=l[0].id;pick.city=l[0].id;show(cq.value.trim())}};
   cr.onclick=function(e){var b=e.target.closest('[data-c]');if(!b)return;pick.city=b.getAttribute('data-c');s.value=pick.city;draw(true)};
   cq.onkeydown=function(e){if(e.key==='Enter'&&pick.city){e.preventDefault();draw(true)}}}var on=document.querySelector('.chips.line .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
 /* כניסה מיידית: לחיצה אחת על הנוסח, וכל השאר אפשר אחר כך */
