@@ -20,7 +20,7 @@ function rites(){var x=com().byId[pick.father]||{},r=x.rites||['edot'];return x.
 function page(){
  var L=A.look(pick.father||'eretz'),x=com().byId[pick.father],h=x&&x.hello||{},b='',t='',s='',next='הלאה';
  if(step===0){t='ברוכים הבאים';s='סידור, תהילים, פרדס ודור דור. הכול במקום אחד.';
-  b='<h1>למי הסידור?</h1><p class="lead">התפילות, סדר היום והסיפורים מסתדרים לפי זה.</p><div class="two">'+ui.b('wm:m',ui.pi('tefillin',56)+'<span>גבר</span>',pick.g==='m'?'on':'','',' aria-pressed="'+(pick.g==='m')+'"')+ui.b('wm:f',ui.pi('candles',56)+'<span>אישה</span>',pick.g==='f'?'on':'','',' aria-pressed="'+(pick.g==='f')+'"')+'</div>'+
+  b='<h1>למי הסידור?</h1><p class="lead">התפילות, סדר היום והסיפורים מסתדרים לפי זה. ממלאים רק פעם אחת, וזה נשמר במכשיר.</p><div class="two">'+ui.b('wm:m',ui.pi('tefillin',56)+'<span>גבר</span>',pick.g==='m'?'on':'','',' aria-pressed="'+(pick.g==='m')+'"')+ui.b('wm:f',ui.pi('candles',56)+'<span>אישה</span>',pick.g==='f'?'on':'','',' aria-pressed="'+(pick.g==='f')+'"')+'</div>'+
   '<h2>באיזו עיר?</h2><select id="wcity" aria-label="עיר">'+(pick.city?'':'<option value="" selected disabled>לבחור עיר</option>')+cities(pick.city)+'</select><p class="lead" style="margin-top:7px;font-size:14.5px">לפיה מחושבים זמני היום. אפשר לשנות תמיד.</p><div id="lf" class="lf"></div>'}
  if(step===1){t=x?x.n:'הבית שלי';s=x?(h.shabbat||x.intro||''):'';
   b='<h1>מה המנהג של בית אבא?</h1><p class="lead">לפיו נקבעים הנוסח, המנהגים, ההילולות והסיפורים.</p>'+tiles('father');
