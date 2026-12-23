@@ -53,7 +53,7 @@ OR.use={hit:function(k,t){if(!k||/^(shacharit|mincha|arvit|morning|prep|bed|musa
  top:function(skip){var u=St.get('use',{}),b=null;Object.keys(u).forEach(function(k){if(skip.indexOf('pray/'+k)<0&&u[k].n>=3&&u[k].t&&(!b||u[k].n>u[b].n))b=k});return b?{k:b,t:u[b].t,n:u[b].n}:null}};
 /* ---------- הכלים של הסידור, עם ציור לכל אחד ---------- */
 var TOOLS=[
- ['maaser','sheaf','מחשבון המעשר שלי','כמה להפריש, וכמה כבר נתתי'],
+ ['maaser','tool-maaser','מחשבון המעשר שלי','כמה להפריש, וכמה כבר נתתי'],
  ['shira','lyre','פרק שירה','מה אומרת כל ברייה'],
  ['book/letter','letter','איגרת הרמב״ן','מכתב של אב לבנו, לקרוא פעם בשבוע'],
  ['mitzvot','parchment','תרי״ג מצוות','לפי נושא, עם הטעם והדינים'],
@@ -61,20 +61,20 @@ var TOOLS=[
  ['together/brit','chair','ברית יצחק','הלימוד שבלילה שלפני הברית, מחולק בין כולם'],
  ['together/mishna','circle','משניות יחד','לעילוי נשמה או לסיום משותף'],
  ['psalms/tikun','crownharp','התיקון הכללי','עשרת המזמורים'],
- ['tree','olive','העץ שלי','המשפחה, וימי האזכרה של יקירינו. נשמר רק אצלך'],
+ ['tree','tool-tree','העץ שלי','המשפחה, וימי האזכרה של יקירינו. נשמר רק אצלך'],
  ['moment','lampbook','רגע של אמונה','ציור שקט, משפט חיזוק וסיפור קצר'],
  ['stories/emuna','lampscroll','סיפורי אמונה וביטחון','קצרים, לכל אחד מקור'],
  ['hard','heart','כשקשה לי','מילה טובה, פרק תהילים וסיפור'],
  ['bless','fig','מה מברכים','על כל מאכל, לפני ואחרי'],
  ['guides','greenbook','איך עושים','מדריכים, צעד אחרי צעד'],
  ['learn','books','הלימוד של היום','הלכה, משנה, דף ופרשה'],
- ['calendar','sundial','לוח השנה','חגים, צומות והילולות'],
- ['search','search','חיפוש','כותבים כמו שמדברים'],
+ ['calendar','moon','לוח השנה','חגים, צומות והילולות'],
+ ['search','tool-search','חיפוש','כותבים כמו שמדברים'],
  ['pray/challah','challah','הפרשת חלה','הנוסח וסדר ההפרשה'],
  ['pray/way','road','תפילת הדרך','לפני שיוצאים מהעיר'],
- ['search/הרואה','rainbow','ברכות הראייה','על קשת, ים, אילנות מלבלבים וברקים'],
- ['search/חלום','night','פתרון חלומות','מה אמרו חכמים, במסכת ברכות'],
- ['!times','watch','זמני היום','כל זמן, ומה הוא אומר במילים פשוטות']
+ ['search/הרואה','tool-seeing','ברכות הראייה','על קשת, ים, אילנות מלבלבים וברקים'],
+ ['search/חלום','tool-dreams','פתרון חלומות','מה אמרו חכמים, במסכת ברכות'],
+ ['!times','tool-times','זמני היום','כל זמן, ומה הוא אומר במילים פשוטות']
 ];
 OR.tools=TOOLS;
 /* לשתף את הסידור: מזכה את הרבים. מופיע בשקט בסוף מסך היום, בלשונית עוד, ומדי פעם בשורה שבראש המסך */
@@ -85,5 +85,5 @@ OR.toolFor=function(text,skip){var out=[];text=String(text||'');REL.forEach(func
 OR.toolRow=function(text,skip){var l=OR.toolFor(text,skip);return l.length?'<div class="toolr">'+l.map(function(t){return ui.a(t[0],ui.pi(t[1],34)+'<span>'+E(t[2])+'</span>'+OR.i('next',14),'toolc')}).join('')+'</div>':''};
 OR.screen('extras',function(){var f=fem(),g=[['כלים',['maaser','!times','calendar','tree','search']],['לקרוא ולומר',['shira','book/letter','psalms/tikun','pray/way','pray/challah','mitzvot']],['קוראים יחד',['together','together/brit','together/mishna']],['חיזוק',['moment','stories/emuna','hard']],['ללמוד ולדעת',['learn','guides','bless','search/הרואה','search/חלום']]];
  return {t:'עוד',tab:'extras',trail:false,html:ui.head('עוד בסידור','כל מה שיש כאן, במקום אחד')+g.map(function(x){return ui.sec(x[0],'<div class="xgrid">'+x[1].map(function(id){var t=TOOLS.filter(function(y){return y[0]===id})[0];return !t?'':t[0].charAt(0)==='!'?ui.b(t[0].slice(1),ui.pi(t[1],56)+'<b>'+E(t[2])+'</b><small>'+E(t[3])+'</small>','xc'):ui.a(t[0],ui.pi(t[1],56)+'<b>'+E(t[2])+'</b><small>'+E(t[3])+'</small>','xc')}).join('')+'</div>')}).join('')+
-  ui.sec('שלי',ui.rows([ui.row({act:'mine',icon:ui.pi('dawnbook',44),t:'קיבלתי על עצמי',s:'מה אני עושה כל יום'}),ui.row({to:'settings',icon:ui.pi('gate',44),t:'הבית שלי והגדרות',s:'נוסח, עיר, גודל אותיות וגיבוי'}),ui.row({act:'sharesid',icon:ui.pi('gift',44),t:'לשתף את הסידור',s:'לזכות עוד יהודי בתפילה. בחינם, בלי פרסומות'})]))}});
+  ui.sec('שלי',ui.rows([ui.row({act:'mine',icon:ui.pi('tool-accept',44),t:'קיבלתי על עצמי',s:'מה אני עושה כל יום'}),ui.row({to:'settings',icon:ui.pi('gate',44),t:'הבית שלי והגדרות',s:'נוסח, עיר, גודל אותיות וגיבוי'}),ui.row({act:'sharesid',icon:ui.pi('tool-share',44),t:'לשתף את הסידור',s:'לזכות עוד יהודי בתפילה. בחינם, בלי פרסומות'})]))}});
 })();

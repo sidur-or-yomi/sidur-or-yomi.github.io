@@ -120,13 +120,13 @@ OR.closeSheet=function(){var s=$('#sheet');if(s.open){s.close();if(sheet&&sheet.
 
 /* ---------- ניווט ----------
    כל מסך: OR.screen('name',function(args){return {t,tab,html,after,bare}}) או הבטחה */
-var screens={},TABS=[['home','home','היום'],['siddur','siddur','סידור'],['psalms','psalms','תהילים'],['pardes','torah','פרדס'],['people','toldot','דור דור'],['extras','more','עוד']];
+var screens={},TABS=[['home','home','היום','tab-today'],['siddur','siddur','סידור','tab-siddur'],['psalms','psalms','תהילים','tab-psalms'],['pardes','torah','פרדס','tab-pardes'],['people','toldot','דור דור','tab-dordor'],['extras','more','עוד','tab-more']];
 OR.screen=function(n,fn){screens[n]=fn};
 try{history.scrollRestoration='manual'}catch(e){}
 var idx=0,pos={},seq=0,cur={path:'',tab:'home'};OR.cur=function(){return cur};
 try{pos=JSON.parse(sessionStorage.getItem('or3.pos')||'{}')}catch(e){}
 function nav(){
- $('#nav').innerHTML='<div class="nb">'+TABS.map(function(t){return '<a href="#'+t[0]+'" class="'+(cur.tab===t[0]?'on':'')+'"'+(cur.tab===t[0]?' aria-current="page"':'')+'>'+ico(t[1],23)+'<span>'+t[2]+'</span></a>'}).join('')+'</div>'
+ $('#nav').innerHTML='<div class="nb">'+TABS.map(function(t){return '<a href="#'+t[0]+'" class="'+(cur.tab===t[0]?'on':'')+'"'+(cur.tab===t[0]?' aria-current="page"':'')+'>'+'<img class="tbi" src="'+(OR.url?OR.url('img/i/'+t[3]+'.webp'):'img/i/'+t[3]+'.webp')+'" width="28" height="28" alt="">'+'<span>'+t[2]+'</span></a>'}).join('')+'</div>'
 }
 OR.path=function(){return decodeURIComponent((location.hash||'').replace(/^#/,''))||'home'};
 OR.go=function(p,replace){if(replace)history.replaceState(history.state,'','#'+p),render();else if(OR.path()===p)render();else location.hash=p};

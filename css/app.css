@@ -902,3 +902,8 @@ body[data-bg=pardes]::after{background-image:url(../img/bg/bg-pardes2.webp);left
 @media(min-width:1000px){body[data-bg]::before,body[data-bg]::after{bottom:0!important}body[data-bg=pardes]::before{bottom:auto!important;top:0}body[data-bg=psalms]::before,body[data-bg=dordor]::before,body[data-bg=pardes]::before{right:104px}}
 @media print{body::before,body::after{display:none!important}}
 .bl6.cats .bt{min-height:98px}.bl6.cats .bt .pi{width:54px;height:54px}.bl6.cats .bt b{font-size:14.5px}
+/* === לשוניות מצוירות וסמל === */
+.tbi{width:28px;height:28px;object-fit:contain;opacity:.8;transition:opacity .2s,transform .2s}.nb a.on .tbi{opacity:1;transform:scale(1.12)}
+@media(min-width:1000px){.tbi{width:38px;height:38px}}
+.hero .logo{display:inline-flex;align-items:center;gap:7px}.hero .logo .pi{width:26px;height:26px}
+.wh .pic[src*="story-"],.hero .pic[src*="mother-candles"]{object-position:50% 8%}
