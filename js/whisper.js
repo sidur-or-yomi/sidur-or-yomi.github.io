@@ -33,7 +33,7 @@ function cands(n,d,me,deep){
  var e=en(),z=n.z,m=n.min,f=me.g==='f',u=[],s=[],iso=n.iso,week=!d.shabbat&&!d.yomtov,x,i,q;
  var warm=function(a,b){return OR.say?OR.say({plain:a,short:a,warm:b,hasid:b}):a};
  /* --- זמנים שמתקרבים --- */
- if(week&&!f&&!d.chol&&!d.tisha&&!has('tefillin')&&(x=z.misheyakir-m)>0&&x<=30)u.push({id:'tef-'+iso,t:'עוד '+mins(x)+' אפשר להניח תפילין.'+(deep?'':' זריזין מקדימין למצוות.'+warm('',' יאללה, מתחילים את היום בקדושה, נסיך.')),to:'guide/tefillin'});
+ if(week&&!f&&!d.chol&&!d.tisha&&!has('tefillin')&&(x=z.misheyakir-m)>0&&x<=30)u.push({id:'tef-'+iso,t:'עוד '+mins(x)+' אפשר להניח תפילין.'+(deep?'':' זריזין מקדימין למצוות.'+warm('',' יאללה, מתחילים את היום בקדושה, נסיך.')),to:St.get('wsp.tefg',0)?'':'guide/tefillin'});
  if(week&&!has('shacharit')&&(x=z.netz-m)>0&&x<=20)u.push({id:'netz-'+iso,t:'עוד '+mins(x)+' הזריחה. הזמן המובחר לתפילת העמידה.',to:'pray/shacharit'});
  if(week&&!f&&!has('shacharit')&&m>z.netz&&(x=z.shmaGRA-m)>0&&x<=40)u.push({id:'shma-'+iso,t:'קריאת שמע של הבוקר: נשארו '+mins(x)+'.',to:'pray/shacharit'});
  if(week&&!has('mincha')&&(x=z.shkia-m)>0&&x<=45&&!d.erev)u.push({id:'min-'+iso,t:'נשארו '+mins(x)+' למנחה.'+(deep?'':' "לעולם יהא אדם זהיר בתפילת המנחה".'),src:deep?'':'ברכות ו׳ ע״ב',to:'pray/mincha'});
@@ -83,7 +83,7 @@ function html(x,age){var st=' style="animation-delay:-'+(age/1000).toFixed(1)+'s
 OR.whisper=function(n,d){
  try{var me=OR.me();if(!me.done||St.get('wsp.off',false))return '';var now=Date.now();
   if(cur&&now-cur.at<LIFE)return html(cur,now-cur.at);cur=null;
-  var x=choose(n,d);if(!x)return '';mark(x.id);St.set('wsp.at',now);cur={id:x.id,t:x.t,src:x.src||'',to:x.to||'',at:now};
+  var x=choose(n,d);if(!x)return '';mark(x.id);if(x.to==='guide/tefillin')St.set('wsp.tefg',1);St.set('wsp.at',now);cur={id:x.id,t:x.t,src:x.src||'',to:x.to||'',at:now};
   setTimeout(function(){var el=OR.$('.hero .wsp');if(el&&cur&&Date.now()-cur.at>=LIFE-200)el.remove()},LIFE+300);
   return html(cur,0)}catch(e){return ''}};
 /* לבדיקות ולמסך ההגדרות */
