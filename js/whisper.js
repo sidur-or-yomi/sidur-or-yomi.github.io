@@ -62,7 +62,7 @@ function cands(n,d,me,deep){
  try{var r=St.get('rc',{})||{},np=Object.keys(r).filter(function(k){return k.indexOf('ps/')===0}).length;if(np>=5&&np<150)s.push({id:'ps-'+Math.floor(np/10),w:2,t:'קראת כבר '+np+' מזמורי תהילים. נשארו '+(150-np)+' לספר שלם.',to:'psalms'})}catch(er){}
  /* --- פסוק, מאמר, מילה טובה, טיפ --- */
  var pool=function(a,w,src){a.forEach(function(v){s.push({id:v[0],w:w,ever:1,t:(src?'"'+v[1].replace(/\.$/,'')+'".':v[1]),src:src?v[2]:'',to:src?'':v[2]||''})})};
- pool(PAS,1.2,1);pool(CHZ,1.2,1);if(me.rite!=='ash')pool(BRS,1.2,1);pool(love(),1.6,0);pool(TIP,.7,0);
+ pool(PAS,1.2,1);pool(CHZ,1.2,1);if(me.rite!=='ash'||(OR.mine&&OR.mine.level()==='light'))pool(BRS,1.2,1);pool(love(),1.6,0);pool(TIP,.7,0);
  return {u:u,s:s}}
 
 function choose(n,d){

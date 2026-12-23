@@ -187,7 +187,11 @@ function iyun(n,d){
 function faith(d){
  var S=OR.sets.stories;if(!S)return '';var me=OR.me(),seen=OR.store.get('read',{});
  var l=S.list.filter(function(s){return (!s.who||s.who==='all'||s.who===me.g)&&(s.tags||[]).some(function(t){return FAITH.indexOf(t)>=0})}),fr=l.filter(function(s){return !seen[s.id]});if(fr.length>=2)l=fr;
- l=l.map(function(s){return [OR.shuffle?OR.shuffle(s.id,d.iso):s.id,s]}).sort(function(a,b){return a[0]<b[0]?-1:1}).slice(0,2).map(function(x){return x[1]});if(!l.length)return '';
+ /* הראשון מהבית שלי כשיש, השני מכל ישראל: ברסלב, חב״ד, כל העדות. שום דבר לא חסום למי שמתחזק */
+ var F={};try{F=Object.assign({},OR.family(me.father),me.mother?OR.family(me.mother):{})}catch(e){}
+ var own=function(s){return (s.c||[]).some(function(k){return F[k]})};
+ l=l.map(function(s){return [OR.shuffle?OR.shuffle(s.id,d.iso):s.id,s]}).sort(function(a,b){return a[0]<b[0]?-1:1}).map(function(x){return x[1]});
+ var a1=l.filter(own)[0]||l[0],a2=l.filter(function(s){return s!==a1&&!own(s)})[0]||l.filter(function(s){return s!==a1})[0];l=[a1,a2].filter(Boolean);if(!l.length)return '';
  return ui.sec('סיפורי אמונה וביטחון',l.map(function(s,i){return OR.tale(s,{cls:i?'':'big'})}).join(''),{sub:'צעד אחד ביום, והלב מתחזק.',more:['stories/emuna','עוד סיפורים']})
 }
 var body=null;
