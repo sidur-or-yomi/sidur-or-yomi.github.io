@@ -26,7 +26,7 @@ function subs(which){var c=com(),cur=c.byId[pick[which]];if(!cur)return '';var t
 function rites(){var x=com().byId[pick.father]||{},r=x.id==='shami'?['edot','yemen']:(x.rites||['edot']),k=pick.court?(pick.court==='chabad'?['chabad']:['sf']):[];return k.concat(r).filter(function(v,i,a){return a.indexOf(v)===i})}
 function page(){
  var L=A.look(pick.father||'eretz'),x=com().byId[pick.father],h=x&&x.hello||{},b='',t='',s='',next='הלאה';
- if(step===0){t='ברוכים הבאים';s='סידור, תהילים, פרדס ודור דור. הכול במקום אחד.';
+ if(step===0){t=pick.g==='f'?'ברוכה הבאה':pick.g==='m'?'ברוך הבא':'ברוכים הבאים';s=pick.g==='f'?'תפילה, תהילים, הדלקת נרות והפרשת חלה. הכול במקום אחד.':pick.g==='m'?'סידור, תפילין, תהילים, פרדס ודור דור. הכול במקום אחד.':'סידור, תהילים, פרדס ודור דור. הכול במקום אחד.';
   b='<h1>למי הסידור?</h1><p class="lead">התפילות, סדר היום והסיפורים מסתדרים לפי זה. ממלאים רק פעם אחת, וזה נשמר במכשיר.</p><div class="two">'+ui.b('wm:m',ui.pi('tefillin',56)+'<span>גבר</span>',pick.g==='m'?'on':'','',' aria-pressed="'+(pick.g==='m')+'"')+ui.b('wm:f',ui.pi('candles',56)+'<span>אישה</span>',pick.g==='f'?'on':'','',' aria-pressed="'+(pick.g==='f')+'"')+'</div>'+
   '<h2>באיזו עיר?</h2><input type="search" id="wcq" placeholder="בוחרים עיר, או כותבים אות ראשונה" aria-label="עיר" autocomplete="off"><div id="wcr" class="chips" style="margin-top:8px;max-height:176px;overflow:auto"></div><select id="wcity" hidden style="display:none" aria-label="עיר">'+(pick.city?'':'<option value="" selected disabled>לבחור עיר</option>')+cities(pick.city)+'</select><p class="lead" style="margin-top:7px;font-size:14.5px">לפיה מחושבים זמני היום. אפשר לשנות תמיד.</p><div id="lf" class="lf"></div>'}
  if(step===1){t=x?x.n:'הבית שלי';s=x?(h.shabbat||x.intro||''):'';
@@ -35,7 +35,7 @@ function page(){
   if(x&&OR.partRite(pick.rite))b+='<p class="lead" style="margin-top:12px;font-size:15px">התפילות של ימות החול בנוסח '+OR.rites[pick.rite]+' כבר כאן. קידוש, הבדלה ועוד כמה ברכות בדרך, ועד אז מציעים להן נוסח קרוב.'+(pick.rite==='yemen'?' מי שנוהג שאמי בוחר עדות המזרח.':'')+'</p>'}
  if(step===2){var y=com().byId[pick.mother];t='בית אמא';s=y?y.n:'';if(y)L=A.look(y.id);next=pick.mother?'לפתוח את הסידור':'לפתוח בלי בית אמא';
   b='<h1>ומה המנהג של בית אמא?</h1><p class="lead">אפשר להוסיף גם את הבית של אמא. הנוסח נשאר של בית אבא, והסיפורים, השירים וההילולות מגיעים משני הבתים.</p>'+tiles('mother')}
- return '<div class="wel"><div class="wh">'+A.pic(step===2&&pick.mother?A.face(pick.mother):pick.father?A.face(pick.father):L.p,{eager:1})+'<div class="wt"><b>'+OR.esc(t)+'</b><span class="hello">'+OR.esc(s)+'</span></div></div><div class="band"></div><div class="wb"><div class="dots">'+[0,1,2].map(function(i){return '<i class="'+(i<=step?'on':'')+'"></i>'}).join('')+'</div>'+b+
+ return '<div class="wel"><div class="wh">'+A.pic(step===0?(pick.g==='f'?'candlebook':pick.g==='m'?'tallitbooks':L.p):step===2&&pick.mother?A.face(pick.mother):pick.father?A.face(pick.father):L.p,{eager:1})+'<div class="wt"><b>'+OR.esc(t)+'</b><span class="hello">'+OR.esc(s)+'</span></div></div><div class="band"></div><div class="wb"><div class="dots">'+[0,1,2].map(function(i){return '<i class="'+(i<=step?'on':'')+'"></i>'}).join('')+'</div>'+b+
  '<div class="wf">'+(step?ui.b('wb','חזרה','btn lite'):'')+ui.b('wn',next,'btn'+(ready()?'':' off'))+(step===0&&!OR.me().done?ui.b('quickin','להתפלל עכשיו, בלי הרשמה','now0'):'')+'</div></div></div>'
 }
 function ready(){return step===0?!!pick.g&&!!pick.city:step===1?!!pick.father:true}
