@@ -162,6 +162,7 @@ function more(lv){
  if(OR.treeDays)rows.push(ui.row({to:'tree',icon:ui.pi('olive',44),t:'העץ שלי',s:'המשפחה, וימי האזכרה של יקירינו. נשמר רק אצלך'}));
  if(lv==='light')rows.unshift(ui.row({to:'moment',icon:ui.pi('lampbook',44),t:'רגע של אמונה',s:'ציור שקט, משפט חיזוק וסיפור קצר'}));
  if(lv!=='deep')rows.push(ui.row({to:'hard',icon:ui.pi('heart',44),t:'כשקשה לי',s:'מילה טובה, פרק תהילים וסיפור'}));
+ rows.push(ui.row({act:'sharesid',icon:ui.pi('gift',44),t:'לשתף את הסידור',s:'לזכות עוד יהודי בתפילה. שולחים קישור, וזהו'}));
  return ui.sec('עוד בשבילך',ui.rows(rows))
 }
 /* ---------- סיפור ---------- */
