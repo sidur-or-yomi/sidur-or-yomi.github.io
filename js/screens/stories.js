@@ -1,0 +1,91 @@
+/* סיפורים: מעשה אחד, מקור אחד, ומשהו לקחת הביתה. */
+(function(){
+'use strict';
+var ui=OR.ui,A=OR.art,E=OR.esc;
+OR.prep.stories=function(a){var o={list:a,byId:{}};a.forEach(function(s){o.byId[s.id]=s});
+ /* בחירה יומית: קודם מהבית, ולאישה קודם סיפורי נשים */
+ o.pick=function(me,d,n,moment){var f=OR.family(me.father),m=me.mother?OR.family(me.mother):{},seen=OR.store.get('read',{}),seed=d.iso;
+  return a.filter(function(s){return (!s.who||s.who==='all'||s.who===me.g)&&(!moment||(s.tags||[]).indexOf(moment)>=0)}).map(function(s){var h=(s.c||[]).some(function(c){return f[c]})?26:(s.c||[]).some(function(c){return m[c]})?18:0,w=(s.who===me.g?12:0)+OR.nearHeart(s);return [h+w-(seen[s.id]?60:0)+OR.shuffle(s.id,seed)%40,s]}).sort(function(x,y){return y[0]-x[0]}).slice(0,n).map(function(x){return x[1]})};return o};
+/* אמונה וביטחון: לפי הנושאים שכתובים על הסיפור עצמו */
+var FAITH=['ביטחון','אמונה','תקווה','כשקשה','חיזוק','נחמה','השגחה','הודיה','תפילה','פרנסה','מסירות נפש'];
+function has(s,l){return (s.tags||[]).some(function(t){return l.indexOf(t)>=0})}
+function forMe(s,me){return !s.who||s.who==='all'||s.who===me.g}
+function fresh(l,seen){return l.filter(function(s){return !seen[s.id]}).concat(l.filter(function(s){return seen[s.id]}))}
+OR.screen('stories',function(a){return Promise.all([OR.need('stories'),OR.need('communities'),OR.need('people').catch(function(){})]).then(function(r){
+ var S=r[0],me=OR.me(),d=OR.engine.day(OR.clock().focusIso),mode=a[0]||'',k=a[1]?decodeURIComponent(a[1]):'',l,t='סיפורים',seen=OR.store.get('read',{}),tags={},em=mode==='emuna',mix=function(l){return l.map(function(s){return [OR.shuffle(s.id,d.iso),s]}).sort(function(x,y){return x[0]-y[0]}).map(function(x){return x[1]})};
+ S.list.forEach(function(s){(s.tags||[]).forEach(function(x){tags[x]=(tags[x]||0)+1})});
+ var F=S.list.filter(function(s){return forMe(s,me)&&has(s,FAITH)});
+ if(mode==='house'){var f=OR.family(k);l=S.list.filter(function(s){return (s.c||[]).some(function(c){return f[c]})});t='סיפורים מ'+OR.houseName(OR.community(k))}
+ else if(mode==='tag'){l=S.list.filter(function(s){return (s.tags||[]).indexOf(k)>=0});t=k}
+ else if(mode==='kids'){l=S.list.filter(function(s){return s.kids});t='לספר לילדים'}
+ else if(em){t='סיפורי אמונה וביטחון';if(FAITH.indexOf(k)<0)k='';l=mix(k?F.filter(function(s){return has(s,[k])}):F)}
+ else l=S.pick(me,d,S.list.length);
+ l=fresh(l,seen);
+ var skip=em?FAITH:[],T=Object.keys(tags).filter(function(x){return tags[x]>5&&x!=='moment'&&skip.indexOf(x)<0}).sort(function(x,y){return tags[y]-tags[x]}).slice(0,16),shown=24,rd=l.filter(function(s){return seen[s.id]}).length,
+  tale=function(s,big){return OR.tale(s,{cls:big?'big':'',sub:(seen[s.id]?'קראת · ':'')+[s.who1,s.mins?s.mins===1?'דקה':s.mins+' דק׳':''].filter(Boolean).join(' · ')})},
+  chips=em?ui.chip({to:'stories/emuna',t:'הכול',on:!k})+FAITH.map(function(x){return ui.chip({to:'stories/emuna/'+encodeURIComponent(x),t:x,on:k===x})}).join(''):
+   ui.chip({to:'stories',t:'בשבילי',on:!mode})+ui.chip({to:'stories/emuna',t:'אמונה וביטחון'})+ui.chip({to:'stories/kids',t:'לילדים',on:mode==='kids'})+T.map(function(x){return ui.chip({to:'stories/tag/'+encodeURIComponent(x),t:x,on:k===x})}).join(''),
+  door=mode?'':ui.a('stories/emuna',A.pic('sunrise',{eager:1})+'<span><b>סיפורי אמונה וביטחון</b><small>'+F.length+' סיפורים קצרים שמחזקים את הלב</small></span>','sdoor'),
+  end=function(){return '<div class="sec st-end">'+(em?ui.a('stories','לכל הסיפורים','btn lite'):ui.a('stories/emuna','סיפורי אמונה וביטחון','btn lite'))+ui.a('moment','רגע של אמונה','btn lite')+'</div>'};
+ return {t:t,tab:'home',html:ui.top(t,{sub:l.length.toLocaleString('he')+' סיפורים'+(rd?', קראת '+rd:', לכל אחד מקור')})+door+'<div class="sec" style="padding-top:12px"><div class="chips line">'+chips+'</div>'+(l.length?'':'<p class="sub" style="padding-top:16px">אין כאן עדיין סיפורים.</p>')+'<div id="sl" style="margin-top:8px">'+l.slice(0,shown).map(function(s,i){return tale(s,!i)}).join('')+'</div>'+(l.length>shown?ui.b('smore','עוד סיפורים','btn lite st-more'):'')+'</div>'+(l.length>shown?'<div id="sle"></div>':end()),
+ after:function(root){var c=OR.$('.chips .on',root);if(c&&c.scrollIntoView&&k)c.parentNode.scrollLeft+=c.getBoundingClientRect().left-c.parentNode.getBoundingClientRect().left-c.parentNode.clientWidth/2+c.offsetWidth/2;
+  OR.act.smore=function(v,e){OR.$('#sl').insertAdjacentHTML('beforeend',l.slice(shown,shown+=30).map(function(s){return tale(s)}).join(''));if(shown>=l.length){e.remove();var z=OR.$('#sle');if(z)z.outerHTML=end()}}}}})});
+/* סיפור אחד, מכל מקום: מסיפורי הצדיקים, או מהדף של אדם ב״דור דור״ (from, ומזהה כמו levi-2) */
+OR.storyOf=function(id){return Promise.all([OR.need('stories'),OR.need('storytext'),OR.need('people').catch(function(){}),OR.need('bedtime').catch(function(){})]).then(function(r){
+ var s=r[0].byId[id],P=r[2],m=/^(.+)-(\d+)$/.exec(id),pid=s?s.from:m&&P&&P.byId[m[1]]?m[1]:'',p=pid&&P&&P.byId[pid];
+ if(s&&!pid)return r[1][id]?{s:s,x:r[1][id]}:null;if(!p)return null;
+ return OR.need('bio-'+p.era).then(function(B){var b=B[pid]||{},n=m?+m[2]:0,l=b.stories||[],y=l.filter(function(q){return q.id===id})[0]||(n===1?b.story:l[n-2]);if(!y||!(y.b||[]).length)return null;
+  var o=Object.assign({id:id,t:y.t,people:[pid],c:p.c||[],tags:[],from:pid},s||{},y.scene?{scene:y.scene}:{},y.pic?{pic:y.pic}:{}),src=typeof y.src==='string'?y.src:'',done=function(l){return {s:o,x:{b:y.b,home:y.home||'',src:src?[[l,src]]:[],all:b.src||[],key:src,pardes:y.pardes||(n===1?b.pardes:null)}}};
+  if(Array.isArray(y.src))return {s:o,x:{b:y.b,home:y.home||'',src:y.src,all:b.src||[],pardes:y.pardes}};
+  var l1=(b.src||[]).filter(function(q){return q[1]===src})[0];if(!src||l1)return done(l1?l1[0]:'');return OR.pardes.label(src).then(function(t){return done(OR.gloss&&OR.gloss.expand?OR.gloss.expand(t,'label'):t)}).catch(function(){return done('המקור')})})})};
+/* הסיפור הבא: אחד, שעוד לא נקרא. קודם אותו אדם, אחר כך אותו נושא, אחר כך אותו בית. כשהכול נקרא חוזרים אל מה שנקרא מזמן */
+var WIDE=/^(moment|חז״ל|אחרונים|ראשונים|ילדים|בוקר|בדרך|לפני .*|אחרי תפילה)$/;
+function words(t){return OR.bare(t).replace(/[^א-ת ]/g,'').split(' ').filter(function(w){return w.length>2})}
+function nextOf(s,S,me,rd,who,not){
+ var old=Object.keys(rd),l=S.list.filter(function(y){return y.id!==s.id&&y.id!==not&&forMe(y,me)}),un=l.filter(function(y){return !rd[y.id]}),w=words(s.t),cnt={},best=null,top=-1;
+ if(!un.length){var half={};old.slice(0,Math.ceil(old.length/2)).forEach(function(i){half[i]=1});un=l.filter(function(y){return half[y.id]})}
+ S.list.forEach(function(y){(y.tags||[]).forEach(function(t){cnt[t]=(cnt[t]||0)+1})});
+ un.forEach(function(y){
+  var p=(y.people||[]).filter(function(i){return (s.people||[]).indexOf(i)>=0})[0],g=(y.tags||[]).filter(function(t){return !WIDE.test(t)&&(s.tags||[]).indexOf(t)>=0}).sort(function(a,b){return (FAITH.indexOf(b)>=0)-(FAITH.indexOf(a)>=0)||cnt[a]-cnt[b]}),c=(y.c||[]).filter(function(i){return (s.c||[]).indexOf(i)>=0})[0];
+  if(p&&words(y.t).filter(function(x){return w.indexOf(x)>=0}).length>1)return; /* אותו סיפור בנוסח אחר */
+  var v=(p?60:0)+Math.min(45,g.reduce(function(n,t){return n+(FAITH.indexOf(t)>=0?16:12)+(cnt[t]<20?5:0)},0))+(c?14:0)+OR.shuffle(y.id,s.id)%12;
+  if(v>top){top=v;best={s:y,p:p,g:g[0],c:c}}});
+ if(!best)return null;var q=best.p&&who.filter(function(x){return x.id===best.p})[0],h=best.c&&OR.community(best.c);
+ return {s:best.s,why:q?'עוד סיפור על '+(q.s||q.n):best.g?'גם הוא על '+best.g:h?'עוד סיפור מ'+OR.houseName(h):'עוד סיפור טוב להמשיך איתו'}}
+OR.screen('story',function(a,cv){return Promise.all([OR.storyOf(a[0]),OR.need('communities')]).then(function(r){
+ var z=r[0],bed=a[1]==='bed'&&OR.sets.bedtime&&OR.sets.bedtime.byId[a[0]];if(!z)return {t:'',html:ui.top('')+ui.empty('הסיפור לא נמצא','',ui.a('stories','לכל הסיפורים','btn'))};
+ var s=z.s,x=z.x,S=OR.sets.stories,P=OR.sets.people,who=(s.people||[]).map(function(i){return P&&P.byId[i]}).filter(Boolean),me=OR.me(),d=OR.engine.day(OR.clock().focusIso),rd=Object.assign({},OR.store.get('read',{})),
+  hs=OR.houseAfter?OR.houseAfter(s)||'':'',hid=(/#story\/([^"\/]+)/.exec(hs)||[])[1],nx=nextOf(s,S,me,rd,who,hid);
+ var src=x.src.length?x.src:x.all||[],paint=s.pic||(s.scene?A.scene(s.scene,s.id):A.tell(s.t+' '+x.b.join(' '),who[0],s.id));
+ return OR.related('story/'+s.id,14).then(function(l){var no={};who.forEach(function(p){no['person/'+p.id]=1});if(nx)no['story/'+nx.s.id]=1;if(hid)no['story/'+hid]=1;
+  /* זה לא נגמר כאן: מי עוד קשור, ולמה. הספרים עצמם כבר בפרדס שלמעלה */
+  return Promise.all([OR.pardesPart({pardes:x.pardes,src:src,key:x.key,chips:[],back:cv&&cv.back}),OR.threadBox(l.filter(function(y){return !no[y.to]&&/^(person|maase|tefila|luach|more)$/.test(y.role)}).slice(0,5))])}).then(function(o){var pd=o[0];
+ return {t:s.t,tab:'home',kind:'text',html:ui.top('סיפור',{sub:who.map(function(p){return p.s||p.n}).join(', '),tools:ui.b('sharest:'+s.id,OR.i('share',21),'ib','שיתוף')+OR.read.size()})+OR.trail.html()+A.hero(paint,'psty')+(who[0]?A.strip(who[0]):ui.band())+
+  '<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(s.t)+'</h1>'+ui.paras(x.b,{p:x.p||s.people,c:s.c,e:x.p||(s.people||[]).length?[]:OR.erasOf(x.src)})+'</article>'+
+  (x.src.length?'<p class="in stsrc">'+x.src.slice(0,3).map(function(y){return OR.refLink(y)}).join('')+'</p>':'')+
+  (bed&&bed.ask?'<div class="homeb"><small>'+(me.kids?'לשאול את הילדים':'לחשוב על זה')+'</small><p>'+E(bed.ask)+'</p></div>':'')+(x.home?'<div class="homeb"><small>נקודה למחשבה</small><p>'+E(x.home)+'</p></div>':'')+(OR.toolRow?OR.toolRow(s.t+' '+(s.tags||[]).join(' ')):'')+(OR.rc?OR.rc.end('story/'+s.id):'')+
+  hs+
+  (who.length?ui.sec('מי בסיפור','<div class="rows">'+who.map(function(p){return ui.person(p,{size:52})}).join('')+'</div>'):'')+pd.html+o[1]+
+  (nx?'<section class="sec snext"><h2>הסיפור הבא</h2><p class="sub">'+E(nx.why)+'</p>'+OR.tale(nx.s,{cls:'big',sub:[nx.s.who1,nx.s.mins===1?'דקה':nx.s.mins?nx.s.mins+' דק׳':''].filter(Boolean).join(' · ')})+ui.a('stories/emuna','עוד סיפורי אמונה וביטחון','more')+'</section>':''),
+  after:function(root){delete rd[s.id];rd[s.id]=1;OR.store.set('read',rd);if(OR.did.has('moment')===false)OR.did.set('moment');pd.after(root)}}})})});
+OR.act.sharest=function(id){OR.storyOf(id).then(function(z){if(!z)return;var s=z.s,x=z.x;OR.share('*'+s.t+'*\n\n'+x.b.join('\n\n')+(x.home?'\n\nנקודה למחשבה: '+x.home:'')+(x.src.length?'\n\nמקור: '+x.src.map(function(y){return y[0]}).slice(0,2).join(', '):'')+'\nסידור אור יומי'+(OR.config.site?' · '+OR.config.site+'/#story/'+id:''))})};
+/* רגע של אמונה: ציור רגוע של נוף, משפט אחד, וסיפור אחד קצר. "עוד רגע" מביא אחר. מה שהופיע לא חוזר עד שהכול מוצה */
+var CALM={day:['sunrise','stream','birches','path','blossom','b-t5','sahel','fieldgate','b-t20','hills','b-t26','b-t13','skywindow'],eve:['b-t14','sunrise','b-t33','path','b-t1','b-t13'],night:['nightgrove','b-t1','nightwindow','b-t33']},
+ SAY=['parnasa','alone','fell','nopray','loss','fear','load','worth','despair','zivug'],TOUCH=['כשקשה','חיזוק','תקווה','נחמה','ביטחון','אמונה','השגחה'],mom=null;
+function nextMoment(){
+ var S=OR.sets.stories,C=OR.sets.chizuk,me=OR.me(),n=OR.clock(),w=n.min<n.z.netz||n.min>n.z.tzet?'night':n.min>n.z.shkia-70?'eve':'day',i=OR.store.get('moment.i',0),seen=OR.store.get('read',{}),
+  l=S.list.filter(function(s){return forMe(s,me)&&!s.from&&(s.mins||1)<2&&has(s,TOUCH)}),un=l.filter(function(s){return !seen[s.id]}),s=OR.fresh.pick('moment',un.length?un:l,1,n.iso)[0],q=C?SAY.map(function(x){return C.byId[x]}).filter(function(x){return x&&x.say&&(!x.who||x.who==='all'||x.who===me.g)}):[];
+ if(!s)return null;OR.fresh.mark('moment',s.id);OR.store.set('moment.i',i+1);var pics=CALM[w],day=A.hash(n.iso);
+ return mom={id:s.id,pic:pics[(day+i)%pics.length],say:q.length?q[(day+i)%q.length].say:null}}
+OR.screen('moment',function(a,cv){return Promise.all([OR.need('stories'),OR.need('chizuk').catch(function(){}),OR.need('communities').catch(function(){})]).then(function(){
+ var m=cv&&cv.back&&mom||nextMoment();OR.did.set('moment');if(!m)return {t:'',html:ui.top('')+ui.empty('אין כרגע סיפור','')};
+ return OR.storyOf(m.id).then(function(z){if(!z)return OR.goStory(m.id);var s=z.s,x=z.x;
+  return {t:'רגע של אמונה',tab:'home',html:ui.top('רגע של אמונה',{tools:ui.b('sharest:'+s.id,OR.i('share',21),'ib','שיתוף')+OR.read.size()})+
+   '<div class="mo-pic">'+A.pic(m.pic,{eager:1})+'</div>'+(m.say?'<blockquote class="mo-say"><p>'+E(m.say.t)+'</p><footer>'+OR.refLink(m.say.src)+'</footer></blockquote>':'')+
+   '<article class="prose st mo-st" style="font-size:calc(var(--fs)*.79)"><h2>'+E(s.t)+'</h2>'+ui.paras(x.b,{p:x.p||s.people,c:s.c,e:x.p||(s.people||[]).length?[]:OR.erasOf(x.src)})+'</article>'+
+   (x.home?'<div class="homeb"><small>נקודה למחשבה</small><p>'+E(x.home)+'</p></div>':'')+(x.src.length?'<p class="in stsrc">'+x.src.slice(0,2).map(function(y){return OR.refLink(y)}).join('')+'</p>':'')+
+   '<div class="mo-go" id="moe">'+ui.b('momore','עוד רגע','btn')+ui.a('stories/emuna','לכל סיפורי האמונה','btn lite')+'</div><p class="mo-hard">'+ui.a('hard','קשה לי עכשיו')+'</p>',
+   after:function(root){var e=OR.$('#moe',root),done=function(){var o=Object.assign({},OR.store.get('read',{}));o[s.id]=1;OR.store.set('read',o)};if(!e||!window.IntersectionObserver)return done();var io=new IntersectionObserver(function(v){if(v[0].isIntersecting){io.disconnect();if(OR.path()==='moment')done()}});io.observe(e)}}})})});
+OR.act.momore=function(){OR.render()};
+OR.goStory=function(id){setTimeout(function(){OR.go('story/'+id,true)},0);return {t:'',trail:false,html:ui.wait()}};
+})();
