@@ -19,7 +19,7 @@ function tiles(which){
 }
 /* חסידות: לא חובה, ולא קשורה לעדה. תימני יכול להיות חסיד חב״ד */
 function court(){var c=com(),l=c.list.filter(function(x){return x.group==='hasidut'&&!x.parent&&x.id!=='hasid'});
- return '<h2>שייך לחסידות? <small style="font-weight:500;font-size:.72em;color:var(--ink2)">לא חובה</small></h2><div class="chips">'+l.map(function(x){return ui.chip({act:'wc:'+x.id,t:nm(x),on:pick.court===x.id})}).join('')+'</div>'}
+ return '<h2>שייך לחסידות? <small style="font-weight:500;font-size:.72em;color:var(--ink2)">לא חובה</small></h2><div class="homes" style="margin-top:11px">'+l.map(function(x){return ui.b('wc:'+x.id,A.pic(A.face(x.id),{small:1})+'<span>'+OR.esc(nm(x))+'</span>',pick.court===x.id?'on':'','',' aria-pressed="'+(pick.court===x.id)+'"')}).join('')+'</div>'}
 /* חצרות וקהילות משנה */
 function subs(which){var c=com(),cur=c.byId[pick[which]];if(!cur)return '';var top=cur.parent||cur.id,s=c.list.filter(function(x){return x.parent===top});if(!s.length)return '';
  return '<h2>'+OR.esc(c.byId[top].group==='hasidut'?'איזו חצר?':'קהילה מסוימת?')+'</h2><div class="chips">'+[c.byId[top]].concat(s).map(function(x){return ui.chip({act:'wh:'+x.id,t:x.id===top?'כללי':nm(x),on:pick[which]===x.id})}).join('')+'</div>'}
