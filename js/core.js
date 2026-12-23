@@ -145,7 +145,7 @@ function render(back){
  var root=$('#app'),t=setTimeout(function(){if(my===seq){root.innerHTML=ui.wait();W.scrollTo(0,0)}},180);
  Promise.resolve().then(function(){return fn(a,{back:back})}).then(function(s){
   if(my!==seq)return;clearTimeout(t);
-  cur.tab=s.tab||cur.tab;cur.t=s.t;cur.leave=s.leave;D.body.className=(s.bare?'bare ':'')+(s.cls||'');
+  cur.tab=s.tab||cur.tab;cur.t=s.t;cur.leave=s.leave;D.body.className=(s.bare?'bare ':'')+(s.cls||'');D.body.setAttribute('data-bg',BG[path.split('/')[0]]||'');
   root.innerHTML=s.html;D.title=(s.t?s.t+' · ':'')+'אור יומי';nav();
   W.scrollTo(0,y);if(s.after)s.after(root,{y:y,back:back});
   if(s.mark!==false&&s.t&&s.trail!==false)OR.trail.add(path,s.t,s.kind);
@@ -157,6 +157,8 @@ function render(back){
 OR.render=render;
 var popped=false;W.addEventListener('popstate',function(){popped=true});
 W.addEventListener('hashchange',function(){var b=popped&&history.state&&history.state.k!=null;popped=false;render(b)});
+/* אווירה: לכל חלק ציור חלש משלו מאחורי הדף. מסך היום נשאר לבן */
+var BG={};[['psalms','psalms together group'],['siddur','siddur pray bless moments petitions maaser'],['pardes','pardes book verses halacha q learn iyun guides guide mitzvot'],['dordor','people person community roots tree mentions house-study'],['stories','stories story moment hard shira shiurim shiur']].forEach(function(x){x[1].split(' ').forEach(function(k){BG[k]=x[0]})});
 OR.back=function(){if($('#sheet').open){OR.closeSheet();return true}if(OR.setupBack&&OR.setupBack())return true;if(history.state&&history.state.orPrevious&&history.length>1){history.back();return true}var tab=cur.tab||'home';if(tab===OR.path())tab='home';if(OR.path()===tab)return false;OR.go(tab,true);return true};
 
 /* ---------- החוט: מאיפה באתי ---------- */

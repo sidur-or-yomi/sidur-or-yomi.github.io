@@ -15,16 +15,19 @@ function casesOf(f){var g=grp(),cs=f.cases||[],hasCh=cs.some(function(c){return 
 OR.foodFirst=function(f){var F=OR.sets.foods,cs=casesOf(f),m=cs.filter(function(c){return F.first[c.first]&&!/^(ask|custom|none|covered)$/.test(c.first)})[0];return m?m.first:f.first};
 function fn(k){var F=OR.sets.foods,x=F.first[k];return x?x.n:{custom:'לפי המנהג',ask:'תלוי, ראו בפנים',none:'בלי ברכה',covered:'נפטר בברכה אחרת'}[k]||''}
 function an(k){var F=OR.sets.foods,x=F.after[k];return x?x.n:{none:'בלי ברכה אחרונה',custom:'לפי המנהג',ask:'תלוי בכמות'}[k]||''}
-OR.foodRow=function(f){var k=OR.foodFirst(f);return ui.row({act:'food:'+f.id,t:f.n,s:f.after&&an(f.after)?'אחריו: '+an(f.after):f.q||'',end:'<b class="bf">'+E(fn(k))+'</b>'})};
+OR.foodRow=function(f){var k=OR.foodFirst(f);return ui.row({act:'food:'+f.id,icon:ui.pi(fpi(f),42),t:f.n,s:f.after&&an(f.after)?'אחריו: '+an(f.after):f.q||'',end:'<b class="bf">'+E(fn(k))+'</b>'})};
 /* החלון של מאכל: למעלה הברכה (עם הנוסח), באמצע מתי זה משתנה, למטה הברכה האחרונה. המקורות בסוף, בשקט. */
-var BPI={bread:'bread',grain:'cake',wine:'cupgold',tree:'pomegranate',ground:'banana',allfood:'water'};
+/* הציור של המאכל עצמו: לפי סוג המאכל, ומרק, דג, ביצים וקטניות בנפרד */
+var FCP={bread:'bread',main:'food-mains',grains:'sheaf',vegetable:'food-vegetables',fruit:'fig',nuts:'almond',pastry:'cake',breakfast:'food-cereal',dairy:'food-dairy',sweet:'food-sweets',snack:'food-snacks',drink:'tea'};
+var FID={'eggs':'food-eggs',fish:'food-fish',fishballs:'food-fish',sushi:'food-fish',legumes:'food-legumes',majadra:'food-legumes',falafel:'food-legumes',tofu:'food-legumes',quiche:'food-vegetables','corn-cutlet':'food-vegetables','stuffed-peppers':'food-vegetables','vine-leaves':'food-vegetables',kugel:'cake',cheesecake:'cake',croutons:'food-soup','soup-nuts':'food-soup',kneidlach:'food-soup',pretzels:'food-snacks'};
+function fpi(f){return FID[f.id]||(/soup$/.test(f.id)?'food-soup':FCP[f.cat]||'bread')}
 OR.act.food=function(id){var F=OR.sets.foods,f=F.byId[id];if(!f)return;var cs=casesOf(f),real=function(k){return !!F.first[k]&&!/^(ask|custom|none|covered)$/.test(k)},ff=OR.foodFirst(f);
  var main=cs.filter(function(c){return real(c.first)})[0]||cs[0]||{first:ff,after:f.after},mf=main.first||ff,ma=main.after||f.after,b=F.first[mf],rest=cs.filter(function(c){return c!==main});
  var seen={},src=[];cs.forEach(function(c){(c.src||[]).forEach(function(y){if(y&&y[0]&&!seen[y[0]]){seen[y[0]]=1;src.push(y)}})});
  function aft(k,cls){return k&&an(k)?(AFT[k]?ui.a(AFT[k],E(an(k)),cls||'more'):E(an(k))):''}
  function other(c){var cf=c.first||f.first,ca=c.after;return '<div class="fcase2"><p class="fw">'+E(c.when||'')+'</p><p class="fa"><b class="bf">'+E(fn(cf))+'</b>'+(ca&&an(ca)&&ca!==ma?'<span>אחריו: '+aft(ca)+'</span>':'')+'</p>'+([c.now,c.why].filter(Boolean).length?'<p class="why">'+E([c.now,c.why].filter(Boolean).join(' '))+'</p>':'')+'</div>'}
  OR.sheet(f.n,
-  '<div class="fd-top">'+(BPI[mf]?ui.pi(BPI[mf],60):'')+'<div><small>'+(rest.length&&main.when?E(main.when):'מברכים לפני')+'</small><b>'+E(fn(mf))+'</b></div></div>'+
+  '<div class="fd-top">'+ui.pi(fpi(f),64)+'<div><small>'+(rest.length&&main.when?E(main.when):'מברכים לפני')+'</small><b>'+E(fn(mf))+'</b></div></div>'+
   (b&&b.say?'<p class="txt fd-say">'+OR.txt(b.say)+'</p>':'')+
   ([main.now,main.why].filter(Boolean).length?'<p class="why fd-why">'+E([main.now,main.why].filter(Boolean).join(' '))+'</p>':f.q&&!rest.length?'<p class="why fd-why">'+E(f.q)+'</p>':'')+
   (rest.length?'<h3 class="fd-h">מתי זה משתנה</h3>'+rest.map(other).join(''):'')+
@@ -46,7 +49,7 @@ OR.screen('bless',function(){return OR.need('foods').then(function(F){
   '<div class="sec" style="padding-top:14px"><input type="search" id="fq" placeholder="במבה, סושי, מרק עוף, אבטיח…" aria-label="שם המאכל" autocomplete="off" enterkeyhint="search"><div class="rows" id="fr" style="margin-top:6px"></div><div id="fc">'+
    '<h2 class="bl-h">לפני שאוכלים</h2><div class="bl6">'+TILE.map(function(t){return ui.b('fb:'+t[0],ui.pi(t[1],62)+'<b>'+t[2]+'</b><small>'+t[3]+'</small>','bt',t[2]+': '+t[3])}).join('')+'</div><div id="flb"></div>'+
    '<h2 class="bl-h">אחרי שאכלו</h2><div class="bl6 e3">'+ENDT.map(function(t){return ui.a(t[0],ui.pi(t[1],62)+'<b>'+t[2]+'</b><small>'+t[3]+'</small>','bt',t[2]+': '+t[3])}).join('')+'</div>'+
-   '<h2 class="bl-h">לפי סוג המאכל</h2><div class="chips">'+ks.map(function(k){return ui.chip({act:'fcat:'+k,t:(F.cats&&F.cats[k])||k,on:false})}).join('')+'</div><div id="flc" style="margin-top:10px"></div>'+
+   '<h2 class="bl-h">לפי סוג המאכל</h2><div class="bl6 cats">'+ks.map(function(k){return ui.b('fcat:'+k,ui.pi(FCP[k]||'bread',54)+'<b>'+E((F.cats&&F.cats[k])||k)+'</b>','bt')}).join('')+'</div><div id="flc" style="margin-top:10px"></div>'+
    ui.rows([ui.row({to:'moments',icon:ui.pi('rainbow',46),t:'ברכות של רגע',s:'על קשת, רעם, ריח טוב ובשורה טובה'})])+
    '<p class="sub" style="margin-top:16px">הברכה תלויה באופן ההכנה ובעיקר המאכל. בספק שואלים רב.</p></div></div>',
  after:function(){var q=OR.$('#fq');q.addEventListener('input',function(){var v=q.value.trim(),l=v?F.find(v,14):[];OR.$('#fr').innerHTML=v.length<2?'':l.length?l.map(OR.foodRow).join(''):'<p class="sub" style="padding:14px 0">לא מצאנו. אפשר לכתוב מילה אחת, למשל אורז.</p>';OR.$('#fc').hidden=v.length>1});
