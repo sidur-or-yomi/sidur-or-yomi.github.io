@@ -35,7 +35,7 @@ function cands(n,d,me,deep){
  /* --- זמנים שמתקרבים --- */
  if(week&&!f&&!d.chol&&!d.tisha&&!has('tefillin')&&(x=z.misheyakir-m)>0&&x<=30)u.push({id:'tef-'+iso,t:'עוד '+mins(x)+' אפשר להניח תפילין.'+(deep?'':' זריזין מקדימין למצוות.'+warm('',' יאללה, מתחילים את היום בקדושה, נסיך.')),to:St.get('wsp.tefg',0)?'':'guide/tefillin'});
  if(week&&!has('shacharit')&&(x=z.netz-m)>0&&x<=20)u.push({id:'netz-'+iso,t:'עוד '+mins(x)+' הזריחה. הזמן המובחר לתפילת העמידה.',to:'pray/shacharit'});
- if(week&&!f&&!has('shacharit')&&m>z.netz&&(x=z.shmaGRA-m)>0&&x<=40)u.push({id:'shma-'+iso,t:'קריאת שמע של הבוקר: נשארו '+mins(x)+'.',to:'pray/shacharit'});
+ if(week&&!f&&!has('shacharit')&&m>z.netz&&(x=z.shmaGRA-m)>0&&x<=40)u.push({id:'shma-'+iso,t:'קריאת שמע של הבוקר: נשארו '+mins(x)+'.'+(deep?'':' "גדול הקורא קריאת שמע בעונתה יותר מהעוסק בתורה".'),src:deep?'':'ברכות י׳ ע״ב',to:'pray/shacharit'});
  if(week&&!has('mincha')&&(x=z.shkia-m)>0&&x<=45&&!d.erev)u.push({id:'min-'+iso,t:'נשארו '+mins(x)+' למנחה.'+(deep?'':' "לעולם יהא אדם זהיר בתפילת המנחה".'),src:deep?'':'ברכות ו׳ ע״ב',to:'pray/mincha'});
  if(d.erev&&z.candles&&(x=z.candles-m)>0&&x<=150)u.push({id:'cand-'+iso,t:'עוד '+OR.dur(x)+' הדלקת נרות.'+(deep?'':' '+(e.day(e.add(iso,1)).shabbat?'שבת שלום':'חג שמח')+'.'),to:f?'pray/candles':''});
  if(deep)return {u:u,s:[]};
