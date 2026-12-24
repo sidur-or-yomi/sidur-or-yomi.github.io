@@ -9,6 +9,8 @@ OR.prep.people=function(a){var o={list:a,byId:{},era:{},solo:{'רש״י':1}};a.f
 OR.hyear=function(y){var a=y<0?3761+y:3760+y,t=Math.floor(a/1000),r=a%1000;return (t?OR.gem(t):'')+(r?OR.gem(r):'')};
 OR.years=function(p){var y=p.y||[],f=p.g==='f',ab=p.ya?'בערך ':'',H=OR.hyear,civ=function(){var a=y.filter(function(v){return v}).map(Math.abs).join('–');return y[1]>0||y[0]>0?' ('+a+')':''},old=(y[0]||y[1])<0&&(y[1]||y[0])<0;
  if(!y[0]&&!y[1])return p.life?(f?'חייתה ':'חי ')+p.life+' שנה':'';
+ /* hy: השנה העברית המדויקת, כשהתאריך נופל בין תשרי לטבת */
+ if(p.hy)return p.hy[0]?p.hy[0]+' עד '+p.hy[1]+civ():(f?'נפטרה ':'נפטר ')+'בשנת '+p.hy[1]+civ();
  var am=old?' לבריאת העולם':'';
  if(!y[0])return (f?'נפטרה ':'נפטר ')+ab+'בשנת '+H(y[1])+am+civ();if(!y[1])return (f?'נולדה ':'נולד ')+ab+'בשנת '+H(y[0])+am+civ();
  return ab+H(y[0])+' עד '+H(y[1])+am+civ()+(old&&p.life?' · '+p.life+' שנה':'')};
@@ -52,7 +54,7 @@ function list(a){return Promise.all([OR.need('people'),OR.need('communities')]).
  after:function(){OR.act.pmore=function(v,e){OR.$('#pl').insertAdjacentHTML('beforeend',rows(rest.splice(0,80)));if(!rest.length)e.remove()}}}})}
 OR.findPeople=function(q,n){
  var P=OR.sets.people;if(!P)return [];var k=OR.norm(q),out=[];if(k.length<2)return [];
- P.list.forEach(function(p){if(!p._k)p._k=[p.s,p.n].concat(p.aka||[]).map(OR.norm);var s=0;p._k.forEach(function(x,i){if(!x)return;var v=x===k?100:x.indexOf(k)===0?70:(' '+x).indexOf(' '+k)>=0?55:x.indexOf(k)>=0?30:0;if(v-i>s)s=v-i});if(s)out.push([s+(p.lvl||1)*4,p])});
+ P.list.forEach(function(p){if(!p._k)p._k=[p.s,p.n].concat(p.aka||[],p.kin||[]).map(OR.norm);var s=0;p._k.forEach(function(x,i){if(!x)return;var v=x===k?100:x.indexOf(k)===0?70:(' '+x).indexOf(' '+k)>=0?55:x.indexOf(k)>=0?30:0;if(v-i>s)s=v-i});if(s)out.push([s+(p.lvl||1)*4,p])});
  out=out.sort(function(a,b){return b[0]-a[0]}).slice(0,n||10).map(function(x){return x[1]});
  var N=OR.sets.names;if(N&&out.length<(n||10))N.find(q,n||10).forEach(function(x){if(!P.byId[x.id]&&out.length<(n||10))out.push({id:x.id,n:x.n,s:x.n,g:x.g,era:'kings',lead:'נזכר'.concat(x.g==='f'?'ת':'')+' '+(x.at.length===1?'פעם אחת':x.at.length+' פעמים')+' בתנ״ך'+(x.par.length?', '+(x.g==='f'?'בת ':'בן ')+(N.by[x.par[0][0]]||{}).n:'')})});return out};
 /* ---------- עמוד אדם ---------- */
