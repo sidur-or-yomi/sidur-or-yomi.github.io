@@ -178,7 +178,7 @@ OR.seal=function(p,o){
 /* הפס שמתחת לציור: אבן חצובה, קלף, גפן זהב, או עור הבית של אותו צדיק */
 A.strip=function(p){var k=A.kind(p),L=k==='book'?'img/band/'+A.lookKey(p.c&&p.c[0]||(OR.me?OR.me().father:'eretz'))+'.webp':'img/seal/st-'+({flag:'stone',clay:'stone',parch:'parch',illum:'illum'})[k]+'.webp';
  return '<div class="est est-'+k+'" style="background-image:url('+U(L)+')" aria-hidden="true"></div>'};
-A.houseSeal=function(id,s){var k=A.lookKey(id);return '<span class="seal" style="width:'+s+'px;height:'+s+'px;background:url('+U('img/seal/r-acharonim.webp')+') center/100% no-repeat,url('+U('img/t/'+A.face(id)+'.webp')+') center/76% no-repeat,url('+U('img/seal/d-'+k+'.webp')+') center/100% no-repeat" aria-hidden="true"></span>'};
+A.houseSeal=function(id,s){var k=A.lookKey(id);return '<span class="seal hsl" style="width:'+s+'px;height:'+s+'px;background:url('+U('img/seal/d-'+k+'.webp')+') center/100% no-repeat" aria-hidden="true"><i style="background-image:url('+U('img/t/'+A.face(id)+'.webp')+')"></i><u style="background-image:url('+U('img/seal/r-acharonim.webp')+')"></u></span>'};
 })();
 /* כשחבילת הציורים השנייה מגיעה, תמונות שעוד לא נטענו מקבלות את הכתובת הנכונה */
 OR.pics=function(){[].forEach.call(document.images,function(i){var m=(i.getAttribute('src')||'').match(/^img\/.*/);if(m)i.src=OR.url(m[0])})};

@@ -144,7 +144,7 @@ function house(n,d){
  var hs=OR.store.get('hil.off',false)?[]:hilulot(d,OR.family(id)),se=OR.sets.seasons?OR.sets.seasons.now(d,id,me.g):[],P=OR.sets.people;
  var rows=hs.slice(0,2).map(function(x){var p=P&&P.byId[x.r.p]||{id:x.r.p,n:x.r.n,s:x.r.n,era:'acharonim',c:x.r.c};return ui.row({to:'person/'+x.r.p,icon:OR.seal(p,{size:44}),over:'הילולא (יום הפטירה) '+(x.in===0?'היום':x.in===1?'מחר':x.in===2?'בעוד יומיים':'בעוד '+x.in+' ימים')+' · '+OR.gem(x.r.d)+' ב'+x.r.m,t:p.n||x.r.n,s:who(p,x.r,c,id)})});
  if(rows.length<2)se.slice(0,1).forEach(function(x){rows.push(ui.row({to:x.path||'community/'+id,icon:ui.pi('grape',44),over:'לימוד לעונה',t:x.t,s:x.b}))});
- return ui.sec('הבית שלי',ui.a('community/'+id,A.houseSeal(id,58)+'<span class="ht2"><b>'+OR.esc(houseName(c))+'</b><small>'+OR.esc(c.line||c.intro&&c.intro.split('.')[0]+'.'||'')+'</small></span>'+OR.i('next',16),'hn2','לעמוד '+c.n)+ui.rows(rows),
+ return ui.sec('הבית שלי',ui.a('community/'+id,A.houseSeal(id,58)+'<span class="ht2"><b>'+OR.esc(houseName(c))+'</b><small>'+OR.esc(c.line||c.intro&&c.intro.split('.')[0]+'.'||'')+'</small></span>'+OR.i('next',16),'hn3','לעמוד '+c.n)+ui.rows(rows),
   {cls:'hs2',end:two?ui.seg('side',[['father','בית אבא'],['mother','בית אמא']],side):''})
 }
 /* מי הצדיק, ומה הקשר שלו לבית */

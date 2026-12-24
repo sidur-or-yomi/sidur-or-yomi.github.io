@@ -115,7 +115,7 @@ var plc={},plcSk={};
 function tzPlaces(){var c={};OR.sets.people.list.forEach(function(p){(p.pl||[]).forEach(function(x){c[x]=(c[x]||0)+1})});
  N.places.forEach(function(x){x.w.split('|').concat(x.n).forEach(function(w){plc[nz(w)]=x})});
  Object.keys(c).forEach(function(n){var k=nz(n);if(!plc[k]&&c[n]>1)plc[k]={n:n}});for(var k in plc)if(k.length>3)plcSk[skel(k)]=plc[k]}
-function place(k,sure){var a=[k],i;if(PRE.test(k))a.push(k.slice(1));if(k[0]==='מ'&&k[1]==='ה')a.push(k.slice(2));for(i=0;i<a.length;i++)if(plc[a[i]])return plc[a[i]];if(sure)return null;if(k.length>3&&plcSk[skel(k)])return plcSk[skel(k)];
+function place(k,sure){var a=[k],i;if(PRE.test(k))a.push(k.slice(1));if(k[0]==='מ'&&k[1]==='ה')a.push(k.slice(2));for(i=0;i<a.length;i++)if(plc[a[i]])return plc[a[i]];if(sure)return null;if(k.length>3&&plcSk[skel(k)]&&!big.post[k])return plcSk[skel(k)];
  if(k.length>4)for(i in plc)if(plc[i].w&&i.length>3&&off1(k,i))return plc[i];return null}
 var ERA=['adam','avot','egypt','judges','kings','prophets','return','zugot','tannaim','amoraim','savoraim','geonim','rishonim','acharonim','recent'];
 function perRow(id){var p=OR.sets.people.byId[id];return p&&{to:'person/'+id,t:p.s||p.n,s:p.lead||'',ic:function(){return OR.seal(p,{size:44})}}}
