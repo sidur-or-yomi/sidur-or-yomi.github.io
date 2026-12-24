@@ -83,8 +83,8 @@ OR.act.wj=function(i){if(way)way.go(+i)};
 /* ---------- קריאה ---------- */
 function lines(b,special){
  var o='',i=0;if(b.lines&&b.lines.length)return b.lines.map(function(x){return x.label?'<p class="say">'+E(x.label)+'</p>'+one(x):one(x)}).join('');
- function one(x){return x.role==='הנחיה'?'<p class="say">'+E(x.text)+'</p>':'<p class="l" data-l="'+b.id+'.'+(i++)+'"><span class="who">'+E(x.role)+'</span>'+OR.txt(x.text)+'</p>'}
- return String(b.text||'').split('\n').filter(function(x){return x.trim()}).map(function(x,j){return '<p class="l'+(special?' add':'')+'" data-l="'+b.id+'.'+j+'">'+OR.txt(x)+'</p>'}).join('')
+ function one(x){return x.role==='הנחיה'?'<p class="say">'+E(x.text)+'</p>':'<p class="l" data-l="'+b.id+'.'+(i++)+'"><span class="who">'+E(x.role)+'</span>'+OR.marks(OR.txt(x.text),b)+'</p>'}
+ return String(b.text||'').split('\n').filter(function(x){return x.trim()}).map(function(x,j){return '<p class="l'+(special?' add':'')+'" data-l="'+b.id+'.'+j+'">'+OR.marks(OR.txt(x),b)+'</p>'}).join('')
 }
 OR.blocks=function(bs,pd){return bs.map(function(b){var q=pd&&pd[b.id]?'<button type="button" class="pdq" data-do="ppd:'+b.id+'" aria-label="פרדס על '+E(b.t||'הקטע הזה')+'">פרדס</button>':'';
  if(b.k==='guide')return '<div class="gd" id="b-'+b.id+'">'+(b.t?'<h2>'+E(b.t)+'</h2>':'')+'<p class="say">'+E(b.text||'')+'</p></div>';
@@ -116,7 +116,7 @@ OR.screen('pray',function(a){
   /* אין הסדר הזה בנוסח של האדם (חב״ד, תימן): פותחים מיד בנוסח הקרוב, ואומרים זאת בראש הדף */
   if(p.unsupported&&TMP[ctx.rite]&&!visit.rite){visit.rite=TMP[ctx.rite][0];visit.auto=ctx.rite;setTimeout(again,0);return {t:p.title,tab:'siddur',html:ui.top(p.title)+ui.wait()}}
   if(OR.use&&!p.unsupported&&!part)OR.use.hit(key,p.title&&p.title.split(' · ')[0]);
-  var d=en().day(iso,{walled:ctx.walled}),svc=/^(shacharit|mincha|arvit|musaf)$/.test(key),me=OR.me(),pre=join&&!p.unsupported?en().build('morning',cx()):null,main=p.blocks;
+  var d=en().day(iso,{walled:ctx.walled}),svc=/^(shacharit|mincha|arvit|musaf)$/.test(key),me=OR.me(),pre=(OR.marks.ctx=OR.marks.day(key,ctx,d),join)&&!p.unsupported?en().build('morning',cx()):null,main=p.blocks;
   if(pre&&(pre.unsupported||!pre.blocks.length))pre=null;
   if(pre){var ids={};main.forEach(function(b){ids[b.id]=1});pre=pre.blocks.map(function(b){return ids[b.id]?Object.assign({},b,{id:'morning-'+b.id}):b});p=Object.assign({},p,{blocks:pre.concat(main)})}
   last=p;pmap=p.unsupported?{}:prayPardes(key,main);

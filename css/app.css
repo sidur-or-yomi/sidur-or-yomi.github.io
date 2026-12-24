@@ -150,6 +150,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--c2)}
 .txt h2{font-size:21px;margin:26px 0 8px;color:var(--link);display:flex;align-items:center;gap:12px}.txt h2::after{content:"";flex:1;border-top:1px solid var(--line)}
 .txt .say{font:600 15.5px/1.5 var(--ui);color:var(--ink2);margin:0 0 .7em;padding-inline-start:12px;border-inline-start:3px solid var(--line)}
 .txt .add{background:linear-gradient(var(--warm),var(--warm)) no-repeat;border-inline-start:3px solid var(--c3);padding:6px 11px;margin-inline:-6px;border-radius:0 8px 8px 0}
+/* סימני כריעה, פסיעות והפסק: קטנים, ליד המילה */
+.txt .mk{font:600 .56em/1.2 var(--ui);color:var(--spark);margin-inline:.1em .25em;vertical-align:.12em;white-space:nowrap}.txt .mk.ln{display:block;white-space:normal;font-size:.6em;line-height:1.45;margin:.35em 0 .1em}.txt .ps{font:700 .72em/1 var(--ui);color:var(--spark);margin-inline:.18em 0;vertical-align:.08em}
 .txt .who{display:block;font:700 13.5px/1.4 var(--ui);color:var(--spark)}
 .rdset h3{font-size:17px;margin:16px 0 7px}.fsz{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--tint);border-radius:16px;padding:8px 12px;min-height:92px}.fsz button{width:52px;height:52px;border-radius:50%;background:var(--card);text-align:center;font-family:var(--hd);font-weight:700}.fsz .sm{font-size:18px}.fsz .lg{font-size:32px}
 
