@@ -41,7 +41,7 @@ function form(){
  if(!online()&&T.mode==='link')T.mode='fixed';
  var mine=mineRows(),fx=T.mode==='fixed',ms=T.type==='mishna';
  var fits=FOR.filter(function(x){return !FITS[T.type]||FITS[T.type].indexOf(x[0])>=0}),top=(T.type==='psalms'&&online()?[allRow()]:[]).concat(mine);
- return ui.top(nameOf(T.type),{sub:T.type==='psalms'?'':'לחלק בין כולם ולשלוח'})+'<div class="ph g-ph">'+OR.art.pic(T.type==='psalms'?'readers':PIC[T.type],{eager:1})+'</div>'+ui.band()+
+ return ui.top(nameOf(T.type),{sub:T.type==='psalms'?'':'לחלק בין כולם ולשלוח'})+'<div class="ph g-ph">'+OR.art.pic(PIC[T.type]||'harpblossom',{eager:1})+'</div>'+ui.band()+
  '<p class="tg-ab in">'+E(ABOUT[T.type])+'</p>'+
  (top.length?ui.sec('כבר פתוח אצלך',ui.rows(top)):'')+
  (T.list&&T.type==='psalms'?'<p class="g-note in">'+E(T.topic)+': '+T.list.length+' פרקים. '+ui.b('tgall','כל הספר','more')+'</p>':'')+
@@ -52,7 +52,7 @@ function form(){
   '<p class="tg-pv" role="status"></p>')+
  ui.sec('למי מקדישים?','<div class="chips">'+fits.map(function(x){return ui.chip({act:'tgp:'+x[0],t:x[1],on:T.purpose===x[0]})}).join('')+'</div>'+
   (T.purpose?'<div class="tg-f"><input type="text" data-k="name" maxlength="60" autocomplete="off" aria-label="השם" placeholder="'+(T.purpose==='thanks'?'על מה מודים':T.purpose==='honor'?'לכבוד מי':'השם, ושם האם או האב')+'" value="'+E(T.name)+'"></div>':''))+
- '<div class="in tg-go">'+ui.b('tgo',T.mode==='self'?'להתחיל לקרוא':'לחלק ולשלוח','btn')+
+ '<div class="in tg-go">'+ui.b('tgo',T.mode==='self'?'להתחיל לקרוא':T.mode==='link'?'לפתוח ולשלוח קישור':'לחלק ולשלוח','btn')+
  (!online()&&T.mode!=='self'?'<p class="g-note">הסימון של מי שקרא נשמר בינתיים רק במכשיר הזה.</p>':'')+
  (T.type==='psalms'?'':ui.a(READ[T.type],'רק לקרוא, בלי לחלק','more'))+'</div>'
 }

@@ -55,7 +55,7 @@ function bind(){var lf=OR.$('#lf');if(lf)OR.lifeEdit(lf,pick);var s=OR.$('#wcity
   cq.onkeydown=function(e){if(e.key==='Enter'&&pick.city){e.preventDefault();draw(true)}}}var on=document.querySelector('.chips.line .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
 /* כניסה מיידית: לחיצה אחת על הנוסח, וכל השאר אפשר אחר כך */
 OR.act.quickin=function(){OR.sheet('איזה נוסח?',[['m','גבר'],['f','אישה']].map(function(g){return '<h3 class="lfh">'+g[1]+' <small>מתפללים בנוסח</small></h3><div class="q3">'+['edot','ash','sf','chabad','yemen'].map(function(r){return ui.b('quickgo:'+g[0]+'-'+r,OR.rites[r],'btn lite')}).join('')+'</div>'}).join('')+'<h3 class="lfh">זמני היום לפי</h3><select id="qcity" aria-label="עיר">'+cities(pick.city||'jerusalem')+'</select><p class="sub" style="margin-top:12px;color:var(--ink2);font-size:14.5px">זה הכול. בית ושם אפשר להוסיף מתי שרוצים בהגדרות.</p>',{after:function(s){OR.$('#qcity',s).onchange=function(){pick.city=this.value}}})};
-OR.act.quickgo=function(v){v=v.split('-');OR.setMe({g:v[0],rite:v[1],want:v[1],father:{chabad:'chabad',yemen:'yemen'}[v[1]]||'eretz',mother:'',city:pick.city||'jerusalem',walled:(pick.city||'jerusalem')==='jerusalem',done:true});step=0;OR.closeSheet();OR.go(OR.engine.build?'pray/'+OR.clock().svc:'home',true)};
+OR.act.quickgo=function(v){v=v.split('-');OR.setMe({g:v[0],rite:v[1],want:v[1],father:{chabad:'chabad',yemen:'yemen'}[v[1]]||'eretz',mother:'',city:pick.city||'jerusalem',walled:(pick.city||'jerusalem')==='jerusalem',done:true});step=0;OR.closeSheet();OR.go('pray/'+OR.clock().svc,true)};
 OR.act.wm=function(v){pick.g=v;draw(true)};
 OR.act.wg=function(v){group=v;draw(true)};
 OR.act.wc=function(v){pick.court=pick.court===v?'':v;pick.rite=rites()[0];pick.temp='';draw(true)};
