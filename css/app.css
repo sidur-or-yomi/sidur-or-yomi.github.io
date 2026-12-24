@@ -907,3 +907,11 @@ body[data-bg=pardes]::after{background-image:url(../img/bg/bg-pardes2.webp);left
 @media(min-width:1000px){.tbi{width:38px;height:38px}}
 .hero .logo{display:inline-flex;align-items:center;gap:7px}.hero .logo .pi{width:26px;height:26px}
 .wh .pic[src*="story-"],.hero .pic[src*="mother-candles"]{object-position:50% 8%}
+/* === הנחת תפילין בדף אחד === */
+.tf{padding:0 var(--gut) 24px;max-width:560px;margin-inline:auto}.tf-top{margin:14px 0 4px;color:var(--ink2);font-size:15px}
+.tf-s{padding:18px 0 20px;border-bottom:1px solid var(--line)}.tf-s h2{display:flex;align-items:center;gap:10px;font:900 25px/1.2 var(--hd);margin:0 0 8px}.tf-s h2 i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c3);color:#1b1b1b;display:grid;place-items:center;font:800 18px/1 var(--ui);font-style:normal}
+.tf-s>p,.tf-more p{font-size:calc(var(--fs)*.88);line-height:1.5;margin:8px 0}.tf-s .tf-sub{font-size:14.5px;color:var(--ink2);margin:0 0 8px}
+.tf-pic img{display:block;width:100%;border-radius:14px}.tf-pic.sq img{aspect-ratio:4/3;object-fit:cover;object-position:50% 12%}
+.tf-say{margin:12px 0;padding:10px 14px 12px;border-radius:14px;background:var(--tint)}.tf-say small{font-weight:700;color:var(--ink2);font-size:13px}.tf-say .txt{padding:2px 0 0;margin:0}
+.tf-art.oyDemo{margin:0;padding:0;border:0;background:none;box-shadow:none}.tf-art .gpPlate{margin-inline:auto;border-radius:14px}
+.tf-end{display:flex;gap:10px;padding:20px 0 14px}.tf-end .btn{flex:1}.tf-more{border-top:1px solid var(--line);padding:4px 0}.tf-more summary{padding:12px 0;font-weight:700;cursor:pointer}.tf-more2{border-top:1px solid var(--line);padding:14px 0}

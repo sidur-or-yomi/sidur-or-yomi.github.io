@@ -474,7 +474,7 @@ const HandGuide=(()=>{
   else if(kind==='head'&&['front','back','both'].includes(value))headView=value;
   else return;
  }
- return {steps,render,set,studyMarkup,resetDirection(){way='';custom=''}};})();
+ return {art:n=>diagram(n).replace(/<div class="hg(Switch|Options)[\s\S]*?<\/div>/g,''),wrapText,steps,render,set,studyMarkup,resetDirection(){way='';custom=''}};})();
 
 const TallitGuide=(()=>{
  const outline='#385563',teal='#14594e',mist='#d9eee7',blue='#26425c',sky='#a6c9cc',sun='#ffebbe',
@@ -844,7 +844,36 @@ document.addEventListener('click',event=>{
   refresh(root,'[data-wrap-tab="'+d.wrapTab+'"]',false);
  }
 });
-OR.guidance={open};
+/* ---------- הנחת תפילין בדף אחד: קוראים מלמעלה למטה, בלי ללחוץ על כלום. המסך לא נכבה ----------
+   הסדר: טלית, של יד, הכריכות, של ראש, האצבע. הציורים הם אלה של התרגול, לפי המנהג. */
+function flow(G){
+ const me=OR.me(),p=known(me.rite)&&me.father!=='shami'?me.rite:'',e=p==='edot',ch=p==='chabad',yem=me.rite==='yemen'||me.father==='shami',two=p==='ash'||p==='sf';
+ household=p||'edot';selection='';page='tefillin';study=null;
+ ['side-left','view-on','count-visible','digit-all','head-both','object-arm'].forEach(HandGuide.set);HandGuide.resetDirection();HandGuide.steps();
+ const say=(id,n)=>{const x=((G.byId[id]||{}).steps||[]).filter(y=>y.say)[n||0];return x?'<div class="tf-say"><small>אומרים</small><p class="txt">'+OR.txt(x.say)+'</p></div>':''};
+ const pic=(f,cls)=>'<div class="tf-pic '+(cls||'')+'"><img src="'+OR.url('img/guide/'+f+'.webp')+'" alt=""></div>';
+ const art=n=>{const d=document.createElement('div');d.innerHTML=HandGuide.art(n);d.querySelectorAll('button,.gpMoment').forEach(b=>{const w=b.classList.contains('gpMoment')?b:b.closest('div,fieldset');if(w&&w!==d)w.remove()});return '<div class="oyDemo tf-art"><div class="hgFrame">'+d.innerHTML+'</div></div>'};
+ const L=a=>a.map(x=>'<p>'+x+'</p>').join(''),S=[];
+ const add=(t,b,o)=>S.push([t,b,o||{}]);
+ add('הטלית',pic('lift')+say('tallit')+L(['עומדים, פותחים את הטלית מאחורי הגב ומברכים.']),{sub:'מי שאינו מתעטף בטלית גדולה עובר ישר לתפילין'});
+ add('מתעטפים',pic('fold','sq')+L(ch?['מכסים את הראש והגוף, ומשאירים את הפנים גלויות.','שתי כנפות מלפנים ושתיים מאחור.']:['מכסים את הראש.','אוספים את הכנפות ומעבירים את כולן אל כתף שמאל. ממתינים רגע.','ואז פורשים את הטלית על הכתפיים והגב.']));
+ add('של יד: מניחים',art(2)+L([(e?'יושבים. ':'')+'הבית על השריר, על עור חשוף, נוטה מעט אל הלב.','<b>עוד לא מהדקים.</b>']),{sub:'מי שכותב בימין מניח על שמאל. איטר מניח על ימין'});
+ add('מברכים, ומיד מהדקים',say('tefillin')+L(['מושכים את הרצועה עד שהבית יציב.','<b>מכאן לא מדברים, עד ששל ראש מהודקות.</b>']));
+ add('כורכים על הזרוע',art(3)+L(e?['אחרי ההידוק הרצועה פונה החוצה ויורדת מתחת למרפק.','סופרים פסים: 1, 2, 3, 4, 5, 6, 7, 8. התשיעי מוביל אל כף היד.','משאירים את הרצועה סביב כף היד, ועוברים לשל ראש.']:yem?['כורכים מן המרפק אל כף היד, לפי מנהג הבית.','משאירים את הרצועה סביב כף היד, ועוברים לשל ראש.']:[HandGuide.wrapText(),'משאירים את הרצועה סביב כף היד, ועוברים לשל ראש.']));
+ add('של ראש',art(4)+L(['עומדים. הבית במרכז, מעל קו השיער ולא על המצח.','הקשר מאחור, באמצע, מעל השקע שבעורף.'].concat(two?['לפני ההידוק מברכים:']:['מהדקים בלי ברכה נוספת.']))+(two?'<div class="tf-say"><small>אומרים</small><p class="txt">'+OR.txt('בָּרוּךְ אַתָּה ה׳ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ עַל מִצְוַת תְּפִלִּין.')+'</p></div>'+L(['מהדקים, ואומרים בלחש: ברוך שם כבוד מלכותו לעולם ועד.']):''));
+ add('שלוש כריכות על האצבע',art(6)+L([ch?'על האצבע האמצעית: בבסיס, באמצע, ושוב בבסיס.':'על האצבע האמצעית: אחת באמצע האצבע, ושתיים ליד כף היד.'])+say('tefillin',1));
+ add('מסיימים את הרצועה',L([e?'מחזירים את הרצועה על גב כף היד, וכורכים את מה שנשאר סביב הכף.':'כורכים את מה שנשאר סביב כף היד.','זהו. אפשר להתפלל.']));
+ const src=[].concat(...((G.byId.tefillin||{}).steps||[]).map(x=>x.src||[]),...((G.byId.tallit||{}).custom||[]).filter(x=>x.r===(p||'edot')).map(x=>x.src||[])),seen={};
+ const uniq=src.filter(x=>x&&x[1]&&!seen[x[1]]&&(seen[x[1]]=1));
+ const more=(t,b)=>'<details class="tf-more"><summary>'+t+'</summary>'+b+'</details>';
+ return '<div class="tf"><p class="tf-top">דף אחד, מלמעלה למטה. מניחים את הטלפון מולך, והמסך לא ייכבה.</p>'+
+  S.map((x,n)=>'<section class="tf-s"><h2><i>'+(n+1)+'</i>'+x[0]+'</h2>'+(x[2].sub?'<p class="tf-sub">'+x[2].sub+'</p>':'')+x[1]+'</section>').join('')+
+  '<div class="tf-end">'+OR.ui.b('tefdone',OR.i('check',18)+'<span>הנחתי</span>','btn')+OR.ui.a('pray/shacharit','לשחרית','btn lite')+'</div>'+
+  more('דיברתי באמצע, מה עושים?',L(two||ch?['דיברתם בין של יד לשל ראש? '+(ch?'מברכים על של ראש ״על מצות תפילין״.':'מברכים על של ראש שתי ברכות: ״להניח תפילין״ ו״על מצות תפילין״.')]:['דיברתם בין של יד לשל ראש? מברכים על של ראש ״על מצות תפילין״.']).concat(L(['דיברתם רק לצורך התפילין עצמן? לא מברכים שוב.','מחשבה שנדדה אינה הפסק. ענייה של דבר שבקדושה גם לא: שותקים ומקשיבים.'])))+
+  more('איך חולצים',art(7)+L(['קודם הכריכות של האצבע.','אחר כך של ראש, בעמידה.','אחר כך של יד, ובסוף הטלית.']))+
+  '<div class="tf-more2">'+OR.ui.a('guide/tefillin-wraps','לראות מקרוב: מנהגים, קשרים וכריכות','more')+'</div>'+OR.sources(uniq.slice(0,14))+'</div>'}
+OR.act.tefdone=function(){OR.did.set('tefillin',1);OR.toast('נרשם. שיתקבל ברצון.',['ביטול','undid:tefillin']);OR.go('home')};
+OR.guidance={open,flow};
 /* שני כפתורי כניסה לתרגול (למסך הסידור והתפילה) */
 OR.how=function(){
  return '<div class="pr-how">'+OR.ui.a('guide/tallit','<img src="'+OR.url('img/guide/garments.webp')+'" alt="" width="44" height="34"><span>עטיפת טלית</span>','')+OR.ui.a('guide/tefillin',OR.art.pi('tefillin',34)+'<span>הנחת תפילין</span>','')+'</div>';
