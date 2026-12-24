@@ -76,7 +76,7 @@ function nextMoment(){
  var S=OR.sets.stories,C=OR.sets.chizuk,me=OR.me(),n=OR.clock(),w=n.min<n.z.netz||n.min>n.z.tzet?'night':n.min>n.z.shkia-70?'eve':'day',i=OR.store.get('moment.i',0),seen=OR.store.get('read',{}),
   l=S.list.filter(function(s){return forMe(s,me)&&!s.from&&(s.mins||1)<2&&has(s,TOUCH)}),un=l.filter(function(s){return !seen[s.id]}),s=OR.fresh.pick('moment',un.length?un:l,1,n.iso)[0],q=C?SAY.map(function(x){return C.byId[x]}).filter(function(x){return x&&x.say&&(!x.who||x.who==='all'||x.who===me.g)}):[];
  if(!s)return null;OR.fresh.mark('moment',s.id);OR.store.set('moment.i',i+1);var pics=CALM[w],day=A.hash(n.iso);
- return mom={id:s.id,pic:pics[(day+i)%pics.length],say:q.length?q[(day+i)%q.length].say:null}}
+ return mom={id:s.id,pic:s.pic||pics[(day+i)%pics.length],say:q.length?q[(day+i)%q.length].say:null}}
 OR.screen('moment',function(a,cv){return Promise.all([OR.need('stories'),OR.need('chizuk').catch(function(){}),OR.need('communities').catch(function(){})]).then(function(){
  var m=cv&&cv.back&&mom||nextMoment();OR.did.set('moment');if(!m)return {t:'',html:ui.top('')+ui.empty('אין כרגע סיפור','')};
  return OR.storyOf(m.id).then(function(z){if(!z)return OR.goStory(m.id);var s=z.s,x=z.x;

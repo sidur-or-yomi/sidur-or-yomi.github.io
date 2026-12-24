@@ -135,10 +135,12 @@ W.addEventListener('scroll',function(){if(cur.key!=null&&!cur.busy)pos[cur.key]=
 function render(back){
  var my=++seq,path=OR.path(),a=path.split('/'),name=a.shift(),fn=screens[name];
  var st=history.state&&history.state.k;if(st==null){st=++idx+'.'+Date.now()%1e6;history.replaceState({k:st,orPrevious:cur.key||null},'',location.hash||'#home')}
+ /* באתר: מסך הכניסה עולה מהחלק הראשון של הקוד. כל מסך אחר מחכה רגע לחלק השני */
+ if(OR.lateSrc&&(OR.me().done||/^(group|privacy|in)$/.test(name)||!screens.welcome)){$('#app').innerHTML=ui.wait();OR.lateLoad().then(function(){if(my===seq)render(back)},function(){if(my===seq){$('#app').innerHTML=ui.top('')+ui.empty('אין כרגע חיבור','כשהרשת חוזרת אפשר לנסות שוב.',ui.b('again','ניסיון נוסף','btn'))}});return}
  var y=back?pos[st]||0:0;if(cur.leave)try{cur.leave()}catch(e){}
  OR.closeSheet();
  if(OR.isResting&&OR.engine&&OR.isResting()&&screens.rest){fn=screens.rest;a=[]}
- else if(!OR.me().done&&!/^(group|privacy|welcome)$/.test(name)&&screens.welcome){fn=screens.welcome;a=[]}
+ else if(!OR.me().done&&!/^(group|privacy|welcome|in)$/.test(name)&&screens.welcome){fn=screens.welcome;a=[]}
  if(!fn){fn=screens.lost;a=[path]}
  if(TABS.some(function(t){return t[0]===path}))OR.trail.clear();else if(back)OR.trail.trim(path);
  cur={path:path,key:st,tab:cur.tab,busy:true};
@@ -204,6 +206,7 @@ OR.did={iso:function(){var n=OR.clock();return n.min<Math.min(n.z.alot,210)?OR.e
  /* מה נעשה היום, ומתי: [[מפתח, דקות מחצות]] */
  times:function(){var d=OR.store.get(this.key(),{});return Object.keys(d).filter(function(k){return typeof d[k]==='number'&&d[k]>1}).map(function(k){return [k,d[k]]})}};
 
+var lateP=null;OR.lateLoad=function(){return lateP||(lateP=script(OR.lateSrc).then(function(){OR.lateSrc=''},function(e){lateP=null;throw e}))};
 OR.start=function(){
  /* מבקשים מהדפדפן לא למחוק את מה שהאדם שמר (סימונים, בחירות, העץ שלי). בפיירפוקס זה פותח שאלה, ולכן שם לא מבקשים לבד. */
  try{if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent)&&OR.store.get('me',{}).done)navigator.storage.persisted().then(function(y){if(!y)navigator.storage.persist()}).catch(function(){})}catch(e){}
@@ -214,6 +217,7 @@ OR.start=function(){
   if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&location.protocol==='https:'){var t0=Date.now(),once=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(once)return;once=true;var last=0;try{last=+sessionStorage.getItem('or3.upd')||0}catch(e){}if(Date.now()-t0<9000&&Date.now()-last>60000){try{sessionStorage.setItem('or3.upd',Date.now())}catch(e){}location.reload()}else if(OR.toast)OR.toast('הסידור התעדכן. בכניסה הבאה תיפתח הגרסה החדשה.')})}
  }catch(e){}try{var gm=location.pathname.match(/\/g\/([\w]{16})(?:\/(\d+))?\/?$/);if(gm)location.replace(location.pathname.replace(/g\/.*$/,'')+'#group/'+gm[1]+(gm[2]?'/'+gm[2]:'')+'/read')}catch(e){}
  OR.theme();nav();render(!!(history.state&&history.state.k));
+ if(OR.lateSrc){var lt=function(){setTimeout(function(){if(OR.lateSrc)OR.lateLoad().catch(function(){})},60)};if(D.readyState==='complete')lt();else W.addEventListener('load',lt)}
  setInterval(function(){if(D.hidden)return;if(OR.store.get('theme')==='auto'&&(OR.isDark()?'dark':'light')!==D.documentElement.dataset.theme)OR.theme();if(OR.tick)OR.tick()},30000);
  D.addEventListener('visibilitychange',function(){if(D.hidden)savePos();else if(OR.tick)OR.tick()});W.addEventListener('pagehide',savePos)
 };
