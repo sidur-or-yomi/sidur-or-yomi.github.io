@@ -37,9 +37,10 @@ T.LINES=LINES;
 function opt(me){
  me=me||OR.me();var f=me.g==='f',at=+St.get('tef.at',480);
  return {on:!!me.done&&!!St.get('rem.on',!f),tef:!f&&!St.get('tef.off',false),mincha:!!St.get('rem.mincha',true),arvit:!!St.get('rem.arvit',true),
-  at:at>=240&&at<=720?at:480,end:St.get('tef.end','shkia')==='tzet'?'tzet':'shkia',lead:LD[St.get('tef.lead',60)]?+St.get('tef.lead',60):60,pin:!!St.get('rem.pin',true)}
+  at:at>=240&&at<=960?at:480,end:St.get('tef.end','shkia')==='tzet'?'tzet':'shkia',lead:LD[St.get('tef.lead',60)]?+St.get('tef.lead',60):60,pin:!!St.get('rem.pin',true)}
 }
 T.opt=opt;
+T.hour=function(v){var m=/^\s*(\d{1,2})\s*(?:[:.\s]\s*(\d{1,2}))?\s*$/.exec(v||'')||/^\s*(\d{1,2})(\d\d)\s*$/.exec(v||'');if(!m)return null;var h=+m[1],n=+(m[2]||0);return h>23||n>59?null:h*60+n};
 T.now=function(){return OR.testNow?+new Date(OR.testNow):Date.now()};
 function hm(ms){var m=Math.floor(E._.local(ms).min);return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
 function mark(id){var p=ID.exec(id);return p?+(St.get('did.'+p[2],{})||{})[p[1]]||0:0}
@@ -62,6 +63,7 @@ function build(iso,me,o){
  var dawn=at(up(z.alot)),morning=at(o.at),stop=eve?at(dn(z.candles)):0,rest=d.weekday===5?'כניסת השבת':'כניסת החג';
  function add(k,did,early,from,start,until,name){
   if(stop&&until>stop){until=stop;name=rest}
+  from=Math.min(from,Math.max(start,until-60*MIN));          /* שעה מאוחרת ביום קצר או בערב שבת: לכל המאוחר שעה לפני הסוף */
   if(!(start<until&&from<until))return;
   S.push({k:k,id:k+':'+did,iso:iso,early:Math.min(early,from),from:from,from0:from,start:start,until:until,endName:name,
    title:TITLE[k],soon:NAME[k]+' מ־'+hm(start),body:'עד '+name+', '+hm(until),done:DONE[k],marked:0})
@@ -181,14 +183,14 @@ OR.act.teflead=function(v){
 
 /* ---------- ההגדרות של התזכורת, מגלגל השיניים שבכרטיס ---------- */
 OR.act.remset=function(){
- var N=OR.native,kind=K(),perm='';
+ var N=OR.native,kind=K(),perm='',hour='';
  function sw(k,t,s,v){return '<label class="sw"><span><b style="font-weight:650">'+t+'</b>'+(s?'<br><small>'+s+'</small>':'')+'</span><input type="checkbox" data-rem="'+k+'"'+(v?' checked':'')+'></label>'}
  function body(){
   var me=OR.me(),o=opt(me),f=me.g==='f',t=('0'+Math.floor(o.at/60)).slice(-2)+':'+('0'+o.at%60).slice(-2),h='<div class="rdset">';
   h+=sw('on','להציג את התזכורת','במסך היום: מה עכשיו, וכמה זמן נשאר',o.on);
   if(!o.on)return h+'</div>';
   h+='<h3>מה להזכיר</h3>'+(f?'':sw('tef','תפילין','',o.tef))+sw('mincha','מנחה','',o.mincha)+sw('arvit','ערבית','',o.arvit);
-  h+='<h3>בבוקר מתחילים ב־</h3><input type="time" data-rem="at" value="'+t+'" min="04:00" max="12:00" step="300" aria-label="שעת הבוקר" style="font-size:19px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)">';
+  h+='<h3>מאיזו שעה להזכיר?</h3><div class="rhour"><input type="text" inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="done" value="'+t+'" aria-label="מאיזו שעה להזכיר"><button type="button" class="btn sm" data-do="remhour">לשמור</button></div><p class="rhs" role="status">'+(hour||'אפשר להקליד, למשל 8:30')+'</p>';
   if(o.tef)h+='<h3>השעון של התפילין יורד עד</h3>'+ui.seg('remend',[['shkia','השקיעה'],['tzet','צאת הכוכבים']],o.end)+
    '<h3>התזכורת שלפני סוף הזמן מגיעה</h3><div class="chips">'+[120,60,30,15].map(function(x){return ui.chip({act:'remlead:'+x,t:LD[x]+' לפני',on:o.lead===x})}).join('')+'</div>';
   if(kind){
@@ -203,17 +205,25 @@ OR.act.remset=function(){
   OR.$('#sheet').onchange=function(ev){
    var k=ev.target.dataset.rem,v=ev.target.checked;if(!k)return;
    if(k==='on')St.set('rem.on',v);else if(k==='tef')St.set('tef.off',!v);else if(k==='mincha'||k==='arvit'||k==='pin')St.set('rem.'+k,v);
-   else if(k==='at'){var m=/^(\d\d):(\d\d)/.exec(ev.target.value);if(m)St.set('tef.at',Math.max(240,Math.min(720,+m[1]*60+ +m[2])))}
    if(k==='pin'&&v)allow();
    re()
   };
+  OR.$('#sheet').onkeydown=function(ev){if(ev.key==='Enter'&&ev.target.closest('.rhour')){ev.preventDefault();OR.act.remhour()}};
   if(kind)N.notify.state().then(function(s){perm=s;re()})
  }
+ /* השעה נשמרת רק בלחיצה על ״לשמור״ או באנטר. 8, 830, 8:30 ו־08.30 הם אותו דבר */
+ OR.act.remhour=function(){
+  var i=OR.$('#sheet .rhour input'),m=T.hour(i&&i.value);
+  if(m==null)hour='לא הבנתי את השעה. למשל 8:30';
+  else if(m<240||m>960)hour='אפשר מ־4:00 בבוקר עד 16:00';
+  else{St.set('tef.at',m);hour='נשמר. נזכיר מ־'+Math.floor(m/60)+':'+('0'+m%60).slice(-2);if(i)i.blur();re();T.arm();return}
+  var p=OR.$('#sheet .rhs');if(p)p.textContent=hour
+ };
  OR.act.remend=function(v){St.set('tef.end',v==='tzet'?'tzet':'shkia');re()};
  OR.act.remlead=function(v){if(LD[v])St.set('tef.lead',+v);re()};
  OR.act.remask=function(){N.notify.ask().then(function(s){perm=s;re();T.arm()})};
  OR.$('#toast').className='';
- OR.sheet('התזכורת הקבועה',body(),{after:bind,close:function(){OR.$('#sheet').onchange=null;redraw()}})
+ OR.sheet('התזכורת הקבועה',body(),{after:bind,close:function(){OR.$('#sheet').onchange=null;OR.$('#sheet').onkeydown=null;redraw()}})
 };
 
 /* ---------- לטלפון ---------- */
