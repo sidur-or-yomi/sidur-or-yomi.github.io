@@ -116,6 +116,24 @@ N.notify={
  clean:clean
 };
 
+/* ---------- תזכורות באתר שיושב במסך הבית ----------
+   המילים של התזכורות נשמרות כאן, במכשיר. לשרת הולכים רק הכתובת שהדפדפן נתן ורשימת רגעים. ברגע עצמו מגיע צלצול ריק, ו־sw.js מציג את המילים. */
+var api=function(){var u=OR.config&&OR.config.api||'';return u&&u.replace(/groups\/?$/,'push')};
+N.notify.web=function(){return !kind&&!OR.bundle&&!!api()&&'serviceWorker' in navigator&&'PushManager' in W&&'Notification' in W};
+if(!kind){
+ var perm=function(){var p=W.Notification&&Notification.permission;return p==='granted'?'on':p==='denied'?'off':'ask'},base=function(){return location.origin+location.pathname.replace(/[^\/]*$/,'')};
+ var raw=function(t){t=atob(t.replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+ var sub=function(){return navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(r){return r.pushManager.getSubscription().then(function(x){return x||fetch(api()).then(function(y){return y.json()}).then(function(y){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw(y.key)})})})})};
+ N.notify.state=function(){return Promise.resolve(N.notify.web()?perm():'off')};
+ N.notify.ask=function(){if(!N.notify.web())return Promise.resolve('off');return Promise.resolve(Notification.requestPermission()).then(function(){return perm()})};
+ N.notify.set=function(p){
+  if(!N.notify.web()||perm()!=='on')return Promise.resolve(0);
+  var c=clean(p,Date.now()),day=new Date().toDateString(),sg=JSON.stringify(c.items);
+  return caches.open('or-notes').then(function(k){return k.put(base()+'__notes',new Response(sg,{headers:{'content-type':'application/json'}}))}).then(function(){
+   if(OR.store.get('push.sent','')===day+sg.length+OR.art.hash(sg))return c.items.length;
+   return sub().then(function(x){return fetch(api(),{method:'POST',body:JSON.stringify({endpoint:x.endpoint,times:c.items.map(function(i){return [i.at,Math.round((i.until-i.at)/1000)]})})})}).then(function(r){if(r.ok)OR.store.set('push.sent',day+sg.length+OR.art.hash(sg));return c.items.length})})}
+}
+
 /* ---------- מבחוץ פנימה ---------- */
 N.marked=function(){if(N.onmarks)N.onmarks()};
 N.open=function(p){if(!N.ok(p))return false;if(OR.closeSheet)OR.closeSheet();if(OR.go)OR.go(p);else location.hash=p;return true};

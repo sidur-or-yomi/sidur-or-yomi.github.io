@@ -176,12 +176,12 @@ OR.act.teflead=function(v){
  if(v){St.set('tef.lead',+v);redraw();OR.closeSheet();OR.toast('נזכיר '+LD[v]+' לפני הסוף');return}
  OR.$('#toast').className='';
  OR.sheet('כמה זמן לפני הסוף?','<div class="chips">'+[120,60,30,15].map(function(x){return ui.chip({act:'teflead:'+x,t:LD[x],on:opt().lead===x})}).join('')+'</div><p class="sub" style="margin-top:14px;color:var(--ink2)">'+
-  (OR.native&&OR.native.kind?'הטלפון ישלח התראה גם כשהסידור סגור.':'כאן התזכורת מופיעה כשהסידור פתוח. התראה כשהסידור סגור תגיע באפליקציה לטלפון.')+'</p>')
+  (OR.native&&(OR.native.kind||OR.native.notify.web())?'הטלפון ישלח התראה גם כשהסידור סגור.':OR.config&&OR.config.api&&OR.canInstall&&OR.canInstall()?'התראה כשהסידור סגור: קודם מורידים את הסידור למסך הבית.':'כאן התזכורת מופיעה כשהסידור פתוח. התראה כשהסידור סגור תגיע בקרוב.')+'</p>')
 };
 
 /* ---------- ההגדרות של התזכורת, מגלגל השיניים שבכרטיס ---------- */
 OR.act.remset=function(){
- var N=OR.native,kind=N&&N.kind||'',perm='';
+ var N=OR.native,kind=K(),perm='';
  function sw(k,t,s,v){return '<label class="sw"><span><b style="font-weight:650">'+t+'</b>'+(s?'<br><small>'+s+'</small>':'')+'</span><input type="checkbox" data-rem="'+k+'"'+(v?' checked':'')+'></label>'}
  function body(){
   var me=OR.me(),o=opt(me),f=me.g==='f',t=('0'+Math.floor(o.at/60)).slice(-2)+':'+('0'+o.at%60).slice(-2),h='<div class="rdset">';
@@ -192,7 +192,7 @@ OR.act.remset=function(){
   if(o.tef)h+='<h3>השעון של התפילין יורד עד</h3>'+ui.seg('remend',[['shkia','השקיעה'],['tzet','צאת הכוכבים']],o.end)+
    '<h3>התזכורת שלפני סוף הזמן מגיעה</h3><div class="chips">'+[120,60,30,15].map(function(x){return ui.chip({act:'remlead:'+x,t:LD[x]+' לפני',on:o.lead===x})}).join('')+'</div>';
   if(kind){
-   h+='<h3>בטלפון</h3>'+(kind==='ios'?sw('pin','התראה בתחילת כל שלב','באייפון ההתראה אינה נשארת למעלה. בתחילת כל שלב מגיעה התראה רגילה, עם שעת הסיום.',o.pin)
+   h+='<h3>בטלפון</h3>'+(kind==='ios'||kind==='web'?sw('pin','התראה בתחילת כל שלב','בתחילת כל שלב מגיעה התראה, עם שעת הסיום. גם כשהסידור סגור.',o.pin)
     :sw('pin','להשאיר התראה קבועה למעלה','עם שעון שיורד, גם כשהסידור סגור. בלי צליל.',o.pin));
    if(o.pin&&perm&&perm!=='on')h+='<p style="margin:10px 0;color:var(--ink2)">ההתראות של הסידור כבויות בטלפון.</p>'+ui.b('remask','לאשר התראות','btn sm')
   }
@@ -219,19 +219,19 @@ OR.act.remset=function(){
 /* ---------- לטלפון ---------- */
 /* תזכורות חד־פעמיות עם צליל, לשבועיים הקרובים: בבוקר (רק כשאין התראה קבועה), ולפני סוף הזמן */
 T.items=function(){
- var me=OR.me(),o=opt(me),out=[],N=OR.native,kind=N&&N.kind,now=T.now();if(!o.on||!o.tef)return out;
+ var me=OR.me(),o=opt(me),out=[],kind=K(),now=T.now();if(!o.on||!o.tef)return out;
  T.days(me,o,OR.clock().iso,0,14).forEach(function(d){
   var s=d.stages[0];if(!s||s.k!=='tefillin'||s.marked)return;
   if(St.get('tef.morn',true)&&!(kind&&o.pin)&&s.from0>now)out.push({id:'tefillin-am-'+d.iso,at:s.from0,until:s.until,title:TITLE.tefillin,body:'אפשר '+s.body+'.',path:'home'});
   var at=s.until-o.lead*MIN;
-  if(d.eve&&kind==='ios')return;                              /* באייפון התראה לא נעלמת לבד, ולכן לא שולחים אותה סמוך לשבת */
+  if(d.eve&&(kind==='ios'||kind==='web'))return;                              /* באייפון התראה לא נעלמת לבד, ולכן לא שולחים אותה סמוך לשבת */
   if(at>now&&at>s.start)out.push({id:'tefillin-'+d.iso,at:at,until:s.until,title:'תפילין, לפני '+s.endName,body:(o.lead===120?'נשארו ':'נשארה ')+LD[o.lead]+' '+s.body+'.',path:'home'})
  });
  return out
 };
 /* התוכנית של ההתראה הקבועה: מאתמול בערב ועד עוד שבועיים. החוזה כתוב בראש native.js */
 T.plan=function(){
- var me=OR.me(),o=opt(me),N=OR.native,ios=N&&N.kind==='ios',S=E._.serial;
+ var me=OR.me(),o=opt(me),ios=/^(ios|web)$/.test(K()),S=E._.serial;
  return {days:T.days(me,o,OR.clock().iso,1,14).map(function(d){
   return {iso:d.iso,line:LINES[S(d.iso)%LINES.length],end:d.end,stages:(ios&&d.eve?d.stages.slice(0,1):d.stages).map(function(s){
    return {id:s.id,icon:s.k,from:s.from,start:s.start,until:s.until,title:s.title,soon:s.soon,body:s.body,done:s.done,marked:s.marked,clears:s.clears||[]}})}
@@ -239,10 +239,12 @@ T.plan=function(){
 };
 /* כל התזכורות של הסידור נשלחות יחד. כל מודול מוסיף את שלו ל־OR.reminders */
 OR.reminders=(OR.reminders||[]).concat([T.items]);
+/* איפה אנחנו: אפליקציה (android, ios), אתר שיודע לשלוח התראות (web), או רק מסך */
+function K(){var N=OR.native;return N?N.kind||(N.notify&&N.notify.web&&N.notify.web()?'web':''):''}
 var armT=0;
 T.arm=function(){clearTimeout(armT);armT=setTimeout(arm,250)};
 function arm(){
- var N=OR.native;if(!N||!N.kind||!N.notify)return;
+ var N=OR.native;if(!N||!N.notify||!N.kind&&!N.notify.web())return;
  /* קודם מה שסומן בכפתור של ההתראה כשהסידור היה סגור, ואז התוכנית המעודכנת */
  N.notify.marks().then(function(a){
   var n=0;(a||[]).forEach(function(m){if(m&&ID.test(m.id)&&!mark(m.id)){setMark(m.id,+m.at||1);n++}});
@@ -251,12 +253,19 @@ function arm(){
  }).then(function(s){
   if(s!=='on')return;var a=[],o=opt();
   OR.reminders.forEach(function(f){a=a.concat(f())});a.sort(function(x,y){return x.at-y.at});
-  N.notify.set(a.slice(0,60));N.notify.pin(o.on&&o.pin?T.plan():null)
+  if(!N.kind&&o.on&&o.pin){var nw=Date.now();T.plan().days.forEach(function(d){d.stages.forEach(function(x){var at=x.start||x.from;if(!x.marked&&at>nw)a.push({id:x.id,at:at,until:x.until,title:x.title,body:x.body,path:'home'})})});a.sort(function(x,y){return x.at-y.at})}
+  N.notify.set(a.slice(0,60));if(N.kind)N.notify.pin(o.on&&o.pin?T.plan():null)
  }).catch(function(){})
 }
 /* מבקשים רשות להתראות רק אחרי מעשה של המשתמש בתזכורת, לא בפתיחה */
-function allow(){var N=OR.native;if(!N||!N.kind)return;N.notify.state().then(function(s){return s==='ask'?N.notify.ask():s}).then(function(){T.arm()}).catch(function(){})}
+function allow(){var N=OR.native;if(!N||!N.kind&&!N.notify.web())return;N.notify.state().then(function(s){return s==='ask'?N.notify.ask():s}).then(function(){T.arm()}).catch(function(){})}
 if(OR.native)OR.native.onmarks=T.arm;
+/* הסידור כבר במסך הבית, ועוד לא נשאל אם לשלוח התראות: שאלה אחת, פעם אחת */
+OR.askPush=function(){if(K()!=='web'||!OR.installed||!OR.installed()||W0()!=='default'||St.get('push.no',0))return '';
+ return '<div class="ask"><b>להזכיר לך תפילות?</b><span>התראה בזמן תפילין, מנחה וערבית. בשבת ובחג שקט.</span><div class="chips">'+ui.b('pushyes','כן, להזכיר','btn sm')+ui.b('pushno','לא עכשיו','btn lite sm')+'</div></div>'};
+function W0(){try{return Notification.permission}catch(e){return ''}}
+OR.act.pushyes=function(){OR.native.notify.ask().then(function(s){if(s==='on'){T.arm();OR.toast('נזכיר בזמן')}else St.set('push.no',1);if(OR.tick)OR.tick()})};
+OR.act.pushno=function(){St.set('push.no',1);if(OR.tick)OR.tick()};
 
 if(!DOM)return;
 var css=document.createElement('style');

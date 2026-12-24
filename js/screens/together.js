@@ -47,7 +47,7 @@ function form(){
  (T.list&&T.type==='psalms'?'<p class="g-note in">'+E(T.topic)+': '+T.list.length+' פרקים. '+ui.b('tgall','כל הספר','more')+'</p>':'')+
   (ms?ui.sec('מה לומדים?','<div class="tg-f"><label>לפי אותיות השם<input type="text" data-k="letters" maxlength="30" autocomplete="off" placeholder="למשל אברהם" value="'+E(T.letters)+'"></label><label>או מסכת שלמה<select data-k="book">'+Gr.core.mishna().map(function(m){return '<option value="'+m.b+'"'+(m.b===T.book?' selected':'')+'>'+E(m.name)+'</option>'}).join('')+'</select></label></div><p class="g-note">לפי השם: פרק לכל אות, ובסוף המשניות של אותיות נשמה.</p>'):'')+
  ui.sec('איך מחלקים?',ui.seg('tgm',[['self','לבד']].concat(online()?[['link','קישור אחד לכולם']]:[],[['fixed','חלוקה לקוראים']]),T.mode)+
-  '<p class="g-note">'+(T.mode==='self'?'הקריאה נשמרת במכשיר הזה, עד שמסיימים.':T.mode==='link'?'כל אחד מקבל ישר חלק פנוי.'+(T.type==='psalms'&&!T.list?' בתום 150 הפרקים ממשיכים לספר הבא באותו קישור.':'')+'':online()?'כל קורא מקבל חלק משלו וקישור משלו. אפשר להוסיף קורא גם באמצע.':'שולחים הודעה אחת, ובה כתוב לכל קורא איזה חלק הוא קורא.')+'</p>'+
+  '<p class="g-note">'+(T.mode==='self'?'הקריאה נשמרת במכשיר הזה, עד שמסיימים.':T.mode==='link'?'לא צריך לדעת כמה אנשים. שולחים את הקישור לכל הקבוצות, וכל מי שנכנס מקבל פרק פנוי.'+(T.type==='psalms'&&!T.list?' כשהספר נגמר מתחיל ספר חדש, וכולם רואים כמה ספרים הסתיימו.':''):online()?'כל קורא מקבל חלק משלו וקישור משלו. אפשר להוסיף קורא גם באמצע.':'שולחים הודעה אחת, ובה כתוב לכל קורא איזה חלק הוא קורא.')+'</p>'+
   (fx?'<div class="tg-n">'+ui.b('tgn:-1',OR.i('minus',22),'ib','פחות')+'<output aria-live="polite">'+T.n+'</output>'+ui.b('tgn:1',OR.i('plus',22),'ib','יותר')+'<span>קוראים</span></div><div class="chips">'+[7,8,9,10,20,30].filter(function(n){return n<=(T.max||150)}).map(function(n){return ui.chip({act:'tgq:'+n,t:String(n),on:T.n===n})}).join('')+'</div>':'')+
   '<p class="tg-pv" role="status"></p>')+
  ui.sec('למי מקדישים?','<div class="chips">'+fits.map(function(x){return ui.chip({act:'tgp:'+x[0],t:x[1],on:T.purpose===x[0]})}).join('')+'</div>'+
@@ -86,7 +86,7 @@ var V={code:'',slot:0,root:null,off:null,key:'',board:false,done:null,ask:false,
 function clean(s){return String(s).replace(/<[^>]*>/g,'').replace(/\u034f/g,'').replace(/\s+/g,' ').trim()}
 function prog(g){
  var u=one(g)==='פרק'?'פרקים':'חלקים';
- return '<div class="g-prog"><div><i style="width:'+g.percent+'%"></i></div><p>'+(g.complete?'הכול נקרא':'נקראו <b>'+g.done+'</b> מתוך '+g.total+' '+u)+(g.readers>1?' · '+g.readers+' קוראים':'')+(g.books&&!g.complete?' · '+(g.books===1?'סבב אחד הושלם':g.books+' סבבים הושלמו'):'')+(g.pending?' · ממתין לרשת':'')+'</p></div>'
+ return '<div class="g-prog"><div><i style="width:'+g.percent+'%"></i></div><p>'+(g.complete?'הכול נקרא':(g.done?'נקראו <b>'+g.done+'</b>, ':'')+'נשארו <b>'+(g.total-g.done)+'</b> '+u)+(g.readers>1?' · '+g.readers+' קוראים':'')+(g.books&&!g.complete?' · '+(harpy(g)?(g.books===1?'ספר אחד הסתיים':g.books+' ספרים הסתיימו'):(g.books===1?'סבב אחד הושלם':g.books+' סבבים הושלמו')):'')+(g.pending?' · ממתין לרשת':'')+'</p></div>'
 }
 function hero(g,small){
  return '<div class="g-hero'+(small?' sm':'')+'">'+OR.art.pic(OR.isDark()&&g.type==='psalms'?'harpnight':PIC[g.type]||'harpblossom',{eager:1})+'<div>'+(g.code===Gr.ALL||g.title||g.dedication?'<small>'+E(g.code===Gr.ALL?'תהילים של כל ישראל':g.title&&g.dedication?g.dedication:g.typeName)+'</small>':'')+'<h1>'+E(g.code===Gr.ALL?'לישועת כלל ישראל':g.title||g.dedication||g.typeName)+'</h1></div></div>'+ui.band()
@@ -132,12 +132,12 @@ function reading(g){
  var my=g.my,o=one(g),open=g.mode==='open'&&g.split!=='week'&&g.split!=='month',ps=harpy(g);
  return textOf(g).then(function(text){
   return bar(g)+OR.read.bar+'<div class="g7-head">'+(g.dedication?'<b>'+E(g.dedication)+'</b>':g.title?'<b>'+E(g.title)+'</b>':'')+'<small>'+about(my.minutes)+' · <span class="g7-count">'+gProgress(g)+'</span></small></div>'+text+
-   '<div class="g7-end"><div class="g7-choices">'+ui.b(open?'gdone:next':'gdone:','✓ קראתי','g7-yes')+(open?ui.b('gswap:short','החלף לקצר יותר','g7-short'):'')+ui.b('gback','לא קראתי','g7-no')+'</div>'+
+   '<div class="g7-end"><div class="g7-choices">'+ui.b(open?'gdone:next':'gdone:','✓ קראתי','g7-yes')+(open?ui.b('gswap:short','אני ממהר, משהו קצר','g7-short'):'')+ui.b('gback','לא עכשיו','g7-no')+'</div>'+
    (open?'<small>אחרי ״קראתי״ ייפתח ה'+o+' הבא.</small>':'')+'<div>'+ui.b('gboard','מצב הקריאה המשותפת','more')+'</div></div>'+invite()})
 }
 function gProgress(g){
  var full=harpy(g),n=g.my?g.my.round:g.round,r=g.rounds.find(x=>x.n===n);
- return (full?'ספר '+n+' · ':'')+(r?r.parts.filter(x=>x.state==='done').length:g.done)+' מתוך '+(r?r.parts.length:g.total)+' נקראו'+(g.books?' · '+g.books+(full?' ספרים הושלמו':' סבבים הושלמו'):'')
+ return (full?'ספר '+n+' · ':'')+'נקראו '+(r?r.parts.filter(x=>x.state==='done').length:g.done)+' · נשארו '+((r?r.parts.length:g.total)-(r?r.parts.filter(x=>x.state==='done').length:g.done))+(g.books?' · '+g.books+(full?' ספרים הושלמו':' סבבים הושלמו'):'')
 }
 function gReceipt(v,g,yes){
  if(v!==V||!v.root)return;

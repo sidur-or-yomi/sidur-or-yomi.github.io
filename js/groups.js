@@ -1074,7 +1074,7 @@ function make(env) {
     const u = resolve(conf('site') || (server() ? new URL('/', server()).href : ''));
     return u ? u.href.replace(/[?#].*$/, '') : '';
   }
-  const link = (x, slot) => { const s = site(), code = codeOf(x); return s && !alone(rowOf(code)) ? s.replace(/\/?$/, '/') + 'g/' + code + (slot ? '/' + slot : '') : ''; };
+  const link = (x, slot) => { const s = site(), code = codeOf(x); return s && !alone(rowOf(code)) ? s.replace(/\/?$/, '/') + (/\.github\.io\//.test(s) ? '#group/' : 'g/') + code + (slot ? '/' + slot : '') : ''; };
 
   /* ---------- what to read ---------- */
   const rowsOf = async id => { const get = env.pack || app.pack; if (!get) throw fail('text'); try { return await get(id); } catch (e) { throw fail('text'); } };
