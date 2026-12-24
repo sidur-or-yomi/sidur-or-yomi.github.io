@@ -5,6 +5,13 @@ var ui=OR.ui,A=OR.art,step=0,pick={},group='';
 var GROUPS=OR.GROUPS=[['africa','צפון אפריקה'],['bavel','עיראק, סוריה ופרס'],['teiman','תימן ואתיופיה'],['sfarad','ספרד, טורקיה ואיטליה'],['ashkenaz','אשכנז וליטא'],['hasidut','חסידות'],['eretz','ארץ ישראל']];
 function cities(v){return OR.engine.cities.map(function(c){return '<option value="'+c.id+'"'+(v===c.id?' selected':'')+'>'+OR.esc(c.n)+'</option>'}).join('')}
 function com(){return OR.sets.communities}
+/* בזמן שממלאים שם ועיר, מביאים בשקט את הציורים של העדות והחסידויות, ואחריהם את מה שמסך היום צריך */
+var warmed=false;
+function warm(){if(warmed||!com())return;warmed=true;
+ var l=com().list.filter(function(x){return !x.parent&&x.id!=='hasid'}).map(function(x){return x}).sort(function(a,b){return (a.group==='hasidut')-(b.group==='hasidut')||nm(a).localeCompare(nm(b),'he')}).map(function(x){return 'img/t/'+A.face(x.id)+'.webp'}).filter(function(x,i,a){return a.indexOf(x)===i});
+ var i=0,on=0;function next(){while(on<4&&i<l.length){on++;var m=new Image();m.onload=m.onerror=function(){on--;next()};m.src=OR.url(l[i++])}if(i>=l.length&&!on)rest(['people','stories','hilulot','seasons','halacha','qa','bedtime','iyun'])}
+ function rest(a){if(!a.length)return;OR.need(a.shift()).catch(function(){}).then(function(){rest(a)})}
+ setTimeout(next,250)}
 OR.rites={edot:'עדות המזרח',ash:'אשכנז',sf:'ספרד',yemen:'תימן בלדי',chabad:'חב״ד'};
 /* נוסחים שיש בהם עכשיו רק תפילות של ימות החול. למה שחסר מציעים נוסח קרוב, לתפילה אחת בלבד */
 OR.partRite=function(r){return r==='chabad'||r==='yemen'};
@@ -58,5 +65,5 @@ OR.act.wb=function(){step--;group='';draw()};
 OR.act.wn=function(){if(!ready()){OR.toast(step===0?(pick.g?'נשאר לבחור עיר, בשביל זמני היום':'נשאר לבחור: גבר או אישה'):'נשאר לבחור בית אחד מהרשימה');var m=step===0&&pick.g?OR.$('#wcity'):null;if(m)m.focus();return}if(step<2){step++;group='';draw();return}
  var walled=pick.city==='jerusalem';OR.setMe({g:pick.g,father:pick.father,mother:pick.mother||'',rite:pick.rite,want:pick.rite,court:pick.court||'',city:pick.city,walled:walled,name:(pick.name||'').trim(),life:pick.life||'',kids:!!pick.kids,done:true});OR.store.set('asked',1);step=0;OR.go('home',true)};
 OR.screen('welcome',function(){return OR.need('communities').then(function(){var me=OR.me();step=0;group='';pick=me.done?{name:me.name,life:me.life,kids:me.kids,g:me.g,father:me.father,mother:me.mother,court:me.court||'',rite:me.want||me.rite,temp:me.want&&me.want!==me.rite?me.rite:'',city:me.city}:{g:'',father:'',mother:'',rite:'edot',city:''};
- return {t:'הבית שלי',bare:true,html:page(),after:bind,trail:false}})});
+ return {t:'הבית שלי',bare:true,html:page(),after:function(r){var x=bind(r);warm();return x},trail:false}})});
 })();

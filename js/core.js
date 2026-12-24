@@ -207,7 +207,9 @@ OR.did={iso:function(){var n=OR.clock();return n.min<Math.min(n.z.alot,210)?OR.e
 OR.start=function(){
  /* מבקשים מהדפדפן לא למחוק את מה שהאדם שמר (סימונים, בחירות, העץ שלי). בפיירפוקס זה פותח שאלה, ולכן שם לא מבקשים לבד. */
  try{if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent)&&OR.store.get('me',{}).done)navigator.storage.persisted().then(function(y){if(!y)navigator.storage.persist()}).catch(function(){})}catch(e){}
- try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!(OR.native&&OR.native.kind)&&!OR.bundle)navigator.serviceWorker.register('sw.js').catch(function(){});
+ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!(OR.native&&OR.native.kind)&&!OR.bundle){var reg=function(){navigator.serviceWorker.register('sw.js').catch(function(){})};
+  /* בכניסה הראשונה קודם רואים את הסידור. השמירה לשימוש בלי אינטרנט מתחילה רק אחרי שהאדם סיים לבחור והכול שקט, כדי לא להתחרות בציורים על הרשת */
+  if(navigator.serviceWorker.controller)reg();else{var tries=0,iv=setInterval(function(){tries++;if((OR.store.get('me',{}).done&&tries>3)||tries>30){clearInterval(iv);reg()}},4000)}}
   /* גרסה חדשה של הסידור: מי שכבר היה כאן מקבל אותה מיד. אם רק נכנס, טוענים מחדש פעם אחת. אם הוא באמצע קריאה, לא מפריעים: רק אומרים. מה שהאדם שמר לא נוגעים בו. */
   if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&location.protocol==='https:'){var t0=Date.now(),once=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(once)return;once=true;var last=0;try{last=+sessionStorage.getItem('or3.upd')||0}catch(e){}if(Date.now()-t0<9000&&Date.now()-last>60000){try{sessionStorage.setItem('or3.upd',Date.now())}catch(e){}location.reload()}else if(OR.toast)OR.toast('הסידור התעדכן. בכניסה הבאה תיפתח הגרסה החדשה.')})}
  }catch(e){}try{var gm=location.pathname.match(/\/g\/([\w]{16})(?:\/(\d+))?\/?$/);if(gm)location.replace(location.pathname.replace(/g\/.*$/,'')+'#group/'+gm[1]+(gm[2]?'/'+gm[2]:'')+'/read')}catch(e){}
