@@ -27,10 +27,13 @@ OR.say=function(o){var t=OR.tone();var v=o[t]!=null?o[t]:o.plain!=null?o.plain:o
 
 /* ---------- טעינת ידע וספרים ---------- */
 OR.sets={};var waiting={},loading={};
-function script(src){return new Promise(function(ok,no){var s=D.createElement('script');s.src=src;s.async=true;s.onload=function(){s.remove();ok()};s.onerror=function(){s.remove();no(Error('הקובץ לא נטען'))};D.head.appendChild(s)})}
+function script(src,n){return script1(src).catch(function(e){if((n||0)>=2)throw e;return new Promise(function(ok){setTimeout(ok,n?1500:500)}).then(function(){return script(src,(n||0)+1)})})}
+function script1(src){return new Promise(function(ok,no){var s=D.createElement('script');s.src=src;s.async=true;s.onload=function(){s.remove();ok()};s.onerror=function(){s.remove();no(Error('הקובץ לא נטען'))};D.head.appendChild(s)})}
 OR.data=function(name,value){if(OR.prep[name])value=OR.prep[name](value);OR.sets[name]=value;if(waiting[name]){waiting[name](value);delete waiting[name]}};
 OR.prep={};
 OR.need=function(name){
+ /* מאגר שההכנה שלו נמצאת בקובץ המאוחר מחכה לקובץ הזה, אחרת הוא נכנס לזיכרון בלי הכנה */
+ if(OR.lateSrc&&!OR.prep[name]&&!OR.sets[name])return OR.lateLoad().then(function(){return OR.need(name)});
  if(name==='halacha'&&!OR.sets.guides)return OR.need('guides').then(function(){return OR.need(name)});
  if(OR.sets[name])return Promise.resolve(OR.sets[name]);
  if(loading[name])return loading[name];
@@ -132,6 +135,7 @@ OR.path=function(){return decodeURIComponent((location.hash||'').replace(/^#/,''
 OR.go=function(p,replace){if(replace)history.replaceState(history.state,'','#'+p),render();else if(OR.path()===p)render();else location.hash=p};
 function savePos(){if(cur.key!=null){pos[cur.key]=W.scrollY;try{sessionStorage.setItem('or3.pos',JSON.stringify(pos))}catch(e){}}}
 W.addEventListener('scroll',function(){if(cur.key!=null&&!cur.busy)pos[cur.key]=W.scrollY},{passive:true});
+var retried='';
 function render(back){
  var my=++seq,path=OR.path(),a=path.split('/'),name=a.shift(),fn=screens[name];
  var st=history.state&&history.state.k;if(st==null){st=++idx+'.'+Date.now()%1e6;history.replaceState({k:st,orPrevious:cur.key||null},'',location.hash||'#home')}
@@ -153,7 +157,10 @@ function render(back){
   if(s.mark!==false&&s.t&&s.trail!==false)OR.trail.add(path,s.t,s.kind);
   requestAnimationFrame(function(){if(back&&y&&Math.abs(W.scrollY-y)>4)W.scrollTo(0,y);cur.busy=false});
   if(!back){var h=$('h1',root);if(h){h.tabIndex=-1;try{h.focus({preventScroll:true})}catch(e){}}}
+ retried='';
  }).catch(function(e){if(my!==seq)return;clearTimeout(t);cur.busy=false;if(W.console)console.error(e);
+  /* ניסיון שני שקט לפני שמראים שמשהו לא נפתח */
+  if(retried!==path){retried=path;setTimeout(function(){if(my===seq)render(back)},400);return}
   root.innerHTML=ui.top('')+ui.empty('משהו לא נפתח',e&&e.message&&/[א-ת]/.test(e.message)?e.message:'אפשר לנסות שוב.',ui.b('again','ניסיון נוסף','btn'));nav()})
 }
 OR.render=render;
