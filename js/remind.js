@@ -171,7 +171,7 @@ OR.act.remdone=function(id){
 OR.act.remundo=function(id){if(!ID.test(id))return;setMark(id,0);OR.$('#toast').className='';redraw()};
 OR.act.tefdone=function(){var s=T.state();if(s&&s.k==='tefillin')OR.act.remdone(s.id)};
 OR.act.tefwait=function(){
- var s=T.state();if(!s||s.k!=='tefillin')return;St.set('tef.wait',s.s.iso);redraw();
+ var s=T.state();if(!s||s.k!=='tefillin')return;St.set('tef.wait',s.s.iso);if(OR.$('#sheet').open)OR.closeSheet();redraw();
  OR.toast('התזכורת תחזור כאן ב־'+hm(s.s.until-s.lead*MIN),['לשנות','teflead']);allow()
 };
 OR.act.teflead=function(v){
@@ -187,6 +187,7 @@ OR.act.remset=function(){
  function sw(k,t,s,v){return '<label class="sw"><span><b style="font-weight:650">'+t+'</b>'+(s?'<br><small>'+s+'</small>':'')+'</span><input type="checkbox" data-rem="'+k+'"'+(v?' checked':'')+'></label>'}
  function body(){
   var me=OR.me(),o=opt(me),f=me.g==='f',t=('0'+Math.floor(o.at/60)).slice(-2)+':'+('0'+o.at%60).slice(-2),h='<div class="rdset">';
+  var ts=T.state();if(ts&&ts.k==='tefillin'&&!ts.last&&ts.s)h+='<p style="margin:0 0 12px">'+ui.b('tefwait','להסתיר עכשיו, ולהזכיר לי לפני '+ts.s.endName,'btn lite sm')+'</p>';
   h+=sw('on','להציג את התזכורת','במסך היום: מה עכשיו, וכמה זמן נשאר',o.on);
   if(!o.on)return h+'</div>';
   h+='<h3>מה להזכיר</h3>'+(f?'':sw('tef','תפילין','',o.tef))+sw('mincha','מנחה','',o.mincha)+sw('arvit','ערבית','',o.arvit);

@@ -27,7 +27,7 @@ function dayFig(P,hil){/* הילולא של היום: של הבית שלי, או
 function figure(x){if(!x)return '';var p=x[0];return ui.a('person/'+p.id,A.hero(A.paint(p))+A.strip(p)+'<span class="dfb"><span class="dfs">'+OR.seal(p,{size:92,sym:1})+'</span><span class="dft"><small>'+E(x[1])+'</small><b>'+E(p.n)+'</b><span>'+E(p.lead||'')+'</span></span>'+OR.i('next',18,'go')+'</span>','dfig')}
 function gallery(l){return '<div class="kin wide pgal">'+l.map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:76})+'<b>'+E(p.s||p.n)+'</b>')}).join('')+'</div>'}
 OR.screen('people',function(args){if(args[0])return list(args);return Promise.all([OR.need('people'),OR.need('hilulot').catch(function(){}),OR.need('communities'),OR.need('names').catch(function(){})]).then(function(r){
- var P=r[0],me=OR.me(),c=OR.community(me.father),m=me.mother&&OR.community(me.mother),home=OR.greats(me.father),hm=m?OR.greats(me.mother):[],hil=hilToday(P),fig=dayFig(P,hil),w=P.list.filter(function(p){return p.g==='f'&&p.lvl>1}),tr=A.TRIBES.map(function(i){return P.byId[i]}).filter(Boolean),
+ var P=r[0],me=OR.me(),c=OR.community(me.father),m=me.mother&&OR.community(me.mother),home=OR.greats(me.father),hm=m&&me.mother!==me.father?OR.greats(me.mother):[],hil=hilToday(P),fig=dayFig(P,hil),w=P.list.filter(function(p){return p.g==='f'&&p.lvl>1}),tr=A.TRIBES.map(function(i){return P.byId[i]}).filter(Boolean),
   W=uniq(['sarah','rivka','rachel','leah','miriam','devorah','chana','rut','esther'].map(function(i){return P.byId[i]}).concat(w)).slice(0,8);
  var wom=W.length?ui.sec('נשים צדקניות',gallery(W),{more:['people/women','לכולן']}):'';
  hil=hil.filter(function(p){return !fig||p!==fig[0]}).slice(0,4);

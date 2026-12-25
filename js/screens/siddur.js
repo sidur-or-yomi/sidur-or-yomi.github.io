@@ -10,29 +10,34 @@ OR.screen('siddur',function(){return Promise.all([OR.need('communities'),OR.need
  var me=OR.me(),n=OR.clock(),iso=n.svcIso,c=en().catalog?en().catalog(OR.ctx(n.focusIso)):{},G=OR.sets.guides;
  function r(x){return ui.row({to:'pray/'+x.key,icon:ui.pi(ICON[x.key]||'siddur',46),t:x.title,s:x.unsupported&&TMP[me.rite]?'בינתיים ב'+TMP[me.rite][1]:x.sub||'',end:!REP.test(x.key)&&OR.did.has(x.key)?OR.i('check',18):null})}
  var svc=['shacharit','mincha','arvit'].map(function(k){var on=k===n.svc;var did=OR.did.has(k);return ui.a('pray/'+k,ui.pi(ICON[k],64)+'<b>'+OR.SVC[k]+'</b><small>'+(k==='shacharit'?'עד '+en().clock(n.z.tefila,'tefila'):k==='mincha'?en().clock(n.z.minchaGedola,'minchaGedola')+' עד '+en().clock(n.z.shkia,'shkia'):'מ־'+en().clock(n.z.tzet,'tzet'))+'</small>'+(did?'<em class="ok">'+OR.i('check',14)+'נאמרה</em>':on?'<em>'+(n.svcOpen?'עכשיו':'בקרוב')+'</em>':''))}).join('');
- /* מה שאומרים כל יום גלוי. השאר מחכה תחת ״עוד״, כדי שהעמוד לא יהיה רשימה בלי סוף */
- var bl=(c.bless||[]).filter(function(x){return x.key!=='food'}),daily=function(x){return /^(birkat|mein|nefashot|asher)$/.test(x.key)},sh=(c.shabbat||[]).concat(c.special||[]).map(r),near=n.focusIso&&(en().day(n.focusIso).weekday>=4||en().day(n.focusIso).erev);
+ /* שלוש התפילות, מה שמתאים לשעה הזאת, וחמש קבוצות סגורות. מי שפתח קבוצה מוצא אותה פתוחה כשהוא חוזר מתפילה */
+ var bl=(c.bless||[]).filter(function(x){return x.key!=='food'}),daily=function(x){return /^(birkat|mein|nefashot|asher)$/.test(x.key)},fam=function(x){return /^(gomel|challah|kelim|maaser|mezuza|maakeh|sheva|brit|pidyon)$/.test(x.key)};
  var night=(c.night||[]).concat((c.today||[]).filter(function(x){return !/^(shacharit|mincha|arvit)$/.test(x.key)})),order=['morning','prep','shema','musaf','hallel','omer','bed','way'];night.sort(function(a,b){return order.indexOf(a.key)-order.indexOf(b.key)});
+ var all={};[night,c.shabbat||[],c.special||[],bl].forEach(function(l){l.forEach(function(x){all[x.key]=x})});
+ var td=en().day(n.iso),z=n.z,m=n.min,dark=m>=z.tzet||m<z.alot,want=(td.weekday===6||td.yomtov)&&!dark?['musaf','kiddushDay','birkat']:td.weekday===6&&dark&&m>=z.tzet?['havdala','omer','birkat','bed']:td.erev&&m>=z.chatzot&&td.weekday===5?['candles','table','kiddush']:dark?['omer','birkat','bed']:m<z.tefila?['morning','prep','hallel','birkat']:['hallel','birkat','asher','way'];
+ want=want.filter(function(k){return all[k]&&!(k==='prep'&&OR.did.has('tefillin'))&&!(k==='morning'&&(OR.did.has('morning')||OR.did.has('wake')))}).slice(0,3);
+ var food=[ui.row({to:'bless',icon:ui.pi('fig',46),t:'מה מברכים?',s:'כל מאכל, לפני ואחרי'})].concat(bl.filter(daily).map(r),[ui.row({to:'moments',icon:ui.pi('rainbow',46),t:'ברכות של רגע',s:'קשת, ברק, ים, בגד חדש, בשורה טובה'})]);
  return {t:'סידור',tab:'siddur',html:ui.head('סידור','נוסח '+OR.rites[me.rite]+' · '+(me.mode==='brief'?'סדר קצר':'סדר מלא')+'')+
  (OR.partRite(me.want)&&me.want!==me.rite?'<div class="in">'+ui.row({act:'setrite:'+me.want,icon:ui.pi('siddur',46),over:'חדש',t:'הסידור בנוסח '+OR.rites[me.want]+' הגיע',s:'התפילות של ימות החול. נגיעה, ועוברים אליו'})+'</div>':'')+
  '<div class="svc3">'+svc+'</div>'+
- (night.length?ui.sec('בוקר, דרך ולילה',ui.rows(night.map(r))):'')+
- ((c.shabbat||[]).length||(c.special||[]).length?ui.sec('שבת ומועד',near?ui.rows(sh):ui.rows(sh.slice(0,4))+fold('sh',sh.slice(4))):'')+
- feasts(n)+
- ui.sec('ברכות',ui.rows(bl.filter(daily).map(r).concat([ui.row({to:'bless',icon:ui.pi('fig',46),t:'מה מברכים?',s:'כל מאכל, לפני ואחרי'}),ui.row({to:'moments',icon:ui.pi('rainbow',46),t:'ברכות של רגע',s:'קשת, ברק, ים, בגד חדש, בשורה טובה'})]))+fold('bl',bl.filter(function(x){return !daily(x)}).map(r),'ברכות'))+
- ui.sec('קוראים יחד',ui.rows([ui.row({to:'together/brit',icon:ui.pi('chair',46),t:'ברית יצחק',s:'הלימוד שבלילה לפני הברית'}),ui.row({to:'together/mishna',icon:ui.pi('greenbook',46),t:'משניות',s:'מתחלקים לעילוי נשמה'}),ui.row({to:'together/tikun',icon:ui.pi('crownharp',46),t:'התיקון הכללי',s:'עשרה מזמורים, כמה אנשים יחד'})]),{sub:'מתחילים קריאה, ושולחים קישור לכולם'})+
- ui.sec('צדקה',ui.rows([ui.row({to:'maaser',icon:ui.pi('grape',46),t:'מחשבון מעשר כספים',s:'כמה להפריש, וכמה כבר נתתי'})]))+
- ui.sec('שירה ומוסר',ui.rows([ui.row({to:'shira',icon:ui.pi('lyre',46),t:'פרק שירה',s:'מה אומרת כל ברייה'}),ui.row({to:'book/letter',icon:ui.pi('letter',46),t:'איגרת הרמב״ן',s:'מכתב של אב לבנו, לקרוא פעם בשבוע'}),ui.row({to:'psalms/tikun',icon:ui.pi('crownharp',46),t:'התיקון הכללי',s:'עשרת המזמורים'}),ui.row({to:'mitzvot',icon:ui.pi('scroll',46),t:'תרי״ג מצוות',s:'לפי נושא, עם הטעם והדינים'})]))+
- ui.sec('מהלב',ui.rows([ui.row({to:'petitions',icon:ui.pi('heart',46),t:'תפילות אישיות',s:me.life==='single'?'על הזיווג, הפרנסה, הרפואה וההורים':me.life==='married'?(me.kids?'על הילדים, הבית, הפרנסה והרפואה':'על הבית, הפרנסה והרפואה'):'על הבית, הפרנסה, הרפואה והזיווג'})]))+
- (G?ui.sec('איך עושים?',ui.rows(G.top(me.g).map(function(g){return ui.row({to:'guide/'+g.id,icon:ui.pi(/תפילין/.test(g.t)?'tefillin':/חלה/.test(g.t)?'challah':/נר/.test(g.t)?'candles':/ידיים/.test(g.t)?'washcup':/ציצית|טלית/.test(g.t)?'redribbon':/הבדלה/.test(g.t)?'havdala':/קידוש/.test(g.t)?'cup':'letter',46),t:g.t,s:g.s||''})})),{more:['guides','כל המדריכים']}):''),after:function(root){[].forEach.call(root.querySelectorAll('details[data-f]'),function(e){e.addEventListener('toggle',function(){fopen[e.dataset.f]=e.open})})}}})});
+ (want.length?ui.sec('מתאים לעכשיו',ui.rows(want.map(function(k){return r(all[k])}))):'')+
+ ui.sec('כל הסידור','<div class="sfolds">'+
+  grp('day','dawnbook','בוקר, דרך ולילה','ברכות השחר, קריאת שמע, תפילת הדרך',night.map(r))+
+  grp('food','bread','אוכל וברכות','ברכת המזון, אשר יצר, מה מברכים',food)+
+  grp('sh','cup','שבת','נרות, קידוש, הבדלה',(c.shabbat||[]).map(r))+
+  grp('fe','moon','חגים ומועדים','ההגדה, המגילות, ברכת הלבנה',(c.special||[]).map(r).concat(feasts(n)))+
+  grp('fam','gate','אירועים ומצוות הבית','ברית, מזוזה, הפרשת חלה, הגומל',bl.filter(fam).map(r))+
+  grp('ex','heart','תפילות נוספות','תפילה אישית, פתיחת אליהו, שש זכירות',[ui.row({to:'petitions',icon:ui.pi('heart',46),t:'תפילות אישיות',s:me.life==='single'?'על הזיווג, הפרנסה, הרפואה וההורים':me.life==='married'?(me.kids?'על הילדים, הבית, הפרנסה והרפואה':'על הבית, הפרנסה והרפואה'):'על הבית, הפרנסה, הרפואה והזיווג'})].concat(bl.filter(function(x){return !daily(x)&&!fam(x)}).map(r)))+
+ '</div>')+
+ (G?'<div class="in" style="padding-top:18px">'+ui.row({to:'guides',icon:ui.pi('greenbook',46),t:'איך עושים?',s:'תפילין, ציצית, קידוש ועוד, צעד אחרי צעד'})+'</div>':''),after:function(root){[].forEach.call(root.querySelectorAll('details[data-f]'),function(e){e.addEventListener('toggle',function(){fopen[e.dataset.f]=e.open})})}}})});
 /* מה שנפתח נשאר פתוח כשחוזרים מתפילה */
-var fopen={};function fold(k,rows,w){return rows.length?'<details class="fold" data-f="'+k+'"'+(fopen[k]?' open':'')+'><summary>עוד '+rows.length+(w?' '+w:'')+'</summary>'+ui.rows(rows)+'</details>':''}
+var fopen={};function grp(k,i,t,u,rows){return rows.length?'<details class="fold" data-f="'+k+'"'+(fopen[k]?' open':'')+'><summary>'+ui.pi(i,46)+'<span class="rt"><b>'+t+'</b><small>'+u+'</small></span></summary>'+ui.rows(rows)+'</details>':''}
 /* מועדים וחגים: ההגדה, המגילות ופרקי אבות. הקרוב בלוח ראשון, וכולם נשארים תחת ״עוד״.
    [מקום, שם, לאיזה מועד, ציור, חודש ויום של ההתחלה, ושל הסוף] */
 var FEAST=[['book/haggadah','ההגדה של פסח','לליל הסדר','cup',1,1,1,15],['book/t30','שיר השירים','לפסח','almond',1,14,1,21],['book/m39','פרקי אבות','לשבתות שבין פסח לשבועות','greenbook',1,22,3,5],['book/t31','מגילת רות','לשבועות','sheaf',3,4,3,7],['book/t32','מגילת איכה','לתשעה באב','candle2',5,1,5,9],['book/t33','מגילת קהלת','לסוכות','grape',7,14,7,22],['book/t34','מגילת אסתר','לפורים','parchment',12,1,12,15]];
 function feasts(n){var d=en().day(n.focusIso),v=function(m,x){return ((m+5)%13)*31+x},now=v(d.monthNum,d.day);
  var l=FEAST.map(function(x){var pm=function(m){return m===12&&d.leap?13:m},a=v(pm(x[4]),x[5]),b=v(pm(x[6]),x[7]);return [now>=a&&now<=b?0:(a-now+403)%403,x]}).sort(function(x,y){return x[0]-y[0]}).map(function(z){var x=z[1];return ui.row({to:x[0],icon:ui.pi(x[3],46),over:z[0]===0?'עכשיו':'',t:x[1],s:x[2]})});
- return ui.sec('מועדים וחגים',ui.rows(l.slice(0,2))+fold('fe',l.slice(2),'מועדים'))}
+ return l}
 /* ---------- סימני דרך ----------
    התחנות בסרגל שליד התפילה. לתיקון: משנים שם, או מוסיפים ומורידים שורה.
    [השם בסרגל, מזהי קטעים, אפשרויות]. נבחר המזהה הראשון שנמצא בתפילה הזאת. תחנה שאין לה קטע פשוט לא מופיעה.
@@ -105,7 +110,7 @@ OR.act.ppd=function(id){var l=pmap[id];if(!l)return;var b=last&&last.blocks.find
 OR.screen('pray',function(a){
  var key=a[0],part=a[1]&&!/^\d{4}-/.test(a[1])?a[1]:'',n=OR.clock(),iso=/^\d{4}-/.test(a[1]||'')?a[1]:/^(shacharit|mincha|arvit)$/.test(key)?(key===n.svc?n.svcIso:key==='arvit'&&!n.night?en().add(n.iso,1):n.focusIso):n.focusIso;
  if(!en().build)return {t:'סידור',tab:'siddur',trail:false,html:ui.top('סידור')+ui.empty('הנוסח נבדק עכשיו מילה במילה','המסך הזה נפתח בתצוגה בעדכון הבא.')};
- if(visit.key!==key||visit.iso!==iso)visit={key:key,iso:iso};
+ if(visit.key!==key||visit.iso!==iso){visit={key:key,iso:iso};howOpen=false}
  /* מהחיפוש, ״העלו אותך חזן?״: הפעם הזאת במניין ובסדר המלא. ההעדפה הקבועה לא משתנה */
  if(OR.asChazan){if(OR.asChazan===key){visit.minyan=true;visit.mode='full'}OR.asChazan=''}
  var cx=function(){return OR.ctx(iso,visit.rite?{rite:visit.rite}:null)},ctx=cx(),join=key==='shacharit',need=en().needs(key,ctx);
@@ -122,15 +127,16 @@ OR.screen('pray',function(a){
   last=p;pmap=p.unsupported?{}:prayPardes(key,main);
   if(pre){var used={},pm=prayPardes('morning',pre);Object.keys(pmap).forEach(function(k){pmap[k].forEach(function(x){used[x.id]=1})});Object.keys(pm).forEach(function(k){var l=pm[k].filter(function(x){return !used[x.id]});if(l.length)pmap[k]=l})}
   var st=p.unsupported?[]:stations(key,p.blocks);if(st.length<2)st=[];
-  var bar=svc&&!p.unsupported?'<div class="how"><p>איך מתפללים עכשיו:</p><div>'+(me.g==='f'&&!me.minyan?'':ui.seg('pm',[['alone','ביחיד'],['minyan','במניין']],ctx.minyan?'minyan':'alone'))+ui.seg('pl',[['brief','קצר'],['full','מלא']],ctx.mode)+(d.fast&&!d.yomtov?ui.chip({act:'pf',t:'אני בצום',on:!!ctx.fasting}):'')+(me.g!=='f'?ui.chip({act:'pchazan',t:'העלו אותי חזן',on:!!(ctx.minyan&&ctx.mode==='full')}):'')+'</div></div>':'';
+  var bar=svc&&!p.unsupported?'<details class="how" data-how'+(howOpen?' open':'')+'><summary><span>'+(me.g==='f'&&!me.minyan?'':(ctx.minyan?'במניין':'ביחיד')+' · ')+(ctx.mode==='brief'?'סדר קצר':'סדר מלא')+(ctx.fasting?' · בצום':'')+'</span><em>לשנות</em></summary><div>'+(me.g==='f'&&!me.minyan?'':ui.seg('pm',[['alone','ביחיד'],['minyan','במניין']],ctx.minyan?'minyan':'alone'))+ui.seg('pl',[['brief','קצר'],['full','מלא']],ctx.mode)+(d.fast&&!d.yomtov?ui.chip({act:'pf',t:'אני בצום',on:!!ctx.fasting}):'')+(me.g!=='f'?ui.chip({act:'pchazan',t:'העלו אותי חזן',on:!!(ctx.minyan&&ctx.mode==='full')}):'')+'</div></details>':'';
   var opt=options(key,p,d),body=p.unsupported?ui.empty(p.title,(p.notice||'')+(TMP[ctx.rite]?' '+TMP[ctx.rite][2]:''),(TMP[ctx.rite]?ui.b('tmprite:'+ctx.rite,'לפתוח ב'+TMP[ctx.rite][1],'btn')+' ':'')+ui.b('setrites','לבחור נוסח אחר','btn lite')):'<div class="txt pray">'+(pre?OR.blocks(pre,pmap)+'<h2 class="part" id="main-start"><span>תפילת שחרית</span></h2>'+OR.blocks(main,pmap):OR.blocks(main,pmap))+'</div>';
   return {t:p.title,tab:'siddur',html:ui.top(p.title,{sub:(iso!==n.focusIso&&key!=='arvit'||iso!==n.svcIso&&key==='arvit'?'':'')+(visit.rite?'בינתיים, בנוסח '+OR.rites[ctx.rite]:[d.hebrew.d+' ב'+d.month,'נוסח '+OR.rites[ctx.rite]].join(' · ')),tools:p.unsupported?'':(st.length||p.blocks.length<2?'':ui.b('jump',OR.i('list',21),'ib','דילוג לקטע'))+OR.read.tools()})+OR.read.bar+(st.length?wayBar(st):'')+bar+(pre&&(OR.did.has('morning')||OR.did.has('wake'))&&!OR.did.has(key)?'<p class="skip">'+OR.i('check',16)+'<span>ברכות השחר כבר נאמרו היום.</span>'+ui.b('jmain','לעבור לשחרית')+'</p>':'')+(visit.auto&&visit.rite&&TMP[visit.auto]&&!p.unsupported?'<p class="adds" style="margin:12px var(--gut);width:auto"><b>בינתיים, '+E(TMP[visit.auto][1])+'</b><span>הסדר הזה עוד לא נמצא בסידור '+E(OR.rites[visit.auto]||'')+' שבספרייה. '+E(TMP[visit.auto][2])+'</span></p>':'')+opt+(p.notice&&!p.unsupported?'<p class="adds" style="margin:12px var(--gut);width:auto"><b>שימו לב</b><span>'+E(p.notice)+'</span></p>':'')+body+
    (p.unsupported?'':'<div class="fin">'+ui.b('amen:'+key,!REP.test(key)&&OR.did.has(key)?'נאמרה. יישר כוח':OR.say({plain:'סיימתי',short:'סיימתי',warm:'סיימתי, תודה לה׳',hasid:'סיימתי בשמחה'}),'btn')+'</div>'),
-   after:function(r,o){var go=part&&document.getElementById('b-'+part);if(st.length)wayOn(r,st);if(!p.unsupported)OR.read.attach(r,{key:'pray/'+key+'/'+iso,title:p.title,hours:3,fresh:!!go});if(go&&!o.back)setTimeout(function(){OR.act.jt(part);go.classList.add('here');setTimeout(function(){go.classList.remove('here')},2400)},60)},leave:function(){wayOff();OR.read.detach()}}})});
+   after:function(r,o){var hw=r.querySelector('[data-how]');if(hw)hw.addEventListener('toggle',function(){howOpen=hw.open});var go=part&&document.getElementById('b-'+part);if(st.length)wayOn(r,st);if(!p.unsupported)OR.read.attach(r,{key:'pray/'+key+'/'+iso,title:p.title,hours:3,fresh:!!go});if(go&&!o.back)setTimeout(function(){OR.act.jt(part);go.classList.add('here');setTimeout(function(){go.classList.remove('here')},2400)},60)},leave:function(){wayOff();OR.read.detach()}}})});
 function options(key,p,d){
  if(key==='mein')return '<div class="chips pb">'+[['grain','מזונות'],['wine','יין'],['fruit','פרי משבעת המינים']].map(function(x){return ui.chip({act:'pml:'+x[0],t:x[1],on:(visit.meal||[]).some(function(m){return m.indexOf(x[0])===0})})}).join('')+((visit.meal||[]).length?ui.chip({act:'pil',t:'גדל בארץ ישראל',on:visit.il}):'')+'</div>';
  return (p.options||[]).length?'<div class="chips pb">'+p.options.map(function(o){return ui.chip({act:'po:'+o.k,t:o.t,on:!!(visit.opts||{})[o.k]})}).join('')+'</div>':''
 }
+var howOpen=false;
 function again(){OR.read.detach();OR.render(true)}
 /* הבחירה נשמרת גם לתפילה הבאה */
 /* חזן: במניין ובסדר מלא, לתפילה הזאת בלבד. ההגדרה הקבועה לא משתנה */

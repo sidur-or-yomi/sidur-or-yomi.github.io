@@ -64,10 +64,10 @@ OR.screen('pardes',function(a){return Promise.all([OR.need('shelf'),OR.gloss?OR.
   var study=st?[st.daf&&ui.row({to:st.daf.path,icon:ui.pi('books',44),over:'הדף היומי',t:st.daf.t}),
    st.mishna&&st.mishna.pair&&ui.row({to:st.mishna.pair.path,icon:ui.pi('scroll',44),over:'משנה יומית',t:st.mishna.pair.t}),
    st.mikra&&ui.row({to:st.mikra.path,icon:ui.pi('torah',44),over:st.mikra.aliya?'שניים מקרא · '+st.mikra.part:'פרשת השבוע',t:st.mikra.t,s:st.mikra.label||''})].filter(Boolean):[];if(OR.shiurRow)study.push(OR.shiurRow());study.push(ui.row({to:'together/mishna',icon:ui.pi('circle',44),over:'לומדים יחד',t:'משניות, מחולקות בין כולם',s:'לעילוי נשמה, לרפואה או לסיום משותף'}));
-  return {t:'פרדס',tab:'pardes',trail:false,html:ui.head('פרדס','כל התורה, מאל״ף ועד תי״ו')+
+  return {t:'פרדס',tab:'pardes',trail:false,html:ui.head('פרדס כל הספרים','כל התורה, מאל״ף ועד תי״ו')+
+   '<section class="sec" aria-label="כל הספרים" style="padding-top:12px"><div class="homes gates">'+GATES.map(function(x){return ui.a('pardes/'+x.id,A.pic(x.pic,{small:1})+'<span>'+E(x.t)+'</span>')}).join('')+'</div></section>'+
    (cont.length?ui.sec('להמשיך מאיפה שעצרתי',ui.rows(cont)):'')+
    (study.length?ui.sec('הלימוד של היום',ui.rows(study),{more:['learn','כל הלימוד']}):'')+
-   ui.sec('השערים','<div class="homes gates">'+GATES.map(function(x){return ui.a('pardes/'+x.id,A.pic(x.pic,{small:1})+'<span>'+E(x.t)+'</span>')}).join('')+'</div>',{sub:cont.length?'':'בוחרים שער, פותחים ספר, ומשם החוט מוביל הלאה.'})+
    (fr?ui.sec('משהו חדש להיום',ui.rows([ui.row({to:fr.p,icon:ui.pi('dawnbook',44),over:'עוד לא נפתח',t:L[la.length]})])):'')}})})});
 
 function gate(S,g,sub,family){

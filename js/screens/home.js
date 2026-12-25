@@ -24,7 +24,7 @@ function arc(n){
  try{if(OR.did.iso()===n.iso)OR.did.times().forEach(function(x){if(DONE[x[0]]&&x[1]<=1440){marks+='<s style="right:'+pc(x[1])+'%"></s>';said.push(DONE[x[0]]+' '+hh(x[1]))}})}catch(e){}
  var pl=nx?plain(nx.k,f,dn):'';
  return ui.b('times','<span class="dl"><span class="dln" style="background:'+g+'"><i style="right:'+pc(z.netz)+'%"></i><i style="right:'+pc(z.shkia)+'%"></i>'+marks+'<b class="'+(n.min>=z.netz&&n.min<=z.shkia?'day':'nt')+'" style="right:'+now+'%"></b></span><em class="nw'+edge+'" style="right:'+now+'%">עכשיו '+hh(n.min)+'</em><span class="tk" style="right:'+pc(z.netz)+'%">זריחה '+cl(z.netz,'netz')+'</span><span class="tk" style="right:'+pc(z.shkia)+'%">שקיעה '+cl(z.shkia,'shkia')+'</span></span>'+
-  (nx?'<span class="tx2"><b>'+cl(nx.t,nx.k)+'</b><span>'+OR.esc(pl||nx.n)+'</span></span><span class="tx"><span>'+(pl?OR.esc(nx.n)+' · ':'')+'בעוד '+OR.dur(nx.t-n.min)+'</span><span style="color:var(--link)">כל הזמנים</span></span>':'<span class="tx"><span></span><span style="color:var(--link)">כל הזמנים</span></span>'),'arc','זמני היום: עכשיו '+hh(n.min)+(nx?'. '+cl(nx.t,nx.k)+' '+(pl||nx.n):'')+(said.length?'. נעשה היום: '+said.join(', '):''))
+  '<span class="tx2">'+(nx?'<b>'+cl(nx.t,nx.k)+'</b><span>'+OR.esc(pl||nx.n)+'</span>':'<span></span>')+'<em>כל הזמנים</em></span>','arc','זמני היום: עכשיו '+hh(n.min)+(nx?'. '+cl(nx.t,nx.k)+' '+(pl||nx.n):'')+(said.length?'. נעשה היום: '+said.join(', '):''))
 }
 /* ---------- עכשיו: כרטיס אחד ----------
    התפילה של עכשיו, התפילין כל עוד לא הונחו, ומה מיוחד בתפילה היום. כל דבר פעם אחת.
@@ -54,10 +54,9 @@ function now(n,d,st){
  else u=st.till==null?'':'עד '+cl(st.till,'tefila')+(left<=180?' · נשארו '+OR.dur(left):'');
  if(k==='bed')acts=ui.b('did:bed',OR.i('check',15)+'קראתי','chipb');
  else if(!dn&&open)acts=ui.b(st.same?'remdone:'+st.same.id:'did:'+k,OR.i('check',15)+'התפללתי','chipb');
- if(st.ts&&st.ts.id)acts+=ui.b('remset',OR.i('settings',18),'tg','הגדרות התזכורת');
- if(st.tef){var f=st.tef;tef='<div class="tefr'+(f.last?' last':'')+'">'+ui.pi('tefillin',44)+'<span class="tt"><b>'+e(f.last?f.title:'תפילין')+'</b><small>'+e(f.small||'')+'</small></span>'+
-  (f.left!=null?'<span class="cd2" data-tef role="timer" aria-live="off">'+T.fmt(f.left)+'</span>':'')+ui.b('remdone:'+f.id,'הנחתי','btn sm')+
-  '<span class="tl">'+ui.a('guide/tefillin','איך מניחים')+(f.last||!f.s?'':ui.b('tefwait','תזכירו לי לפני '+e(f.s.endName)))+'</span></div>'}
+ if(T&&!dn)acts+=ui.b('remset',OR.i('settings',18),'tg','הגדרות התזכורת');
+ if(st.tef){var f=st.tef;tef='<div class="tefr'+(f.last?' last':'')+'">'+ui.pi('tefillin',44)+ui.a('guide/tefillin','<b>'+e(f.last?f.title:'תפילין')+'</b><small>'+e(f.small||'')+'</small>','tt','תפילין: איך מניחים')+
+  (f.left!=null?'<span class="cd2" data-tef role="timer" aria-live="off">'+T.fmt(f.left)+'</span>':'')+ui.b('remdone:'+f.id,'הנחתי','btn sm')+'</div>'}
  try{pl=OR.prayLine?OR.prayLine(n,d):null}catch(x){}
  var endl=st.ts&&st.ts.k==='end'&&(dn||k==='bed')?'<p class="nend">'+e(st.ts.title||'')+(st.ts.small?' · '+e(st.ts.small):'')+'</p>':'';
  var plh=pl?ui.a(pl.to,'<b>בתפילה היום</b><span>'+e(pl.t)+(pl.s?'<small>'+e(pl.s)+'</small>':'')+'</span>'+OR.i('next',14),'pline'+(pl.plain?'':' sp'),'בתפילה היום: '+pl.t):'';
@@ -162,7 +161,7 @@ function more(lv){
  if(OR.treeDays)rows.push(ui.row({to:'tree',icon:ui.pi('olive',44),t:'העץ שלי',s:'המשפחה, וימי האזכרה של יקירינו. נשמר רק אצלך'}));
  if(lv==='light')rows.unshift(ui.row({to:'moment',icon:ui.pi('lampbook',44),t:'רגע של אמונה',s:'ציור שקט, משפט חיזוק וסיפור קצר'}));
  if(lv!=='deep')rows.push(ui.row({to:'hard',icon:ui.pi('heart',44),t:'כשקשה לי',s:'מילה טובה, פרק תהילים וסיפור'}));
- rows.push(ui.row({act:'sharesid',icon:ui.pi('tool-share',44),t:'לשתף את הסידור',s:'לזכות עוד יהודי בתפילה. שולחים קישור, וזהו'}));
+
  return ui.sec('עוד בשבילך',ui.rows(rows))
 }
 /* ---------- סיפור ---------- */
@@ -198,6 +197,12 @@ function faith(d){
 OR.dedication=function(){return '<section class="ded"><b>בשם ה׳ נעשה ונצליח · הכול לשם שמיים</b><p>לרפואה, להצלחה ולזרע של קיימא לכלל עמך ישראל</p><p>ובפרט לרפואתם ולהצלחתם של מו״ר אבי,<br><strong>רבי יצחק בן מרגלית לוי הי״ו</strong><br>ושל אמי מורתי, <strong>מרת תמר בת עזיזה הי״ו</strong></p><i class="dl"></i><b>לעילוי נשמת ולזכות יקירינו</b><ul>'+
  ['רבי עזרא אברהם בן בהיה בוליסה','עזיזה בת אישה','חדווה בת מיכל מסעודה','רבי חיים בן חממה','שלמה בן מרגלית','זוהרה בת אסתר','דוד בן סולטנה','אתי בת זוהרה','ניסים בן איווט פורטונה'].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><small>בשאר כל נפטרי עמך ישראל</small></section>'};
 var body=null;
+/* ״עוד להיום״: מה שלא חייבים לראות מיד. סגור בתחילת כל יום, ומי שפתח נשאר לו פתוח עד סוף היום */
+function hrest(n,d,st,lv,deep){
+ var on=OR.store.get('homeopen','')===n.iso,b=ui.b('homeopen','<span><b>'+(on?'להסתיר':'עוד להיום')+'</b>'+(on?'':'<small>'+(deep?'':'הלכה ושאלה, ')+'הצדיקים של הבית, תהילים יחד</small>')+'</span>'+OR.i('next',18),'hmore'+(on?' on':''),null,' aria-expanded="'+on+'"');
+ return b+(on?'<div class="hrest">'+(deep||lv==='light'?'':safe(function(){return OR.dailyBox&&OR.dailyBox(n,d)}))+safe(function(){return house(n,d)})+(OR.mine&&!OR.mine.get()&&!deep?safe(function(){return OR.mineInvite()}):'')+safe(function(){return more(deep?'deep':lv)})+safe(function(){return OR.askMe()})+'</div>':'')
+}
+OR.act.homeopen=function(){var i=OR.clock().iso;OR.store.set('homeopen',OR.store.get('homeopen','')===i?'':i);redo()};
 /* חלק אחד שנכשל לא מפיל את כל הבית */
 function safe(f){try{return f()||''}catch(e){console.error(e.stack||e);return ''}}
 function html(){
@@ -207,7 +212,7 @@ function html(){
  return '<div class="homepage"><div class="hero" style="--lt:'+lt.top+';--ln:'+(lt.n*.62).toFixed(2)+';--lg:'+lt.g+'">'+A.pic(A.today(me,d,n),{eager:1})+'<i class="lt"></i><i class="lg"></i><i class="sh"></i>'+
  '<div class="ht"><span class="logo">'+ui.pi('logo-main',26)+'אור יומי</span><span class="hi">'+ui.a('search',OR.i('search',22),'ib','חיפוש')+ui.a('calendar',OR.i('calendar',22),'ib','לוח')+ui.a('settings',OR.i('settings',22),'ib','הבית שלי והגדרות')+'</span></div>'+
  safe(function(){return OR.whisper&&OR.whisper(n,E().day(n.iso,{walled:me.walled}))})+'<div class="hd"><div class="hello">'+OR.esc(OR.withName(hello(n,E().day(n.iso))))+'</div><h1>'+(n.after?'<span style="font-size:.5em;font-weight:700;display:block">ליל</span>':'')+OR.esc(d.hebrew.d+' ב'+d.month)+'</h1><p>'+OR.esc(sub)+'</p></div></div><div class="band"></div>'+
- '<div class="homegrid"><div class="ca">'+safe(function(){return now(n,d,st)})+safe(function(){return quick(n)})+safe(function(){return OR.pointsBox&&OR.pointsBox(n,d)})+safe(function(){return day(n,st)})+safe(function(){return OR.askPush&&OR.askPush()||OR.askMe()})+'</div><div class="cb">'+(deep?safe(function(){return iyun(n,d)})+safe(function(){return house(n,d)})+safe(function(){return more('deep')}):safe(function(){return lv==='light'?faith(d):OR.dailyBox&&OR.dailyBox(n,d)})+safe(function(){return house(n,d)})+safe(function(){return tale(d)})+safe(function(){return more(lv)}))+'</div></div>'+safe(OR.dedication)+'</div>'+'<a class="shf" target="_blank" rel="noopener" aria-label="לשתף את הסידור בוואטסאפ" href="https://wa.me/?text='+encodeURIComponent('סידור אור יומי: תפילות היום, תהילים, מה מברכים ועוד. בחינם, בלי פרסומות, לשם שמיים.\n'+((OR.config&&OR.config.site)||'https://sidur-or-yomi.github.io'))+'">'+OR.i('share',17)+'<span>שיתוף</span></a>'+safe(function(){return OR.installBtn&&OR.installBtn()})
+ '<div class="homegrid"><div class="ca">'+safe(function(){return now(n,d,st)})+safe(function(){return quick(n)})+safe(function(){return OR.pointsBox&&OR.pointsBox(n,d)})+(OR.mine&&(OR.mine.get()||deep)?safe(function(){return day(n,st)}):'')+safe(function(){return OR.askPush&&OR.askPush()||''})+'</div><div class="cb">'+(deep?safe(function(){return iyun(n,d)}):lv==='light'?safe(function(){return faith(d)}):safe(function(){return tale(d)}))+hrest(n,d,st,lv,deep)+'</div></div>'+'<a class="shin" target="_blank" rel="noopener" aria-label="לשתף את הסידור בוואטסאפ" href="https://wa.me/?text='+encodeURIComponent('סידור אור יומי: תפילות היום, תהילים, מה מברכים ועוד. בחינם, בלי פרסומות, לשם שמיים.\n'+((OR.config&&OR.config.site)||'https://sidur-or-yomi.github.io'))+'">'+OR.i('share',17)+'<span>לשתף את הסידור</span></a>'+safe(OR.dedication)+'</div>'+safe(function(){return OR.installBtn&&OR.installBtn()})
 }
 function redo(){if(!body)return;var y=scrollY;body.innerHTML=html();window.scrollTo(0,y)}
 OR.tick=function(){if(OR.cur().path==='home'&&body&&!OR.$('#sheet').open)redo()};
