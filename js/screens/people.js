@@ -33,13 +33,15 @@ OR.screen('people',function(args){if(args[0])return list(args);return Promise.al
  hil=hil.filter(function(p){return !fig||p!==fig[0]}).slice(0,4);
  return {t:'דור דור',tab:'people',html:ui.head('דור דור',P.list.length.toLocaleString('he')+' אנשים, מאדם הראשון ועד הדורות שלפנינו')+
  '<div class="in psr"><input type="search" id="pq" placeholder="שם, כינוי או ספר" aria-label="חיפוש אדם" autocomplete="off" enterkeyhint="search"><div class="rows" id="pr"></div></div>'+
- '<div id="pmain"><div class="in">'+figure(fig)+'</div>'+(hil.length?ui.sec('גם היום הילולא','<div class="rows">'+hil.map(function(p){return row(p)}).join('')+'</div>'):'')+
- (home.length?ui.sec('גדולי '+(c?OR.houseName(c):''),gallery(home.slice(0,10)),{more:['people/house/'+me.father,home.length>10?'כל '+home.length:'לרשימה']}):'')+
- (hm.length?ui.sec('גדולי '+OR.houseName(m)+', מצד אמא',gallery(hm.slice(0,10)),{more:['people/house/'+me.mother,'לרשימה']}):'')+
- '<p class="in phl">'+ui.a('houses','שורשים · כל הקהילות'+OR.i('next',14),'more')+'</p>'+(OR.treeRow?'<div class="in">'+OR.treeRow()+'</div>':'')+
- (me.g==='f'?wom:'')+ui.sec('שרשרת הדורות',AGES.map(function(g){var l=g[1].filter(function(e){return P.era[e]});return l.length?'<h3 class="age"><span>'+g[0]+'</span></h3><div class="eras">'+l.map(function(e,i){return ui.a('people/era/'+e,A.pic(EPIC[e],{small:i||l.length%3!==1})+'<b>'+A.ERA_NAMES[e]+'</b><small>'+P.era[e].length+' דמויות</small>','era')}).join('')+'</div>':''}).join(''),{cls:'ages'})+
- (tr.length>9?ui.sec('שנים עשר השבטים','<div class="tribes">'+tr.map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:84,sym:1})+'<b>'+E(p.s||p.n)+'</b>'+(p.sym&&OR.symName(p.sym)?'<small>'+E(OR.symName(p.sym))+'</small>':''))}).join('')+'</div><p class="srcl trs">צבעי הדגלים לפי '+ui.a('book/rb4/2/7','במדבר רבה ב׳, ז׳')+'</p>'):'')+
- (me.g==='f'?'':wom)+'</div>',
+ '<div id="pmain">'+(fig?'<div class="in pday"><div class="rows">'+row(fig[0],fig[1])+'</div></div>':'')+
+ OR.arr.html('people',[['chain','שרשרת הדורות',ui.sec('שרשרת הדורות',AGES.map(function(g){var l=g[1].filter(function(e){return P.era[e]});return l.length?'<h3 class="age"><span>'+g[0]+'</span></h3><div class="eras">'+l.map(function(e,i){return ui.a('people/era/'+e,A.pic(EPIC[e],{small:i||l.length%3!==1})+'<b>'+A.ERA_NAMES[e]+'</b><small>'+P.era[e].length+' דמויות</small>','era')}).join('')+'</div>':''}).join(''),{cls:'ages'})],
+  ['father','גדולי '+(c?OR.houseName(c):'הבית'),home.length?ui.sec('גדולי '+(c?OR.houseName(c):''),gallery(home.slice(0,10)),{more:['people/house/'+me.father,home.length>10?'כל '+home.length:'לרשימה']}):''],
+  ['mother','גדולי '+(m?OR.houseName(m):'')+', מצד אמא',hm.length?ui.sec('גדולי '+OR.houseName(m)+', מצד אמא',gallery(hm.slice(0,10)),{more:['people/house/'+me.mother,'לרשימה']}):''],
+  ['hil','גם היום הילולא',hil.length?ui.sec('גם היום הילולא','<div class="rows">'+hil.map(function(p){return row(p)}).join('')+'</div>'):''],
+  me.g==='f'?['women','נשים צדקניות',wom]:null,
+  ['tribes','שנים עשר השבטים',(tr.length>9?ui.sec('שנים עשר השבטים','<div class="tribes">'+tr.map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:84,sym:1})+'<b>'+E(p.s||p.n)+'</b>'+(p.sym&&OR.symName(p.sym)?'<small>'+E(OR.symName(p.sym))+'</small>':''))}).join('')+'</div><p class="srcl trs">צבעי הדגלים לפי '+ui.a('book/rb4/2/7','במדבר רבה ב׳, ז׳')+'</p>'):'')],
+  me.g==='f'?null:['women','נשים צדקניות',wom]])+
+ '<div class="in" style="padding-top:14px"><div class="rows">'+ui.row({to:'houses',icon:ui.pi('citygate',46),t:'שורשים',s:'כל הקהילות, בית אחרי בית'})+(OR.treeRow?OR.treeRow():'')+'</div></div>'+OR.arr.link('people')+'</div>',
  after:function(root){var q=OR.$('#pq'),t;q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){var v=q.value.trim(),l=v?OR.findPeople(v,14):[];OR.$('#pr').innerHTML=v?(l.length?l.map(function(p){return row(p)}).join(''):'<p class="sub" style="padding:14px 0">לא מצאנו שם כזה. אפשר לנסות כינוי, למשל הרמב״ם.</p>'):'';OR.$('#pmain').hidden=!!v},90)});}}})});
 /* רשימות: תקופה, בית, נשים */
 function list(a){return Promise.all([OR.need('people'),OR.need('communities')]).then(function(r){

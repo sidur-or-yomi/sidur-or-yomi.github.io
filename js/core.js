@@ -119,6 +119,18 @@ OR.sheet=function(t,html,o){
  o=o||{};var s=$('#sheet');lastFocus=D.activeElement;s.className=o.cls||'';
  s.innerHTML='<div class="sg"></div><header><h2>'+esc(t)+'</h2>'+ui.b('sheet:x',ico('close',20),'ib','סגירה')+'</header><div class="sb">'+html+'</div>';
  if(!s.open)s.showModal();sheet=o;s.scrollTop=0;if(o.after)o.after(s);return s};
+/* סדר אישי של מסך: כל חלק אפשר להעלות או להוריד, והסדר נשמר במכשיר */
+OR.arr={last:{},
+ order:function(k,ids){var s=OR.store.get('arr.'+k,null);if(!s)return ids;var out=s.filter(function(i){return ids.indexOf(i)>=0});ids.forEach(function(id,i){if(out.indexOf(id)<0)out.splice(i?out.indexOf(ids[i-1])+1:0,0,id)});return out},
+ html:function(k,secs){secs=secs.filter(function(s){return s&&s[2]});var by={};secs.forEach(function(s){by[s[0]]=s});var o=OR.arr.order(k,secs.map(function(s){return s[0]}));OR.arr.last[k]=o.map(function(i){return [i,by[i][1]]});return o.map(function(i){return by[i][2]}).join('')},
+ link:function(k){return (OR.arr.last[k]||[]).length>1?'<p class="in arrl">'+ui.b('arr:'+k,ico('settings',16)+'לסדר את המסך','more')+'</p>':''},
+ /* שורה ברשימת סידור: שם, למעלה, למטה, ואם צריך גם להסיר */
+ item:function(t,act,i,n,rm){return '<div class="arri"><b>'+esc(t)+'</b>'+ui.b(act+':'+i+':-1',ico('next',18),'ib up','להעלות את '+t,i?'':' disabled')+ui.b(act+':'+i+':1',ico('next',18),'ib dn','להוריד את '+t,i<n-1?'':' disabled')+(rm?ui.b(act+':'+i+':x',ico('close',18),'ib','להסיר את '+t):'')+'</div>'},
+ /* חלון שמתעדכן במקום, והמסך שמאחוריו מצטייר מחדש כשסוגרים */
+ open:function(title,body){var dirty=false,s=OR.sheet(title,'<div class="arrb">'+body()+'</div><p style="margin-top:16px">'+ui.b('sheet:x','סיימתי','btn')+'</p>');s.addEventListener('close',function(){if(dirty)setTimeout(function(){OR.render(true)},0)},{once:true});
+  return function(){dirty=true;var b=$('.arrb',s);if(b)b.innerHTML=body()}}};
+var arrRe=null;
+function arrBody(k){return function(){var l=OR.arr.last[k]||[];return '<p class="sub" style="margin-bottom:8px">מה שלמעלה כאן, יופיע למעלה במסך.</p>'+l.map(function(x,i){return OR.arr.item(x[1],'arrmv:'+k,i,l.length)}).join('')+(OR.store.get('arr.'+k,null)?'<p style="margin-top:12px">'+ui.b('arrmv:'+k+':0:0','לחזור לסדר הרגיל','more')+'</p>':'')}}
 OR.closeSheet=function(){var s=$('#sheet');if(s.open){s.close();if(sheet&&sheet.close)sheet.close();sheet=null;if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}};
 
 /* ---------- ניווט ----------
@@ -182,6 +194,11 @@ OR.trail={add:function(p,t,k){var i=trail.findIndex(function(x){return x.p===p})
 
 /* ---------- לחיצות ---------- */
 var acts=OR.act={};
+OR.act.arr=function(k){arrRe=OR.arr.open('לסדר את המסך',arrBody(k))};
+OR.act.arrmv=function(v){var a=v.split(':'),k=a[0],i=+a[1],d=+a[2],l=(OR.arr.last[k]||[]).slice();
+ if(!d){OR.store.del('arr.'+k);OR.closeSheet();OR.render(true);return}
+ if(i+d<0||i+d>=l.length)return;var x=l[i];l[i]=l[i+d];l[i+d]=x;OR.arr.last[k]=l;OR.store.set('arr.'+k,l.map(function(y){return y[0]}));if(arrRe)arrRe()};
+
 D.addEventListener('click',function(ev){
  var e=ev.target.closest('[data-do]');if(!e)return;var d=e.dataset.do,i=d.indexOf(':'),n=i<0?d:d.slice(0,i),v=i<0?'':d.slice(i+1);
  if(acts[n]){ev.preventDefault();acts[n](v,e,ev)}
