@@ -8,6 +8,8 @@ OR.TNK=BK;
 OR.prep.names=function(o){
  var raw=atob(o.z),u=new Uint8Array(raw.length),i;for(i=0;i<u.length;i++)u[i]=raw.charCodeAt(i);
  var rows=JSON.parse(new TextDecoder().decode(fflate.gunzipSync(u))),N={list:[],by:{},ref:{},sages:o.sages,step:{}},pub=function(id){return o.map[id]||id};
+ /* מלכים א׳ ז׳, כ״א: בועז הוא שם העמוד במקדש, לא האיש */
+ rows.forEach(function(r){r[4]=r[4].filter(function(h){return !(r[1]==='בעז'&&h[0]===10)})});
  rows.forEach(function(r){var x={id:pub(r[0]),n:r[1],aka:r[2],g:r[3],at:r[4],par:[],kid:[],sp:[]};N.list.push(x);N.by[x.id]=x;if(x.id!==r[0]){N.step[r[0]]=x.id;N.by[r[0]]=x}
   r[4].forEach(function(h){var k=h[0]+'/'+h[1]+'/'+h[2];(N.ref[k]=N.ref[k]||[]).push([x.id,h[3],h[4]])})});
  rows.forEach(function(r,i){var me=N.list[i];r[5].forEach(function(p){var q=N.list[p[0]];me.par.push([q.id,p.slice(1)]);q.kid.push([me.id,p.slice(1)])});r[6].forEach(function(p){var q=N.list[p[0]];me.sp.push([q.id,p.slice(1)]);q.sp.push([me.id,p.slice(1)])})});

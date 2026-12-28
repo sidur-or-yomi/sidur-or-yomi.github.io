@@ -21,7 +21,19 @@ OR.txt=function(s,o){
 var rx=null,map=null,ERA='adam avot egypt judges kings prophets return zugot tannaim amoraim savoraim geonim rishonim acharonim recent'.split(' '),TIT=/^(?:רבי|רבנו|רבינו|רבן|רב|הרב|הרבי|הרבנית|מרן|ר׳|אבא|אמא|המגיד|הסבא|הגאון|מורנו)\s+/;
 var key=function(x){return x.replace(/["”“]/g,'״').replace(/['’]/g,'׳').trim()};
 /* שם פרטי עם תואר בלבד. כאלה יש רבים, וצריך סימן מההקשר */
-var plain=OR.plainName=function(n){var t=n;while(TIT.test(t))t=t.replace(TIT,'');return t.split(' ').length===1&&!/[״]/.test(t)&&TIT.test(n)};
+var plain=OR.plainName=function(n){var t=n;while(TIT.test(t))t=t.replace(TIT,'');if(t===n||/[״]/.test(t))return false;var w=t.split(' ');if(w.length===1)return true;if(KNOWN[n]||w.length>3||!first()[w[0]]||!w.slice(1).every(function(x){return first()[x]||x==='הלוי'||x==='הכהן'}))return false;
+ /* שם כפול הוא כללי רק כשיש עוד אדם ששמו נפתח כך: רבי שמחה בונם מפשיסחה, ורבי שמחה בונם סופר */
+ if(dbl[n]==null){var ids={};OR.sets.people.list.forEach(function(p){[p.n,p.s].concat(p.aka||[]).forEach(function(x){x=key(x||'');if(x===n||x.indexOf(n+' ')===0)ids[p.id]=1})});dbl[n]=Object.keys(ids).length>1}return dbl[n]},dbl={},KNOWN={'רבי יוסף חיים':1,'רבי יהודה הלוי':1,'רבי צדוק הכהן':1,'רבי משה הלוי':1,'הרב עובדיה יוסף':1,'מרן הרב עובדיה יוסף':1};
+/* שמות פרטיים, כפי שהם מופיעים אצל אנשי הסידור */
+var FN=null;function first(){if(FN)return FN;var P=OR.sets.people;if(!P)return {};FN={};var c={};P.list.forEach(function(p){if(p.g==='f')return;var t=key(p.n||'');if(!TIT.test(t))return;while(TIT.test(t))t=t.replace(TIT,'');var w=t.split(' ');if(/^[א-ת]{2,}$/.test(w[0])&&!/^(בן|בר|אבן|די|דון)$/.test(w[0]))c[w[0]]=(c[w[0]]||0)+1});for(var k in c)if(c[k]>1)FN[k]=1;'בונם זלמן הירש לייב ליב בער מנדל זושא אייזיק ליפא שאלתיאל נחום'.split(' ').forEach(function(x){FN[x]=1});return FN}
+/* כינויים שהם גם מילים רגילות או שם של ספר: ״בעל הנס״ הוא גם מי שקרה לו נס. נלחצים רק כשהאדם עצמו נמצא בסיפור */
+var LOOSE={};'בעל הנס|כנסת הגדולה|המשנה למלך|בית יעקב|ברכת שלום|קול ששון|אוהל רחל|בן אחיה|בן גבר|בן עמי|בן אוני|בן דמא|בן בבי|בן ביבאי|בן אלעשה|אביר יעקב|מדרש פנחס|לקח טוב|אור זרוע|תרומת הדשן|תוספות רי״ד|נימוקי יוסף|שיבולי הלקט|בכור שור|הבכור שור|מי השילוח|שתילי זיתים|ערך השולחן|מעשה רוקח|גינת ורדים|פחד יצחק|נהר מצרים|מחנה יהודה|אמרי נועם|ודבר שלום|להבת דוד|תפארת יוסף|תפארת שמואל|אגודת אזוב|מנהגי ארץ|שירי זמרה|עבד אל ואחד|נשיא בגדאד|ראש משביר|איש מירון|איש האלוקים|עבד מלך|צפנת פענח|יצחק הלוי|חזן בית נשיא|עטרת ראשנו|יש״א ברכה|ישא ברכה|מאור הגולה|פסיקתא זוטרתא|אבי המתרגמים|הנערה הקטנה בבית נעמן|אם שמשון|בעל המנהגים|בעל ההשגות|הלב שמחה|הצדיק הירושלמי|השקדן של ירושלים|סבא דמשפטים|אדמון|רבי משה הלוי'.split('|').forEach(function(x){LOOSE[key(x)]=1});
+/* צירופים שבהם אותן מילים מדברות על משהו אחר: מה שכתוב ממש לפני השם, ומה שאחריו */
+var BEF={'החפץ חיים':/האיש $/,'הר״ן':/(?:שבחי|שיחות|חיי|ליקוטי) $/,'הראב״ד':/הקבלה (?:של )?$/},AFT={'בת שבע':/^ (?:עשרה|שנים|שנה)/};
+function other(n,pre,post){n=key(n);if(BEF[n]&&BEF[n].test(pre)||AFT[n]&&AFT[n].test(post))return true;
+ if(/^(?:אשת|אשתו של|בת|בתו של|בנו של|אבי|אם|אמו של|אחות) (?:רבי|רב|רבן)$/.test(n))return true;                       /* ״אשת רבי חנינא״ */
+ if(/ נתן$/.test(n)&&/^ (?:לו|לה|להם|לי|לך|לנו|את|ל[א-ת]+)(?![א-ת])/.test(post))return true;   /* ״רבי נתן לו לחם״ */
+ return false}
 function build(){
  var P=OR.sets.people;if(!P||rx)return;map={};var a=[];
  P.list.forEach(function(p){[p.n,p.s].concat(p.aka||[]).forEach(function(x){if(!x)return;x=key(x);if(x.length<4||!/[ ״]/.test(x)&&!P.solo[x])return;if(!map[x]){map[x]=[];a.push(x)}if(map[x].indexOf(p)<0)map[x].push(p)})});
@@ -32,7 +44,7 @@ OR.whoIs=function(name,ctx){
  build();var l=map&&map[key(name)];if(!l)return null;ctx=ctx||{};var P=OR.sets.people,inp={},e={},unk=false,g=plain(name),best=null,bs=-99,sec=-99,k=key(name);
  /* ״רבי יוסי״ בדף של רבי יוסי בן קיסמא הוא רבי יוסי בן קיסמא: מי שנמצא בטקסט ושמו פותח כך קודם לכולם */
  if(g){var own=[ctx.self].concat(ctx.p||[]).filter(function(i,j,a){var q=i&&P.byId[i];return q&&a.indexOf(i)===j&&[q.n,q.s].concat(q.aka||[]).some(function(x){x=key(x||'');return x===k||x.indexOf(k+' ')===0})});if(own.length>1&&ctx.self&&own.indexOf(ctx.self)>=0)own=[ctx.self];if(own.length===1)return P.byId[own[0]];if(own.length>1)return null}
- (ctx.p||[]).forEach(function(i){var q=P.byId[i];inp[i]=1;if(q)e[ERA.indexOf(q.era)]=1;else unk=true});(ctx.e||[]).forEach(function(x){e[ERA.indexOf(x)]=1});var es=Object.keys(e).map(Number);
+ (ctx.p||[]).forEach(function(i){var q=P.byId[i];inp[i]=1;if(q)e[ERA.indexOf(q.era)]=1;else unk=true});(ctx.e||[]).forEach(function(x){e[ERA.indexOf(x)]=1});if(LOOSE[k]){l=l.filter(function(p){return inp[p.id]||ctx.self===p.id||(p.c||[]).some(function(c){return k==='רבי משה הלוי'&&(ctx.c||[]).indexOf(c)>=0})});if(!l.length)return null}var es=Object.keys(e).map(Number);
  l.forEach(function(p){
   var s=g?0:40,i=ERA.indexOf(p.era),d=es.length?Math.min.apply(null,es.map(function(x){return Math.abs(x-i)})):null;
   if(inp[p.id])s+=100;if((p.r||[]).some(function(r){return inp[r[1]]}))s+=35;
@@ -46,12 +58,12 @@ OR.whoIs=function(name,ctx){
 };
 /* ״רבי נחמן מהורודנקה״ אינו רבי נחמן מברסלב: המילה שאחרי השם מכריעה, וגם בהמשך אותו טקסט */
 var QUAL=/^ (בן|בר|ב״ר|מ[א-ת״׳]{3,}|ה[א-ת]{3,})(?: ([א-ת״׳]+))?/,VERB=/^(השיב|השיבו|הסביר|הראה|הבין|הגיע|הסתכל|החליט|הביט|הוסיף|הניח|הזכיר|התחיל|המשיך|הלכו|הלכה|הרגיש|התפלל|הקשיב|הורה|הציע|הכניס|הוציא|הביא|הרים|הודה|היתה|הייתה|התיר|התירו|אסר|מלמד|מספר|משיב|מסביר|מביא|מדבר|מבקש|מפרש|מתחיל|מוסיף|מזכיר|מגלה|מראה|מצא|מצאו|מסר|מנסה|מקשה|מתרץ|מיד|מתוך|מאוד|מעולם|מכל|מאותו|מהם|מאז|מול|ממש|מתפלל)$/;
-function foreign(rest,p){var m=QUAL.exec(rest);if(!m||VERB.test(m[1]))return false;var q=(m[1]==='בן'||m[1]==='בר'||m[1]==='ב״ר')?m[1]+' '+(m[2]||''):m[1];return ![p.n,p.s].concat(p.aka||[]).some(function(x){return key(x||'').indexOf(q)>=0})}
+function foreign(rest,p){var w2=/^ ([א-ת]{2,})(?![א-ת״׳])/.exec(rest);if(w2&&first()[w2[1]]&&!/^(נתן|אשר|דן|שאול|חיים)$/.test(w2[1])&&![p.n,p.s].concat(p.aka||[]).some(function(x){return key(x||'').indexOf(' '+w2[1])>=0}))return true;var m=QUAL.exec(rest);if(!m||VERB.test(m[1]))return false;var q=(m[1]==='בן'||m[1]==='בר'||m[1]==='ב״ר')?m[1]+' '+(m[2]||''):m[1];return ![p.n,p.s].concat(p.aka||[]).some(function(x){return key(x||'').indexOf(q)>=0})}
 OR.nameScan=function(text,ctx){build();ctx=Object.assign({},typeof ctx==='string'?{self:ctx}:ctx||{});ctx.no={};if(!rx)return ctx;text.replace(rx,function(all,a,b,n,at){if(!plain(n))return all;var p=OR.whoIs(n,ctx);if(p&&foreign(text.slice(at+all.length,at+all.length+40),p))ctx.no[n]=1;return all});return ctx};
 OR.linkNames=function(html,ctx){
  build();if(!rx)return html;if(!ctx||typeof ctx==='string'||!ctx.no)ctx=OR.nameScan(html.replace(/<[^>]+>/g,''),ctx);var seen=ctx.seen||{};if(ctx.self)seen[ctx.self]=1;
  return html.replace(/<a [\s\S]*?<\/a>|<[^>]+>|[^<]+/g,function(part){if(part.charAt(0)==='<')return part;
-  return part.replace(rx,function(all,a,b,n,at){if(ctx.no[n])return all;var p=OR.whoIs(n,ctx);if(!p||seen[p.id]||plain(n)&&foreign(part.slice(at+all.length,at+all.length+40),p))return all;seen[p.id]=1;return a+b+'<a class="nm" href="#person/'+p.id+'" data-do="peek:'+p.id+'">'+n+'</a>'})})
+  return part.replace(rx,function(all,a,b,n,at){if(ctx.no[n]||other(n,part.slice(Math.max(0,at-24),at)+a+b,part.slice(at+all.length,at+all.length+24)))return all;var p=OR.whoIs(n,ctx);if(!p||seen[p.id]||plain(n)&&foreign(part.slice(at+all.length,at+all.length+40),p))return all;seen[p.id]=1;return a+b+'<a class="nm" href="#person/'+p.id+'" data-do="peek:'+p.id+'">'+n+'</a>'})})
 };
 /* הקשר מתוך מקורות: גמרא ומשנה הן תנאים ואמוראים, וכן הלאה */
 OR.erasOf=function(src){var e={};(src||[]).forEach(function(x){var p=String(x&&x[1]||'').split('/');if(p[0]!=='book')return;var b=p[1];if(/^(b\d|y\d|rb\d|tosef|minor|avotn|mekh|sif|tan|pes|yal|einya)/.test(b)){e.tannaim=e.amoraim=1}else if(/^m\d/.test(b))e.zugot=e.tannaim=1;else if(/^(t\d|psalms)/.test(b)){}else if(/^(cm|rash|tos|ramban|mt|ibn|sforno|ralbag|chinuch|tur)/.test(b))e.rishonim=1;else e.acharonim=1});return Object.keys(e)};
