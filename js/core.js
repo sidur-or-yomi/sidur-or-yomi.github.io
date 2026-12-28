@@ -145,7 +145,9 @@ try{history.scrollRestoration='manual'}catch(e){}
 var idx=0,pos={},seq=0,cur={path:'',tab:'home'};OR.cur=function(){return cur};
 try{pos=JSON.parse(sessionStorage.getItem('or3.pos')||'{}')}catch(e){}
 function nav(){
- $('#nav').innerHTML='<div class="nb">'+TABS.map(function(t){return '<a href="#'+t[0]+'" class="'+(cur.tab===t[0]?'on':'')+'"'+(cur.tab===t[0]?' aria-current="page"':'')+'>'+'<img class="tbi" src="'+(OR.url?OR.url('img/i/'+t[3]+'.webp'):'img/i/'+t[3]+'.webp')+'" width="28" height="28" alt="">'+'<span>'+t[2]+(t[4]?'<small>'+t[4]+'</small>':'')+'</span></a>'}).join('')+'</div>'
+ var h='<div class="nb">'+TABS.map(function(t){return '<a href="#'+t[0]+'" class="'+(cur.tab===t[0]?'on':'')+'"'+(cur.tab===t[0]?' aria-current="page"':'')+'>'+'<img class="tbi" src="'+(OR.url?OR.url('img/i/'+t[3]+'.webp'):'img/i/'+t[3]+'.webp')+'" width="28" height="28" alt="">'+'<span>'+t[2]+(t[4]?'<small>'+t[4]+'</small>':'')+'</span></a>'}).join('')+'</div>',e=$('#nav');
+ /* הסרגל נשאר במקומו, ורק הסימון של הלשונית זז. כך הסמלים לא מהבהבים במעבר */
+ if(!e.firstChild)e.innerHTML=h;else{var t=e.cloneNode(false);t.innerHTML=h;OR.arr.morph(e,t)}
 }
 OR.path=function(){return decodeURIComponent((location.hash||'').replace(/^#/,''))||'home'};
 OR.go=function(p,replace){if(replace)history.replaceState(history.state,'','#'+p),render();else if(OR.path()===p)render();else location.hash=p};
