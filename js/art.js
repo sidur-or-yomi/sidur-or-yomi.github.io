@@ -135,9 +135,12 @@ var ERA_SC={adam:'field',avot:'desert',egypt:'desert',judges:'wheat',kings:'jeru
 A.paint=function(p,seed,noAnimal){
  var h=hash((p.id||p.n||'')+(seed||'')),era=p.era||'recent',late=/geonim|rishonim|acharonim|recent/.test(era),k=p.pic,an=/^a-/.test(k||''),a;
  if(!k||an&&noAnimal){a=(SP[p.sym]||'').split('|');a=(late&&a[1]?a[1]+' '+a[0]:a[0]).split(' ').filter(Boolean);
+  /* שלג ובתי עץ של ליטא לא שייכים לחכמי המזרח והמערב */
+  if(late&&p.c&&p.c[0]&&WARM.test(p.c[0]))a=a.filter(function(x){return !/^(lita|galitzia|polin|snowwalls|birches)$/.test(x)});
   if(!a.length&&late&&p.c&&p.c[0]){var L=LOOKS[A.lookKey(p.c[0])];a=[L.p].concat(L.more)}
   if(!a.length)a=SCENES[ERA_SC[era]||'beitmidrash'];k=a[(h>>3)%a.length];an=false}
  return {k:k,an:an,flip:FLIP.test(k)&&h%2===1,pos:[34,46,58][h%3],bg:an?{k:BACK[h%BACK.length],pos:60}:null}};
+var WARM=/^(morocco|tunisia|djerba|algeria|libya|egypt|iraq|syria|aleppo|damascus|kurdistan|iran|yazd|shiraz|hamadan|isfahan|kashan|tehran|mashhad|afghanistan|yemen|baladi|shami|aden|ethiopia|india|cochin|beneisrael|baghdadi|edot)$/;
 var BACK=['sunrise','path','noon','yerushalmi','dawn','c-olive'];
 /* ציור לסיפור מתוך מה שמסופר בו: שלג, באר, ספינה, גביע. used: ציורים שכבר הופיעו בדף */
 var TELL=[[/ברית מילה|מוהל|סנדק|כיסא אליהו/,'story-brit elijah'],[/חנוכה|חנוכייה/,'story-hanukkah s-chanuka'],[/ליל הסדר|הסדר|פסח|מצה /,'story-pesach s-pesach'],[/סוכה|סוכות|אתרוג/,'story-sukkot s-sukkot'],[/פורים|המגילה/,'story-purim s-purim'],[/מתן תורה|שבועות/,'story-shavuot s-shavuot'],[/ראש השנה|ימים נוראים/,'story-rosh-hashana s-rosh'],[/תשעה באב/,'story-tisha-bav ruins'],[/הכותל|כותל המערבי/,'story-kotel'],
