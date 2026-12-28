@@ -107,7 +107,7 @@ function lines(b,special){
  return String(b.text||'').split('\n').filter(function(x){return x.trim()}).map(function(x,j){return '<p class="l'+(special?' add':'')+'" data-l="'+b.id+'.'+j+'">'+OR.marks(OR.txt(x),b)+'</p>'}).join('')
 }
 /* המזמור בצורת המנורה (data-src/art/menorah67.py). הטקסט הרגיל תמיד נמצא מתחתיו */
-var M67='<figure class="m67">'+A.pic('menorah67',{alt:'למנצח בנגינות כתוב על שבעת קני המנורה'})+'<figcaption class="say">במנורה קוראים מן הקנה השמאלי אל הימני. אותן מילים כתובות גם למטה.</figcaption></figure>';
+var M67='<figure class="m67">'+A.pic('menorah67',{alt:'למנצח בנגינות כתוב על שבעת קני המנורה'})+'<figcaption class="say">מתחילים בקנה השמאלי, וכל קנה קוראים מן הנר ולמטה. סוף הקנה האמצעי כתוב בבסיס.</figcaption></figure>';
 OR.blocks=function(bs,pd){return bs.map(function(b){var q=pd&&pd[b.id]?'<button type="button" class="pdq" data-do="ppd:'+b.id+'" aria-label="פרדס על '+E(b.t||'הקטע הזה')+'">פרדס</button>':'';
  if(b.k==='guide')return '<div class="gd" id="b-'+b.id+'">'+(b.t?'<h2>'+E(b.t)+'</h2>':'')+'<p class="say">'+E(b.text||'')+'</p></div>';
  return '<section class="bl" id="b-'+b.id+'">'+(b.t?'<h2><button type="button" data-do="onpart:'+b.id+'">'+E(b.t)+'</button>'+q+'</h2>':q?'<p class="pdr">'+q+'</p>':'')+(b.tag?'<p class="say">'+E(b.tag)+'</p>':'')+(b.id==='ps-67'?M67:'')+lines(b,b.special)+'</section>'}).join('')};
