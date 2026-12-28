@@ -91,7 +91,12 @@ A.sky=skyAt;
    צוירו במיוחד לסידור. img/p ציור רחב, img/t קטן */
 var blobs={};
 /* בתצוגה מקדימה הציורים מגיעים באריזה אחת. באפליקציה עצמה אלה קבצים רגילים */
-var U=OR.url=function(p){var b=OR.bundle;if(!b||!b[p])return p;if(!blobs[p]){var r=atob(b[p]),u=new Uint8Array(r.length),i;for(i=0;i<u.length;i++)u[i]=r.charCodeAt(i);blobs[p]=URL.createObjectURL(new Blob([u],{type:'image/webp'}));b[p]=1}return blobs[p]};
+var asked={},GIF='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#';
+/* שתי חבילות בכל רגע, והאחרונה שביקשו קודם: מה שהאדם רואה עכשיו מגיע ראשון */
+var line=[],busy=0;
+function chunk(n){if(asked[n]===2)return;var i=line.indexOf(n);if(i>=0)line.splice(i,1);asked[n]=1;line.push(n);if(line.length===1&&!busy)setTimeout(pull,50);else pull()}
+function pull(){while(busy<2&&line.length){(function(n){busy++;asked[n]=2;var s=document.createElement('script'),end=function(){s.remove();busy--;pull()};s.src='img'+n+'.js';s.onload=function(){end();OR.pics()};s.onerror=function(){end();setTimeout(function(){asked[n]=0;chunk(n)},4000)};document.head.appendChild(s)})(line.pop())}}
+var U=OR.url=function(p){var b=OR.bundle;if(!b)return p;if(!b[p]){var n=OR.picMap&&OR.picMap[p];if(n==null)return p;chunk(n);return GIF+p}if(!blobs[p]){var r=atob(b[p]),u=new Uint8Array(r.length),i;for(i=0;i<u.length;i++)u[i]=r.charCodeAt(i);blobs[p]=URL.createObjectURL(new Blob([u],{type:'image/webp'}));b[p]=1}return blobs[p]};
 /* הציור הקבוע של קהילה: כל אחת מקבלת ציור משלה מתוך עולם הבית */
 /* לחצרות החסידות יש ציור משלהן: המקום, לא האדם */
 var COURT={breslov:1,chabad:1,gur:1,belz:1,vizhnitz:1,satmar:1,sanz:1,bobov:1,karlin:1,slonim:1};
@@ -181,5 +186,6 @@ A.strip=function(p){var k=A.kind(p),L=k==='book'?'img/band/'+A.lookKey(p.c&&p.c[
 A.houseSeal=function(id,s){var k=A.lookKey(id);return '<span class="seal hsl" style="width:'+s+'px;height:'+s+'px;background:url('+U('img/seal/d-'+k+'.webp')+') center/100% no-repeat" aria-hidden="true"><i style="background-image:url('+U('img/t/'+A.face(id)+'.webp')+')"></i><u style="background-image:url('+U('img/seal/r-acharonim.webp')+')"></u></span>'};
 })();
 /* כשחבילת הציורים השנייה מגיעה, תמונות שעוד לא נטענו מקבלות את הכתובת הנכונה */
-OR.pics=function(){[].forEach.call(document.images,function(i){var m=(i.getAttribute('src')||'').match(/^img\/.*/);if(m)i.src=OR.url(m[0])})};
+OR.pics=function(){[].forEach.call(document.images,function(i){var m=(i.getAttribute('src')||'').match(/^(?:data:image\/gif[^#]*#)?(img\/.*)/);if(m&&OR.bundle[m[1]])i.src=OR.url(m[1])});
+ [].forEach.call(document.querySelectorAll('[style*="#img/"]'),function(e){if(e===document.documentElement){var v=e.style.getPropertyValue('--band').match(/#(img\/[\w.\/-]+)/);if(v&&OR.bundle[v[1]])e.style.setProperty('--band','url('+OR.url(v[1])+')');return}var b=e.style.backgroundImage,m=b.match(/#(img\/[\w.\/-]+)/);if(m&&OR.bundle[m[1]])e.style.backgroundImage='url('+OR.url(m[1])+')'})};
 

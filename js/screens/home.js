@@ -197,11 +197,32 @@ function faith(d){
 OR.dedication=function(){return '<section class="ded"><b>בשם ה׳ נעשה ונצליח · הכול לשם שמיים</b><p>לרפואה, להצלחה ולזרע של קיימא לכלל עמך ישראל</p><p>ובפרט לרפואתם ולהצלחתם של מו״ר אבי,<br><strong>רבי יצחק בן מרגלית לוי הי״ו</strong><br>ושל אמי מורתי, <strong>מרת תמר בת עזיזה הי״ו</strong></p><i class="dl"></i><b>לעילוי נשמת ולזכות יקירינו</b><ul>'+
  ['רבי עזרא אברהם בן בהיה בוליסה','עזיזה בת אישה','חדווה בת מיכל מסעודה','רבי חיים בן חממה','שלמה בן מרגלית','זוהרה בת אסתר','דוד בן סולטנה','אתי בת זוהרה','ניסים בן איווט פורטונה'].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><small>בשאר כל נפטרי עמך ישראל</small></section>'};
 var body=null;
-/* ״עוד להיום״: מה שלא חייבים לראות מיד. סגור בתחילת כל יום, ומי שפתח נשאר לו פתוח עד סוף היום */
-function hrest(n,d,st,lv,deep){
- var on=OR.store.get('homeopen','')===n.iso,b=ui.b('homeopen','<span><b>'+(on?'להסתיר':'עוד להיום')+'</b>'+(on?'':'<small>'+(deep?'':'הלכה ושאלה, ')+'הצדיקים של הבית, תהילים יחד</small>')+'</span>'+OR.i('next',18),'hmore'+(on?' on':''),null,' aria-expanded="'+on+'"');
- return b+(on?'<div class="hrest">'+(deep||lv==='light'?'':safe(function(){return OR.dailyBox&&OR.dailyBox(n,d)}))+safe(function(){return house(n,d)})+(OR.mine&&!OR.mine.get()&&!deep?safe(function(){return OR.mineInvite()}):'')+safe(function(){return more(deep?'deep':lv)})+safe(function(){return OR.askMe()})+'</div>':'')
+/* כל אחד בוחר מה יופיע בעמוד הבית ובאיזה סדר. מה שלא נבחר מחכה ב״עוד להיום״, ולא נעלם */
+var DEFP=['quick','points','day','story'],EXTRA=['psalms/today','shira','book/letter','psalms/tikun','maaser','bless','dreams','learn','guides','moment','tree','mitzvot'],pickRe=null;
+function picked(){return OR.store.get('homepick',null)||DEFP}
+function tool(id){return id==='psalms/today'?['psalms/today','harp','תהילים של היום','לפי יום בחודש']:(OR.tools||[]).filter(function(y){return y[0]===id})[0]}
+function secs(n,d,st,lv,deep){
+ var o={quick:['קיצורים: ברכת המזון, אשר יצר ועוד',function(){return quick(n)}],points:['מה מיוחד היום',function(){return OR.pointsBox&&OR.pointsBox(n,d)}],
+  day:['הדרך של היום: מה שקיבלתי על עצמי',function(){return OR.mine&&(OR.mine.get()||deep)?day(n,st):''}],
+  story:[deep?'לימוד בעיון':'סיפור',function(){return deep?iyun(n,d):lv==='light'?faith(d):tale(d)}],
+  daily:['הלכה ושאלה',function(){return deep?'':OR.dailyBox&&OR.dailyBox(n,d)}],house:['הצדיקים של הבית',function(){return house(n,d)}],
+  more:['תהילים יחד ועוד',function(){return more(deep?'deep':lv)}]};
+ return o}
+var names={};
+function secHtml(o,id){if(o[id])return safe(o[id][1]);var t=id.indexOf('to:')===0&&tool(id.slice(3));return t?'<div class="in hpin">'+ui.row({to:t[0],icon:ui.pi(t[1],46),t:t[2],s:t[3]})+'</div>':''}
+function hrest(o,n,deep,list){
+ var left=['daily','house','story','points','quick','day','more'].filter(function(k){return list.indexOf(k)<0}),on=OR.store.get('homeopen','')===n.iso;
+ return ui.b('homeopen','<span><b>'+(on?'להסתיר':'עוד להיום')+'</b>'+(on?'':'<small>'+['daily','house','story','more'].filter(function(k){return left.indexOf(k)>=0&&!(k==='daily'&&deep)}).map(function(k){return o[k][0]}).slice(0,3).join(', ')+'</small>')+'</span>'+OR.i('next',18),'hmore'+(on?' on':''),null,' aria-expanded="'+on+'"')+
+ (on?'<div class="hrest">'+left.map(function(k){return secHtml(o,k)}).join('')+(OR.mine&&!OR.mine.get()&&!deep?safe(function(){return OR.mineInvite()}):'')+safe(function(){return OR.askMe()})+'</div>':'')
 }
+function pickName(id){if(names[id])return names[id];var t=id.indexOf('to:')===0&&tool(id.slice(3));return t?t[2]:''}
+function pickBody(){var p=picked().filter(pickName),chip=function(id){return p.indexOf(id)<0&&pickName(id)?ui.b('hpadd:'+id,'+ '+OR.esc(pickName(id)),'chip'):''};
+ return '<p class="sub" style="margin-bottom:8px">התפילה של עכשיו תמיד ראשונה. כאן בוחרים מה בא אחריה.</p>'+p.map(function(id,i){return OR.arr.item(pickName(id),'hpmv',i,p.length,true)}).join('')+
+ '<h3 class="arrh">להוסיף לעמוד הבית</h3><div class="chips">'+Object.keys(names).map(chip).join('')+EXTRA.map(function(x){return chip('to:'+x)}).join('')+'</div>'+(OR.store.get('homepick',null)?'<p style="margin-top:14px">'+ui.b('hpreset','לחזור לעמוד הרגיל','more')+'</p>':'')}
+OR.act.homepick=function(){pickRe=OR.arr.open('מה יופיע בעמוד הבית',pickBody)};
+OR.act.hpadd=function(id){var p=picked().slice();if(p.indexOf(id)<0)p.push(id);OR.store.set('homepick',p);if(pickRe)pickRe()};
+OR.act.hpmv=function(v){var a=v.split(':'),p=picked().filter(pickName),i=+a[0];if(a[1]==='x')p.splice(i,1);else{var j=i+ +a[1];if(j<0||j>=p.length)return;var x=p[i];p[i]=p[j];p[j]=x}OR.store.set('homepick',p);if(pickRe)pickRe()};
+OR.act.hpreset=function(){OR.store.del('homepick');if(pickRe)pickRe()};
 OR.act.homeopen=function(){var i=OR.clock().iso;OR.store.set('homeopen',OR.store.get('homeopen','')===i?'':i);redo()};
 /* חלק אחד שנכשל לא מפיל את כל הבית */
 function safe(f){try{return f()||''}catch(e){console.error(e.stack||e);return ''}}
@@ -209,12 +230,13 @@ function html(){
  var me=OR.me(),n=OR.clock(),d=E().day(n.focusIso,{walled:me.walled}),L=A.look(me.father),lt=A.light(n.min,n.z),ev=d.events.slice(0,2),city=E().cities.find(function(c){return c.id===me.city})||{n:''};
  var st=nowOf(n),lv=OR.mine?OR.mine.level():'steady',deep=!!(OR.mine&&OR.mine.deep());
  var sub=[d.weekday===6?'':'יום '+['ראשון','שני','שלישי','רביעי','חמישי','שישי'][d.weekday],ev.length?ev.join(' · '):d.parasha?'פרשת '+d.parasha:'',city.n].filter(Boolean).join(' · ');
+ var o=secs(n,d,st,lv,deep),list=picked();names={};Object.keys(o).forEach(function(k){names[k]=o[k][0]});var hs=list.map(function(k){return secHtml(o,k)}).filter(Boolean),k=list===DEFP?hs.length-1:Math.ceil(hs.length/2),ca=hs.slice(0,k),cb=hs.slice(k);
  return '<div class="homepage"><div class="hero" style="--lt:'+lt.top+';--ln:'+(lt.n*.62).toFixed(2)+';--lg:'+lt.g+'">'+A.pic(A.today(me,d,n),{eager:1})+'<i class="lt"></i><i class="lg"></i><i class="sh"></i>'+
  '<div class="ht"><span class="logo">'+ui.pi('logo-main',26)+'אור יומי</span><span class="hi">'+ui.a('search',OR.i('search',22),'ib','חיפוש')+ui.a('calendar',OR.i('calendar',22),'ib','לוח')+ui.a('settings',OR.i('settings',22),'ib','הבית שלי והגדרות')+'</span></div>'+
  safe(function(){return OR.whisper&&OR.whisper(n,E().day(n.iso,{walled:me.walled}))})+'<div class="hd"><div class="hello">'+OR.esc(OR.withName(hello(n,E().day(n.iso))))+'</div><h1>'+(n.after?'<span style="font-size:.5em;font-weight:700;display:block">ליל</span>':'')+OR.esc(d.hebrew.d+' ב'+d.month)+'</h1><p>'+OR.esc(sub)+'</p></div></div><div class="band"></div>'+
- '<div class="homegrid"><div class="ca">'+safe(function(){return now(n,d,st)})+safe(function(){return quick(n)})+safe(function(){return OR.pointsBox&&OR.pointsBox(n,d)})+(OR.mine&&(OR.mine.get()||deep)?safe(function(){return day(n,st)}):'')+safe(function(){return OR.askPush&&OR.askPush()||''})+'</div><div class="cb">'+(deep?safe(function(){return iyun(n,d)}):lv==='light'?safe(function(){return faith(d)}):safe(function(){return tale(d)}))+hrest(n,d,st,lv,deep)+'</div></div>'+'<a class="shin" target="_blank" rel="noopener" aria-label="לשתף את הסידור בוואטסאפ" href="https://wa.me/?text='+encodeURIComponent('סידור אור יומי: תפילות היום, תהילים, מה מברכים ועוד. בחינם, בלי פרסומות, לשם שמיים.\n'+((OR.config&&OR.config.site)||'https://sidur-or-yomi.github.io'))+'">'+OR.i('share',17)+'<span>לשתף את הסידור</span></a>'+safe(OR.dedication)+'</div>'+safe(function(){return OR.installBtn&&OR.installBtn()})
+ '<div class="homegrid"><div class="ca">'+safe(function(){return now(n,d,st)})+ca.join('')+safe(function(){return OR.askPush&&OR.askPush()||''})+'</div><div class="cb">'+cb.join('')+hrest(o,n,deep,list)+'</div></div><p class="in arrl">'+ui.b('homepick',OR.i('settings',16)+'לבחור מה יופיע כאן','more')+'</p>'+'<a class="shin" target="_blank" rel="noopener" aria-label="לשתף את הסידור בוואטסאפ" href="https://wa.me/?text='+encodeURIComponent('סידור אור יומי: תפילות היום, תהילים, מה מברכים ועוד. בחינם, בלי פרסומות, לשם שמיים.\n'+((OR.config&&OR.config.site)||'https://sidur-or-yomi.github.io'))+'">'+OR.i('share',17)+'<span>לשתף את הסידור</span></a>'+safe(OR.dedication)+'</div>'+safe(function(){return OR.installBtn&&OR.installBtn()})
 }
-function redo(){if(!body)return;var y=scrollY;body.innerHTML=html();window.scrollTo(0,y)}
+function redo(){if(!body)return;var t=document.createElement(body.nodeName);t.innerHTML=html();[].slice.call(body.attributes).forEach(function(x){t.setAttribute(x.name,x.value)});OR.arr.morph(body,t)}
 OR.tick=function(){if(OR.cur().path==='home'&&body&&!OR.$('#sheet').open)redo()};
 /* המסך עולה מיד. מה שעוד יורד מהרשת (סיפורים, הלכה, גדולי העדה) מצטרף למטה כשהוא מגיע */
 OR.screen('home',function(){var full=false,rest=Promise.all(['hilulot','seasons','people','stories','halacha','qa','bedtime','iyun'].map(function(x){return OR.need(x).catch(function(){})})).then(function(){full=true});

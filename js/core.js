@@ -126,6 +126,10 @@ OR.arr={last:{},
  link:function(k){return (OR.arr.last[k]||[]).length>1?'<p class="in arrl">'+ui.b('arr:'+k,ico('settings',16)+'לסדר את המסך','more')+'</p>':''},
  /* שורה ברשימת סידור: שם, למעלה, למטה, ואם צריך גם להסיר */
  item:function(t,act,i,n,rm){return '<div class="arri"><b>'+esc(t)+'</b>'+ui.b(act+':'+i+':-1',ico('next',18),'ib up','להעלות את '+t,i?'':' disabled')+ui.b(act+':'+i+':1',ico('next',18),'ib dn','להוריד את '+t,i<n-1?'':' disabled')+(rm?ui.b(act+':'+i+':x',ico('close',18),'ib','להסיר את '+t):'')+'</div>'},
+ /* מעדכן רק מה שהשתנה, כדי שהציורים לא יהבהבו */
+ morph:function(a,b){if(a.isEqualNode(b))return;if(a.nodeName!==b.nodeName){a.replaceWith(b);return}if(a.nodeType!==1){a.data=b.data;return}
+  if(a.nodeName!=='IMG'||a.getAttribute('src')!==b.getAttribute('src')){[].slice.call(a.attributes).forEach(function(x){if(!b.hasAttribute(x.name))a.removeAttribute(x.name)});[].forEach.call(b.attributes,function(x){if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value)})}
+  var p=[].slice.call(a.childNodes),q=[].slice.call(b.childNodes);q.forEach(function(x,i){if(p[i])OR.arr.morph(p[i],x);else a.appendChild(x)});p.slice(q.length).forEach(function(x){x.remove()})},
  /* חלון שמתעדכן במקום, והמסך שמאחוריו מצטייר מחדש כשסוגרים */
  open:function(title,body){var dirty=false,s=OR.sheet(title,'<div class="arrb">'+body()+'</div><p style="margin-top:16px">'+ui.b('sheet:x','סיימתי','btn')+'</p>');s.addEventListener('close',function(){if(dirty)setTimeout(function(){OR.render(true)},0)},{once:true});
   return function(){dirty=true;var b=$('.arrb',s);if(b)b.innerHTML=body()}}};
@@ -237,8 +241,11 @@ OR.start=function(){
  try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!(OR.native&&OR.native.kind)&&!OR.bundle){var reg=function(){navigator.serviceWorker.register('sw.js').catch(function(){})};
   /* בכניסה הראשונה קודם רואים את הסידור. השמירה לשימוש בלי אינטרנט מתחילה רק אחרי שהאדם סיים לבחור והכול שקט, כדי לא להתחרות בציורים על הרשת */
   if(navigator.serviceWorker.controller)reg();else{var tries=0,iv=setInterval(function(){tries++;if((OR.store.get('me',{}).done&&tries>3)||tries>30){clearInterval(iv);reg()}},4000)}}
-  /* גרסה חדשה של הסידור: מי שכבר היה כאן מקבל אותה מיד. אם רק נכנס, טוענים מחדש פעם אחת. אם הוא באמצע קריאה, לא מפריעים: רק אומרים. מה שהאדם שמר לא נוגעים בו. */
-  if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&location.protocol==='https:'){var t0=Date.now(),once=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(once)return;once=true;var last=0;try{last=+sessionStorage.getItem('or3.upd')||0}catch(e){}if(Date.now()-t0<9000&&Date.now()-last>60000){try{sessionStorage.setItem('or3.upd',Date.now())}catch(e){}location.reload()}else if(OR.toast)OR.toast('הסידור התעדכן. בכניסה הבאה תיפתח הגרסה החדשה.')})}
+  /* גרסה חדשה: מתחלפת לפני שהאדם נגע במסך, או בשקט כשהוא עובר לאפליקציה אחרת. אף פעם לא מול העיניים. מה שהאדם שמר לא נוגעים בו. */
+  if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&location.protocol==='https:'){var t0=Date.now(),once=false,touched=false,wait=false,go=function(){try{if(Date.now()-(+sessionStorage.getItem('or3.upd')||0)<60000)return;sessionStorage.setItem('or3.upd',Date.now())}catch(e){return}location.reload()};
+   ['pointerdown','keydown','scroll'].forEach(function(x){W.addEventListener(x,function(){touched=true},{once:true,passive:true,capture:true})});
+   navigator.serviceWorker.addEventListener('controllerchange',function(){if(once)return;once=true;if(!touched&&Date.now()-t0<2500)go();else wait=true});
+   D.addEventListener('visibilitychange',function(){if(D.hidden&&wait&&!OR.$('#sheet').open&&TABS.some(function(t){return t[0]===cur.path})){wait=false;go()}})}
  }catch(e){}try{var gm=location.pathname.match(/\/g\/([\w]{16})(?:\/(\d+))?\/?$/);if(gm)location.replace(location.pathname.replace(/g\/.*$/,'')+'#group/'+gm[1]+(gm[2]?'/'+gm[2]:'')+'/read')}catch(e){}
  OR.theme();nav();render(!!(history.state&&history.state.k));
  if(OR.lateSrc){var lt=function(){setTimeout(function(){if(OR.lateSrc)OR.lateLoad().catch(function(){})},60)};if(D.readyState==='complete')lt();else W.addEventListener('load',lt)}
