@@ -145,14 +145,14 @@
   const isErevPesach = d => d.monthNum === 1 && d.day === 14;
   const eastHodu = (S, k) => {
     const { r, d } = S;
-    return [r('13:2-6'), (d.tenDays || (d.monthNum === 7 && d.day === 21)) && S.now(twice(r('13:8'))), twice(r('13:10')), r('13:11'), r('13:12'), !k.holy && r('13:15')];
+    return [r('13:2-6'), (d.tenDays || (d.monthNum === 7 && d.day === 21)) && S.now(twice(r('13:8'))), twice(r('13:10')), r('13:11'), r('13:12')];
   };
   function psalms(S, k) {
     const { r, add, ps, d, full, min, e, a } = S, holy = k.holy, b = k.bless;
     const toda = !(isErevPesach(d) || d.festival === 'pesach' || (d.monthNum === 7 && d.day === 9));
     if (holy) return sabbathPsalms(S, k);
     if (e) {
-      if (full || min) add('hodu', 'הודו', eastHodu(S, k));
+      if (full || min) { add('hodu', 'הודו', eastHodu(S, k)); add('ps-67', 'למנצח בנגינות', r('13:15')); }
       b('baruch-sheamar', 'ברוך שאמר', r('14:2', { from: 'ברוך שאמר והיה', upto: '~מהלל בתשבחות' }));
       add('mizmor-letoda', 'מזמור לתודה', r('14:3'));
       add('yehi-chevod', 'יהי כבוד', unmarked(r('14:5')));
@@ -578,7 +578,8 @@
     } else {
       tachanun(S, k);
       k.titkabal();
-      if (e && (full || min)) {
+      /* המזמור שלפני עלינו נאמר גם ביחיד, ולכן הוא בסדר הקצר גם כן */
+      if (e) {
         if (d.chol) add('feast-psalm', 'מזמור החג', r(FEAST[d.festival][1]), { special: true, tag: 'במקום למנצח, לנוהגים' });
         else if (d.weekday === 5) add('ps-93', 'ה׳ מלך', r('29:19'), { tag: 'ערב שבת' });
         else add('ps-67', 'למנצח בנגינות', r('29:17'));
@@ -668,6 +669,8 @@
       else if (S.s && min && !holy) add('ps-121', 'שיר למעלות', r('39:105'), { tag: 'לנוהגים' });
       if (!a) { k.mourner('day'); k.barchu(true); }
     }
+    /* גם ביחיד ובסדר הקצר */
+    if (e && !holy && !d.tisha && !full && !min) add('ps-121', 'שיר למעלות', r('33:67'));
     if (d.omer && (full || min)) S.guide('omer-now', 'ספירת העומר', 'אחרי צאת הכוכבים סופרים את העומר. הנוסח של הלילה נמצא בתפילת ״ספירת העומר״.', 'pray/omer', { special: true });
     aleinu(S, k);
     if (!e) k.mourner('aleinu');

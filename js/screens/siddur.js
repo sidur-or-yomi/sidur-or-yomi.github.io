@@ -61,7 +61,7 @@ function feasts(n){var d=en().day(n.focusIso),v=function(m,x){return ((m+5)%13)*
 var AMIDA=['עמידה','avot'],BACK=['חזרת הש״ץ','repetition'],TACH=['תחנון','vidui attributes midot nefilat-apayim'],ALEINU=['עלינו','aleinu'],TORAH=['קריאת התורה','torah-out reading'],SHEMA=['שמע ישראל','shema'];
 var WAY={
  shacharit:[['ברכות השחר','modeh'],['קורבנות','akeda-before akeda tamid'],['הודו','hodu'],['ברוך שאמר','baruch-sheamar'],['אשרי','ashrei'],['נשמת','nishmat'],['ישתבח','yishtabach'],['ברכו','barchu'],['יוצר אור','yotzer',{no:'barchu'}],SHEMA,AMIDA,BACK,TACH,['הלל','hallel-blessing'],TORAH,['אשרי ובא לציון','ashrei-2'],['שיר של יום','day-psalm'],ALEINU],
- mincha:[['קורבנות','tamid'],['אשרי','ashrei'],TORAH,AMIDA,BACK,TACH,ALEINU],
+ mincha:[['קורבנות','tamid'],['אשרי','ashrei'],TORAH,AMIDA,BACK,TACH,['למנצח','ps-67'],ALEINU],
  arvit:[['לכה דודי','lecha-dodi'],['ברכו','barchu'],['המעריב ערבים','maariv maariv-aravim',{no:'barchu'}],SHEMA,['השכיבנו','hashkivenu'],AMIDA,['ויכולו','vayechulu'],['ספירת העומר','omer-now omer'],ALEINU],
  musaf:[AMIDA,['קדושת היום','kedushat-hayom'],BACK,['שיר של יום','day-psalm'],['','kave kaveh'],ALEINU],
  birkat:[['זימון','zimun'],['הזן','hazan'],['נודה לך','haaretz'],['ירושלים','yerushalayim'],['הטוב והמטיב','hatov'],['הרחמן','harachaman'],['סיום','migdol'],
@@ -106,9 +106,11 @@ function lines(b,special){
  function one(x){return x.role==='הנחיה'?'<p class="say">'+E(x.text)+'</p>':'<p class="l" data-l="'+b.id+'.'+(i++)+'"><span class="who">'+E(x.role)+'</span>'+OR.marks(OR.txt(x.text),b)+'</p>'}
  return String(b.text||'').split('\n').filter(function(x){return x.trim()}).map(function(x,j){return '<p class="l'+(special?' add':'')+'" data-l="'+b.id+'.'+j+'">'+OR.marks(OR.txt(x),b)+'</p>'}).join('')
 }
+/* המזמור בצורת המנורה (data-src/art/menorah67.py). הטקסט הרגיל תמיד נמצא מתחתיו */
+var M67='<figure class="m67">'+A.pic('menorah67',{alt:'למנצח בנגינות כתוב על שבעת קני המנורה'})+'<figcaption class="say">במנורה קוראים מן הקנה השמאלי אל הימני. אותן מילים כתובות גם למטה.</figcaption></figure>';
 OR.blocks=function(bs,pd){return bs.map(function(b){var q=pd&&pd[b.id]?'<button type="button" class="pdq" data-do="ppd:'+b.id+'" aria-label="פרדס על '+E(b.t||'הקטע הזה')+'">פרדס</button>':'';
  if(b.k==='guide')return '<div class="gd" id="b-'+b.id+'">'+(b.t?'<h2>'+E(b.t)+'</h2>':'')+'<p class="say">'+E(b.text||'')+'</p></div>';
- return '<section class="bl" id="b-'+b.id+'">'+(b.t?'<h2><button type="button" data-do="onpart:'+b.id+'">'+E(b.t)+'</button>'+q+'</h2>':q?'<p class="pdr">'+q+'</p>':'')+(b.tag?'<p class="say">'+E(b.tag)+'</p>':'')+lines(b,b.special)+'</section>'}).join('')};
+ return '<section class="bl" id="b-'+b.id+'">'+(b.t?'<h2><button type="button" data-do="onpart:'+b.id+'">'+E(b.t)+'</button>'+q+'</h2>':q?'<p class="pdr">'+q+'</p>':'')+(b.tag?'<p class="say">'+E(b.tag)+'</p>':'')+(b.id==='ps-67'?M67:'')+lines(b,b.special)+'</section>'}).join('')};
 var last=null;
 /* ---------- פרדס על התפילה ----------
    לכל קטע שיש לו: לחצן שקט ליד הכותרת. קודם לפי שם הקטע. לפי המילים רק כשאין לקטע שם משלו בתפילה הזאת, ופעם אחת בלבד.
