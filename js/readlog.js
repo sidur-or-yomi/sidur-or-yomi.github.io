@@ -1,5 +1,5 @@
 /* קראתי: כמה פעמים נקרא כל דבר, לתמיד.
-   בסוף כל דף קריאה יש "קראתי" ו"לא עכשיו". לחיצה על "קראתי" סופרת: פעם, פעמיים, שלוש.
+   בסוף כל דף קריאה יש "קראתי" ו"לשמור לאחר כך". "קראתי" סופר (פעם, פעמיים, שלוש) ועובר לדבר הבא.
    ברשימת הפרקים של ספר מופיע וי על מה שנקרא, ומספר הפעמים כשיש יותר מאחת.
    המפתח: book/<ספר>/<פרק>, story/<מזהה>, halacha/<מזהה>, q/<מזהה>, hs/<מזהה>, ps/<מזמור>.
    נשמר במכשיר (rc). מי שמאזין (OR.rc.on) יכול לסמן גם את הלימוד של היום. */
@@ -27,18 +27,37 @@ OR.rc={
  mark:function(n){return n>0?'<s class="rck" aria-label="'+E(OR.rc.times(n))+'">'+OR.i('check',13)+(n>1?'<b>'+n+'</b>':'')+'</s>':''},
  /* סוף דף: קראתי, לא עכשיו, וכמה פעמים כבר. o.verb: 'למדתי' לגמרא ולמשנה. o.later: מה קורה ב"לא עכשיו" (ברירת מחדל: חזרה) */
  end:function(key,o){o=o||{};var n=OR.rc.n(key),v=o.verb||'קראתי',v2=v==='למדתי'?'למדת':'קראת';
-  return '<div class="rdend" data-rc="'+E(key)+'" data-v="'+E(v)+'">'+
+  return '<div class="rdend" data-rc="'+E(key)+'" data-v="'+E(v)+'"'+(o.next?' data-next="'+E(o.next)+'"':'')+'>'+
    '<p class="rdn"'+(n?'':' hidden')+'>'+OR.i('check',15)+'<span>'+E(OR.rc.times(n,v2))+'</span></p>'+
-   '<div class="rda">'+ui.b('rcdone:'+key,OR.i('check',17)+'<span>'+E(n?v+' שוב':v)+'</span>','btn')+ui.b('rclater:'+key,'לא עכשיו','btn lite')+'</div></div>'}
+   '<div class="rda">'+ui.b('rcdone:'+key,OR.i('check',17)+'<span>'+E(n?v+' שוב':v)+'</span>','btn')+OR.later.btn(key)+'</div></div>'}
 };
 subs.push(function(k,n){OR.rc.repaint(k,n)});
 /* קראתי: סופר, מעדכן את הדף, ומאפשר ביטול */
 function paint(key,just){var el=OR.$('.rdend[data-rc="'+(window.CSS&&CSS.escape?CSS.escape(key):key)+'"]');if(!el)return;var n=OR.rc.n(key),v=el.getAttribute('data-v')||'קראתי',v2=v==='למדתי'?'למדת':'קראת',p=OR.$('.rdn',el),b=OR.$('[data-do^="rcdone:"]',el);
  if(p){p.hidden=!n;var s=OR.$('span',p);if(s)s.textContent=OR.rc.times(n,v2)}
  if(b){var t=OR.$('span',b);if(t)t.textContent=just?'נרשם':n?v+' שוב':v;b.classList.toggle('lite',!!just);b.disabled=!!just}}
-OR.act.rcdone=function(key){var n=OR.rc.add(key);paint(key,true);OR.toast('נרשם. '+OR.rc.times(n,(OR.$('.rdend')&&OR.$('.rdend').getAttribute('data-v'))==='למדתי'?'למדת':'קראת')+'.',['ביטול','rcundo:'+key])};
-OR.act.rcundo=function(key){OR.rc.undo(key);paint(key,false)};
-/* לא עכשיו: לא נספר, והדבר יחזור ביום אחר. סיפור שסומן אוטומטית כנקרא חוזר לתור */
-OR.act.rclater=function(key){var m=/^story\/(.+)$/.exec(key);if(m){var r=Object.assign({},St.get('read',{}));if(r[m[1]]&&!OR.rc.n(key)){delete r[m[1]];St.set('read',r)}}
- if(OR.act.back)OR.act.back();else history.back()};
+var prevOf=null;
+OR.act.rcdone=function(key){var n=OR.rc.add(key),el=OR.$('.rdend[data-rc]'),v2=el&&el.getAttribute('data-v')==='למדתי'?'למדת':'קראת',nx=OR.$('.pn .nx'),to=el&&el.dataset.next||nx&&(nx.getAttribute('href')||'').replace(/^#/,''),from=OR.path();paint(key,true);
+ OR.toast('נרשם. '+OR.rc.times(n,v2)+'.',['ביטול','rcundo:'+key]);prevOf=to?from:null;
+ if(to)setTimeout(function(){if(OR.path()===from&&prevOf===from)OR.go(to,true)},650)};
+OR.act.rcundo=function(key){OR.rc.undo(key);OR.$('#toast').className='';var p=prevOf;prevOf=null;if(p&&OR.path()!==p)OR.go(p,true);else paint(key,false)};
+/* לשמור לאחר כך: נשאר במכשיר (later) ומחכה במסך היום עד שקוראים או מסירים. לא נספר כנקרא */
+function lt(){var l=St.get('later',[]);return Array.isArray(l)?l.filter(function(x){return x&&typeof x.k==='string'&&x.t}):[]}
+var pathOf=function(k){return k.replace(/^hs\//,'house-study/')},KINDS={story:'סיפור',book:'ספר',q:'שאלה',halacha:'הלכה',person:'דור דור',guide:'איך עושים','house-study':'לימוד',community:'קהילה',iyun:'עיון'},PIC={story:'lampscroll',book:'greenbook',person:'lampbook',community:'lampbook'};
+OR.later={list:lt,has:function(k){k=pathOf(k);return lt().some(function(x){return x.k===k})},
+ drop:function(k){k=pathOf(k);var l=lt(),m=l.filter(function(x){return x.k!==k});if(m.length!==l.length)St.set('later',m)},
+ btn:function(k){var on=OR.later.has(k);return ui.b('rclater:'+k,'<span>'+(on?'שמור לאחר כך':'לשמור לאחר כך')+'</span>','btn lite rcl'+(on?' on':''),null,' aria-pressed="'+on+'"')},
+ row:function(x){var h=x.k.split('/')[0];return '<div class="ltr">'+ui.row({to:x.k,icon:ui.pi(PIC[h]||'greenbook',44),t:x.t,s:[KINDS[h],x.s].filter(Boolean).join(' · ')})+ui.b('ltdrop:'+x.k,OR.i('close',16),'ib','להסיר מהשמורים')+'</div>'},
+ home:function(){var l=lt();return l.length?ui.sec('שמרת לאחר כך','<div class="rows">'+l.slice(0,3).map(OR.later.row).join('')+'</div>',l.length>3?{more:['later','לכל '+l.length+' השמורים']}:{}):''},
+ /* בסוף דפים שאין בהם ״קראתי״: אדם, מדריך, קהילה, עיון. בהלכה הכפתור יושב ליד ״קראתי״ */
+ foot:function(root){var p=OR.path();if(OR.$('.rcl',root))return;var h=OR.$('.hal-act',root),d=document.createElement('div');if(/^halacha/.test(p)&&h){var b=OR.$('[data-do^="haldone:"]',h);if(b){d.innerHTML=OR.later.btn('halacha/'+b.dataset.do.slice(8));b.after(d.firstChild)}return}
+  if(!/^(person|guide|community|iyun)\/[^\/]+$/.test(p)||!OR.$('header.bar',root))return;d.className='rdend';d.innerHTML='<div class="rda">'+OR.later.btn(p)+'</div>';root.appendChild(d)}};
+OR.act.rclater=function(key,el){var k=pathOf(key),c=OR.cur(),l=lt(),on=OR.later.has(k),m=/^story\/(.+)$/.exec(key);
+ if(on)OR.later.drop(k);else{var h=OR.$('article h1,.mo-st h2,.hal h2'),sub=OR.$('header.bar h1 small'),t=k.indexOf('book/')===0||!c.t||!h?c.t:h.textContent;l.unshift({k:k,t:String(t||'').trim().slice(0,90),s:sub&&!/^(book|halacha)/.test(k)?sub.textContent.trim().slice(0,50):'',at:Date.now()});St.set('later',l.slice(0,60));
+  if(m&&!OR.rc.n(key)){var r=Object.assign({},St.get('read',{}));delete r[m[1]];St.set('read',r)}}
+ if(el){var d=document.createElement('div');d.innerHTML=OR.later.btn(key);el.replaceWith(d.firstChild)}
+ OR.toast(on?'הוסר מהשמורים':'נשמר. מחכה לך במסך היום',on?null:['למסך היום','go:home'])};
+OR.act.ltdrop=function(k){OR.later.drop(k);if(OR.path()==='home'&&OR.tick)OR.tick();else OR.render(true);OR.toast('הוסר מהשמורים')};
+OR.screen('later',function(){var l=lt();return {t:'שמרתי לאחר כך',tab:'extras',html:ui.top('שמרתי לאחר כך',{sub:'נשמר במכשיר הזה'})+(l.length?'<div class="sec"><div class="rows">'+l.map(OR.later.row).join('')+'</div></div>':ui.empty('עוד לא שמרת כלום','בסוף כל סיפור, פרק והלכה יש כפתור ״לשמור לאחר כך״.',ui.a('stories/by','לסיפורי צדיקים','btn')))}});
+subs.push(function(k,n,dir){if(dir>0)OR.later.drop(k)});
 })();

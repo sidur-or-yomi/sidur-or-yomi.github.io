@@ -83,7 +83,7 @@ OR.screen('story',function(a,cv){return Promise.all([OR.storyOf(a[0]),OR.need('c
  return {t:s.t,tab:'home',kind:'text',html:ui.top('סיפור',{sub:who.map(function(p){return p.s||p.n}).join(', '),tools:ui.b('sharest:'+s.id,OR.i('share',21),'ib','שיתוף')+OR.read.size()})+OR.trail.html()+A.hero(paint,'psty')+(who[0]?A.strip(who[0]):ui.band())+
   '<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(s.t)+'</h1>'+ui.paras(x.b,{p:x.p||s.people,c:s.c,e:x.p||(s.people||[]).length?[]:OR.erasOf(x.src)})+'</article>'+
   (x.src.length?'<p class="in stsrc">'+x.src.slice(0,3).map(function(y){return OR.refLink(y)}).join('')+'</p>':'')+
-  (bed&&bed.ask?'<div class="homeb"><small>'+(me.kids?'לשאול את הילדים':'לחשוב על זה')+'</small><p>'+E(bed.ask)+'</p></div>':'')+(x.home?'<div class="homeb"><small>נקודה למחשבה</small><p>'+E(x.home)+'</p></div>':'')+(OR.toolRow?OR.toolRow(s.t+' '+(s.tags||[]).join(' ')):'')+(OR.rc?OR.rc.end('story/'+s.id):'')+
+  (bed&&bed.ask?'<div class="homeb"><small>'+(me.kids?'לשאול את הילדים':'לחשוב על זה')+'</small><p>'+E(bed.ask)+'</p></div>':'')+(x.home?'<div class="homeb"><small>נקודה למחשבה</small><p>'+E(x.home)+'</p></div>':'')+(OR.toolRow?OR.toolRow(s.t+' '+(s.tags||[]).join(' ')):'')+(OR.rc?OR.rc.end('story/'+s.id,{next:nx&&'story/'+nx.s.id}):'')+
   hs+
   (who.length?ui.sec('מי בסיפור','<div class="rows">'+who.map(function(p){return ui.person(p,{size:52})}).join('')+'</div>'):'')+pd.html+o[1]+
   (nx?'<section class="sec snext"><h2>הסיפור הבא</h2><p class="sub">'+E(nx.why)+'</p>'+OR.tale(nx.s,{cls:'big',sub:[nx.s.who1,nx.s.mins===1?'דקה':nx.s.mins?nx.s.mins+' דק׳':''].filter(Boolean).join(' · ')})+ui.a('stories/emuna','עוד סיפורי אמונה וביטחון','more')+'</section>':''),
@@ -104,7 +104,7 @@ OR.screen('moment',function(a,cv){return Promise.all([OR.need('stories'),OR.need
    '<div class="mo-pic">'+A.pic(m.pic,{eager:1})+'</div>'+(m.say?'<blockquote class="mo-say"><p>'+E(m.say.t)+'</p><footer>'+OR.refLink(m.say.src)+'</footer></blockquote>':'')+
    '<article class="prose st mo-st" style="font-size:calc(var(--fs)*.79)"><h2>'+E(s.t)+'</h2>'+ui.paras(x.b,{p:x.p||s.people,c:s.c,e:x.p||(s.people||[]).length?[]:OR.erasOf(x.src)})+'</article>'+
    (x.home?'<div class="homeb"><small>נקודה למחשבה</small><p>'+E(x.home)+'</p></div>':'')+(x.src.length?'<p class="in stsrc">'+x.src.slice(0,2).map(function(y){return OR.refLink(y)}).join('')+'</p>':'')+
-   '<div class="mo-go" id="moe">'+ui.b('momore','עוד רגע','btn')+ui.a('stories/emuna','לכל סיפורי האמונה','btn lite')+'</div><p class="mo-hard">'+ui.a('hard','קשה לי עכשיו')+'</p>',
+   '<div class="mo-go" id="moe">'+ui.b('momore','עוד רגע','btn')+OR.later.btn('story/'+s.id)+ui.a('stories/emuna','לכל סיפורי האמונה','btn lite')+'</div><p class="mo-hard">'+ui.a('hard','קשה לי עכשיו')+'</p>',
    after:function(root){var e=OR.$('#moe',root),done=function(){var o=Object.assign({},OR.store.get('read',{}));o[s.id]=1;OR.store.set('read',o)};if(!e||!window.IntersectionObserver)return done();var io=new IntersectionObserver(function(v){if(v[0].isIntersecting){io.disconnect();if(OR.path()==='moment')done()}});io.observe(e)}}})})});
 OR.act.momore=function(){OR.render()};
 OR.goStory=function(id){setTimeout(function(){OR.go('story/'+id,true)},0);return {t:'',trail:false,html:ui.wait()}};

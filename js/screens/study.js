@@ -31,7 +31,7 @@ OR.screen('house-study',function(a){return Promise.all([OR.need('housestudy'),OR
  return {t:x.t,tab:'people',kind:'text',html:ui.top(k[0]+' מהבית',{sub:C?OR.houseName(C):x.place||'',tools:OR.read.size()})+OR.trail.html()+
   A.hero(A.tell(text,{id:x.id,era:'recent',c:c?[c]:[]},x.id),'psty')+ui.band()+
   '<article class="prose st" style="font-size:calc(var(--fs)*.79)"><h1>'+E(x.t)+'</h1>'+(x.lead?'<p class="hld">'+E(x.lead)+'</p>':'')+ui.paras(b,{c:x.c||[],p:p?[p.id]:s?s.people:[]})+'</article>'+
-  (x.sure===false?'<p class="in hsn">לפי מסורת הקהילה.</p>':'')+(OR.rc?OR.rc.end('hs/'+x.id):'')+
+  (x.sure===false?'<p class="in hsn">לפי מסורת הקהילה.</p>':'')+(OR.rc?OR.rc.end('hs/'+x.id,{next:nx&&'house-study/'+nx.id}):'')+
   (told?ui.sec(s?'הסיפור':'על מי מדובר','<div class="rows">'+(s?OR.tale(s):ui.person(p,{size:52}))+'</div>'):'')+
   (read.length?ui.sec('קוראים יחד','<div class="pds hrd">'+read.map(function(q){return ui.a(clean(q.path),'<span class="pdt"><b>'+E(q.t)+'</b>'+(q.ask?'<span>'+E(q.ask)+'</span>':'')+'</span>'+OR.i('next',15,'go'),'pdi')}).join('')+'</div>'):'')+
   '<div class="sec">'+OR.sources(x.src)+'</div>'+

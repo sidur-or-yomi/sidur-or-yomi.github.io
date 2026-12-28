@@ -172,7 +172,7 @@ function render(back){
  Promise.resolve().then(function(){return fn(a,{back:back})}).then(function(s){
   if(my!==seq)return;clearTimeout(t);
   cur.tab=s.tab||cur.tab;cur.t=s.t;cur.leave=s.leave;D.body.className=(s.bare?'bare ':'')+(s.cls||'');D.body.setAttribute('data-bg',fn===screens.welcome?'':BG[path.split('/')[0]]||'');
-  root.innerHTML=s.html;if(OR.rc)OR.rc.top(root);D.title=(s.t?s.t+' · ':'')+'אור יומי';nav();
+  root.innerHTML=s.html;if(OR.rc){OR.rc.top(root);OR.later.foot(root)}D.title=(s.t?s.t+' · ':'')+'אור יומי';nav();
   W.scrollTo(0,y);if(s.after)s.after(root,{y:y,back:back});
   if(s.mark!==false&&s.t&&s.trail!==false)OR.trail.add(path,s.t,s.kind);
   requestAnimationFrame(function(){if(back&&y&&Math.abs(W.scrollY-y)>4)W.scrollTo(0,y);cur.busy=false});
