@@ -112,7 +112,7 @@ function board(g){
  (g.local&&g.mode!=='open'||g.local&&!online()&&g.total>1?'<p class="g-note in">הקריאה הזאת שמורה במכשיר הזה. כשהקריאה המשותפת תיפתח, קישור אחד יסנכרן את כולם.</p>':'')+
  '<div class="in tg-go">'+ui.b('gshare',OR.i('chat',18)+(g.local?'לשלוח את החלוקה':'להזמין עוד קוראים'),'btn lite')+'</div>'+invite()
 }
-function invite(){return OR.me().done?'':'<a class="g-inv" href="#home">'+ui.pi('siddur',54)+'<span><b>סידור אור יומי</b><small>תפילות, תהילים וכל ספרי הקודש, לפי המנהג של הבית. חינם, בלי פרסומות.</small></span>'+OR.i('next',16,'go')+'</a>'}
+function invite(){return OR.me().done?'':'<a class="g-inv" href="#home">'+ui.pi('siddur',54)+'<span><b>הסידור היומי שלי</b><small>תפילות, תהילים וכל ספרי הקודש, לפי המנהג של הבית. חינם, בלי פרסומות.</small></span>'+OR.i('next',16,'go')+'</a>'}
 /* הטקסט של החלק שלי */
 function textOf(g){
  var my=g.my,books={};my.units.forEach(function(u){books[u.book]=1});

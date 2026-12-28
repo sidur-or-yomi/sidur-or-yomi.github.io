@@ -1283,7 +1283,7 @@ function make(env) {
       if (g.done || g.books) out.push('', progress(g));
       if (g.until) out.push('מסיימים עד ' + dateText(g.until) + '.');
     }
-    if (url && !slot && !g.complete && !g.target && g.type==='psalms' && !cell(g.code).s.text) out.push('בסיום הספר ממשיכים באותו קישור לספר הבא.'); if (url) {if(app.config?.previewLAN)out.push('קישור בדיקה זמני ברשת הביתית בלבד.');out.push('', 'סידור אור יומי', url);}
+    if (url && !slot && !g.complete && !g.target && g.type==='psalms' && !cell(g.code).s.text) out.push('בסיום הספר ממשיכים באותו קישור לספר הבא.'); if (url) {if(app.config?.previewLAN)out.push('קישור בדיקה זמני ברשת הביתית בלבד.');out.push('', 'הסידור היומי שלי', url);}
     if (!slot && !g.complete) out.push('', 'בלי הרשמה ובלי פרסומות.');
     return out.join('\n');
   }

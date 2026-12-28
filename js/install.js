@@ -21,7 +21,7 @@ OR.screen('in',function(a){
  setTimeout(function(){OR.go('home',true)},0);return {t:'',trail:false,html:ui.wait()}});
 function carry(){
  try{var b=location.origin+location.pathname.replace(/[^\/]*$/,''),m=D.querySelector('link[rel=manifest]');
-  if(!m)return;var x={name:'סידור אור יומי',short_name:'אור יומי',lang:'he',dir:'rtl',id:b,start_url:b+'#in/'+pack(),scope:b,display:'standalone',background_color:'#0f5a58',theme_color:'#0f5a58',icons:[{src:b+'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:b+'icons/icon-512.png',sizes:'512x512',type:'image/png'}]};
+  if(!m)return;var x={name:'הסידור היומי שלי',short_name:'הסידור היומי',lang:'he',dir:'rtl',id:b,start_url:b+'#in/'+pack(),scope:b,display:'standalone',background_color:'#0f5a58',theme_color:'#0f5a58',icons:[{src:b+'icons/icon-192.png',sizes:'192x192',type:'image/png'},{src:b+'icons/icon-512.png',sizes:'512x512',type:'image/png'}]};
   m.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(x))}catch(e){}}
 /* ---------- הצעדים ---------- */
 var SH='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 6.5 12 3l4 3.5M8 10H6v11h12V10h-2"/></svg>',

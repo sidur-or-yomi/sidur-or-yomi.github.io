@@ -22,11 +22,11 @@ function note(t){return t?'<p class="hs-note">'+E(t)+'</p>':''}
 /* ---------- לשוניות ---------- */
 function tabStories(H,list){
  var read=readSet(),left=list.filter(function(s){return !read[s.id]}),done=list.filter(function(s){return read[s.id]});
- return (left.length?ui.sec('עוד לא קראתי · '+left.length,left.map(function(s){return tale(s,read)}).join('')):'')+
-  (done.length?ui.sec('לחזור לסיפורים שקראתי',done.map(function(s){return tale(s,read)}).join('')):'');
+ return (left.length?ui.sec('עוד לא קראתי · '+left.length,OR.taleGrid(left)):'')+
+  (done.length?ui.sec('לחזור לסיפורים שקראתי',OR.taleGrid(done)):'');
 }
 function tabSages(c,H){
- return ui.sec('חכמי הקהילה ודמויותיה',ui.rows(OR.greats(c.id).map(function(p){return ui.person(p)})))+(H.sages||[]).map(function(g){return tiles(g.t,g.l)}).join('');
+ return ui.sec('חכמי הקהילה ודמויותיה',OR.sageGrid(OR.greats(c.id)))+(H.sages||[]).map(function(g){return tiles(g.t,g.l)}).join('');
 }
 function tabPlaces(H,S){
  var read=readSet();

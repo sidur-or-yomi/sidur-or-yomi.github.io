@@ -172,7 +172,7 @@ function render(back){
  Promise.resolve().then(function(){return fn(a,{back:back})}).then(function(s){
   if(my!==seq)return;clearTimeout(t);
   cur.tab=s.tab||cur.tab;cur.t=s.t;cur.leave=s.leave;D.body.className=(s.bare?'bare ':'')+(s.cls||'');D.body.setAttribute('data-bg',fn===screens.welcome?'':BG[path.split('/')[0]]||'');
-  root.innerHTML=s.html;if(OR.rc){OR.rc.top(root);OR.later.foot(root)}D.title=(s.t?s.t+' · ':'')+'אור יומי';nav();
+  root.innerHTML=s.html;if(OR.rc){OR.rc.top(root);OR.later.foot(root)}D.title=(s.t?s.t+' · ':'')+'הסידור היומי שלי';nav();
   W.scrollTo(0,y);if(s.after)s.after(root,{y:y,back:back});
   if(s.mark!==false&&s.t&&s.trail!==false)OR.trail.add(path,s.t,s.kind);
   requestAnimationFrame(function(){if(back&&y&&Math.abs(W.scrollY-y)>4)W.scrollTo(0,y);cur.busy=false});
@@ -250,6 +250,8 @@ OR.start=function(){
   /* בכניסה הראשונה קודם רואים את הסידור. השמירה לשימוש בלי אינטרנט מתחילה רק אחרי שהאדם סיים לבחור והכול שקט, כדי לא להתחרות בציורים על הרשת */
   if(navigator.serviceWorker.controller)reg();else{var tries=0,iv=setInterval(function(){tries++;if((OR.store.get('me',{}).done&&tries>3)||tries>30){clearInterval(iv);reg()}},4000)}}
   /* גרסה חדשה: מתחלפת לפני שהאדם נגע במסך, או בשקט כשהוא עובר לאפליקציה אחרת. אף פעם לא מול העיניים. מה שהאדם שמר לא נוגעים בו. */
+  /* ארבע שניות אחרי הפתיחה: הציורים הקטנים יורדים פעם אחת ונשארים במכשיר. לא כשמבקשים לחסוך בנתונים */
+  if('serviceWorker' in navigator&&!OR.bundle){var cn=navigator.connection||{};if(!cn.saveData&&!/2g/.test(cn.effectiveType||''))navigator.serviceWorker.ready.then(function(r){setTimeout(function(){if(r.active)r.active.postMessage('warm')},4000)})}
   if('serviceWorker' in navigator&&navigator.serviceWorker.controller&&location.protocol==='https:'){var t0=Date.now(),once=false,touched=false,wait=false,go=function(){try{if(Date.now()-(+sessionStorage.getItem('or3.upd')||0)<60000)return;sessionStorage.setItem('or3.upd',Date.now())}catch(e){return}location.reload()};
    ['pointerdown','keydown','scroll'].forEach(function(x){W.addEventListener(x,function(){touched=true},{once:true,passive:true,capture:true})});
    navigator.serviceWorker.addEventListener('controllerchange',function(){if(once)return;once=true;if(!touched&&Date.now()-t0<2500)go();else wait=true});

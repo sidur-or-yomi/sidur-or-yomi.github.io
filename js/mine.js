@@ -81,7 +81,7 @@ var TOOLS=[
 ];
 OR.tools=TOOLS;
 /* לשתף את הסידור: מזכה את הרבים. מופיע בשקט בסוף מסך היום, בלשונית עוד, ומדי פעם בשורה שבראש המסך */
-OR.act.sharesid=function(){var u=(OR.config&&OR.config.site)||'https://sidur-or-yomi.github.io';OR.share('סידור אור יומי: תפילות היום, תהילים, מה מברכים ועוד. בחינם, בלי פרסומות, לשם שמיים.\n'+u)};
+OR.act.sharesid=function(){var u=(OR.config&&OR.config.site)||'https://sidur-or-yomi.github.io';OR.share('הסידור היומי שלי: תפילות היום, תהילים, מה מברכים ועוד. בחינם, בלי פרסומות, לשם שמיים.\n'+u)};
 /* כלי שקשור למה שקוראים עכשיו: הלכה או סיפור על מעשר מובילים אל המחשבון, וכן הלאה */
 var REL=[['maaser',/מעשר כספים|מעשר מ|מעשרות|לעשר|חומש לצדקה|קופת צדקה|נותנים צדקה|נתן צדקה|צדקה/],['shira',/פרק שירה/],['book/letter',/איגרת הרמב|אגרת הרמב/],['tree',/אזכרה|יום השנה|יארצייט|יום הזיכרון המשפחתי/],['together/brit',/ברית יצחק/],['psalms/tikun',/תיקון הכללי/],['pray/challah',/הפרשת חלה|מפריש(ים|ות|ה)? חלה|להפריש חלה/],['pray/way',/תפילת הדרך/]];
 OR.toolFor=function(text,skip){var out=[];text=String(text||'');REL.forEach(function(r){if(r[0]!==skip&&r[1].test(text)){var t=TOOLS.filter(function(x){return x[0]===r[0]})[0];if(t&&out.length<2)out.push(t)}});return out};
