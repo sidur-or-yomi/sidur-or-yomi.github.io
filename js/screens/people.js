@@ -7,7 +7,13 @@ OR.prep.people=function(a){var o={list:a,byId:{},era:{},solo:{'רש״י':1}};a.f
  for(var k in o.era)o.era[k].sort(function(x,y){return (x.gen||99)-(y.gen||99)||((x.y||[])[1]||(x.y||[])[0]||9999)-((y.y||[])[1]||(y.y||[])[0]||9999)||x.lvl<y.lvl||0});return o};
 /* שנים: קודם לבריאת העולם, ואחר כך הלועזי למי שצריך */
 OR.hyear=function(y){var a=y<0?3761+y:3760+y,t=Math.floor(a/1000),r=a%1000;return (t?OR.gem(t):'')+(r?OR.gem(r):'')};
-OR.years=function(p){var y=p.y||[],f=p.g==='f',ab=p.ya?'בערך ':'',H=OR.hyear,civ=function(){var a=y.filter(function(v){return v}).map(Math.abs).join('–');return y[1]>0||y[0]>0?' ('+a+')':''},old=(y[0]||y[1])<0&&(y[1]||y[0])<0;
+/* לפני כמה שנים: תמיד לצד השנים, כדי שלא יצטרכו לחשב. y לועזית, ולפני הספירה במינוס */
+OR.agoN=function(n){return n<1?'השנה':n===1?'לפני שנה':n===2?'לפני שנתיים':'לפני '+(n<11?n+' שנים':n.toLocaleString('en-US')+' שנה')};
+OR.ago=function(p){var y=p.y||[],now=new Date().getFullYear(),v=y[1]||y[0],f=p.g==='f',n;
+ if(v){n=v<0?now-v-1:now-v;if(p.ya||v<0){n=Math.round(n/10)*10;return (y[1]?(f?'נפטרה ':'נפטר '):(f?'נולדה ':'נולד '))+'לפני כ־'+n.toLocaleString('en-US')+' שנה'}return (y[1]?(f?'נפטרה ':'נפטר '):(f?'נולדה ':'נולד '))+OR.agoN(n)}
+ var e={adam:'לפני יותר מ־3,700 שנה',avot:'לפני יותר מ־3,500 שנה',egypt:'לפני כ־3,300 שנה',judges:'לפני כ־3,000 שנה',kings:'לפני 2,400 עד 2,900 שנה',prophets:'לפני 2,400 עד 2,900 שנה',return:'לפני כ־2,400 שנה',zugot:'לפני 2,000 עד 2,300 שנה',tannaim:'לפני כ־1,900 שנה',amoraim:'לפני 1,500 עד 1,800 שנה',savoraim:'לפני כ־1,500 שנה',geonim:'לפני 1,000 עד 1,400 שנה',rishonim:'לפני 500 עד 1,000 שנה',acharonim:'לפני 100 עד 500 שנה',recent:'ב־200 השנים האחרונות'}[p.era];return e?(f?'חייתה ':'חי ')+e:''};
+OR.years=function(p,full){var a=OR.ago(p),h=yearsOf(p);return !(p.y||[]).some(Boolean)&&!full?h:[a,h].filter(Boolean).join(' · ')};
+var yearsOf=function(p){var y=p.y||[],f=p.g==='f',ab=p.ya?'בערך ':'',H=OR.hyear,civ=function(){var a=y.filter(function(v){return v}).map(Math.abs).join('–');return y[1]>0||y[0]>0?' ('+a+')':''},old=(y[0]||y[1])<0&&(y[1]||y[0])<0;
  if(!y[0]&&!y[1])return p.life?(f?'חייתה ':'חי ')+p.life+' שנה':'';
  /* hy: השנה העברית המדויקת, כשהתאריך נופל בין תשרי לטבת */
  if(p.hy)return p.hy[0]?p.hy[0]+' עד '+p.hy[1]+civ():(f?'נפטרה ':'נפטר ')+'בשנת '+p.hy[1]+civ();
@@ -128,7 +134,7 @@ OR.act.biomore=function(v,e){var d=OR.$('#biorest');d.hidden=false;e.remove();va
 OR.screen('person',function(a,cv){return Promise.all([OR.need('people'),OR.need('communities')]).then(function(r){
  var P=r[0],p=P.byId[a[0]];if(!p)return OR.need('names').then(function(N){return N.page(a[0])}).catch(function(){return {t:'דור דור',tab:'people',html:ui.top('דור דור')+ui.empty('עוד לא כתבנו על האדם הזה','אפשר לחפש שם אחר.',ui.a('people','לדור דור','btn'))}});
  return Promise.all([OR.need('bio-'+p.era).catch(function(){return {}}),OR.need('names').catch(function(){return null}),OR.need('stories').catch(function(){return null})]).then(function(z){
-  var b=z[0][p.id]||{},N=z[1],S=z[2],f=p.g==='f',era=p.era,old=/^(adam|avot|egypt|judges|kings|prophets|return)$/.test(era),fam=(p.r||[]).filter(function(x){return FAM.test(x[0])}).concat(N?OR.kinOf(p.id,p.r):[]),oth=(p.r||[]).filter(function(x){return !FAM.test(x[0])}),yrs=OR.years(p),st=b.story,cs=(p.c||[]).map(OR.community).filter(Boolean)[0];
+  var b=z[0][p.id]||{},N=z[1],S=z[2],f=p.g==='f',era=p.era,old=/^(adam|avot|egypt|judges|kings|prophets|return)$/.test(era),fam=(p.r||[]).filter(function(x){return FAM.test(x[0])}).concat(N?OR.kinOf(p.id,p.r):[]),oth=(p.r||[]).filter(function(x){return !FAM.test(x[0])}),yrs=OR.years(p,true),st=b.story,cs=(p.c||[]).map(OR.community).filter(Boolean)[0];
   function tagEra(l){return l.map(function(x){return [x[0],x[1],x[2],era]})}
   var cx={self:p.id,p:[p.id].concat((p.r||[]).map(function(x){return x[1]}).filter(Boolean)),c:p.c||[],e:[era]},d=OR.engine.day(OR.clock().focusIso),today=p.h&&p.h.sure!==false&&p.h.d===d.day&&p.h.mn===d.monthNum;
   var lib=S?S.list.filter(function(s){return !s.from&&(s.people||[]).indexOf(p.id)>=0}):[],more=b.stories||[],bio=b.bio||[],open=bioOpen[p.id]||bio.length<4,art=A.paint(p),used=[art.k];
@@ -138,7 +144,7 @@ OR.screen('person',function(a,cv){return Promise.all([OR.need('people'),OR.need(
   return OR.moreChips('person/'+p.id,(p.r||[]).map(function(x){return 'person/'+x[1]}).concat(lib.map(function(s){return 'story/'+s.id}),['person/'+p.id]),near.concat([cs&&{t:OR.houseName(cs),to:'community/'+cs.id},{t:'עוד מ'+A.ERA_NAMES[era],to:'people/era/'+era}])).then(function(ch){
   return OR.pardesPart({pardes:b.pardes,src:srcs,key:st&&st.src,chips:ch,back:cv&&cv.back,sub:'איפה כתוב '+(f?'עליה':'עליו')+'. לחיצה פותחת את הספר במקום המדויק.'})}).then(function(pd){
   return {t:p.s||p.n,tab:'people',kind:'text',html:ui.top(p.s||p.n,{tools:ui.b('sharep:'+p.id,OR.i('share',21),'ib','שיתוף')+OR.read.size()})+OR.trail.html()+
-   A.hero(art)+A.strip(p)+'<div class="pid pid-'+A.kind(p)+'"><div class="pis">'+OR.seal(p,{size:118,sym:1})+'</div><div class="pit"><h1>'+E(p.n)+'</h1><p>'+ui.a('people/era/'+era,E(A.ERA_NAMES[era]))+(yrs?'<br>'+E(yrs):'')+((p.pl||[]).length?'<br>'+E(p.pl.join(', ')):'')+'</p>'+(today?'<p class="tdy">ההילולא היום</p>':'')+'</div></div>'+
+   A.hero(art)+A.strip(p)+'<div class="pid pid-'+A.kind(p)+'"><div class="pis">'+OR.seal(p,{size:118,sym:1})+'</div><div class="pit"><h1>'+E(p.n)+'</h1><p>'+ui.a('people/era/'+era,E(A.ERA_NAMES[era]))+(yrs?'<br>'+E(yrs).replace(/^([^·]*) · /,'<b class="ago">$1</b><br>'):'')+((p.pl||[]).length?'<br>'+E(p.pl.join(', ')):'')+'</p>'+(today?'<p class="tdy">ההילולא היום</p>':'')+'</div></div>'+
    (p.lead?'<p class="pld">'+E(p.lead)+'</p>':'')+facts(p,b,N)+
    (st&&(st.b||[]).length?'<section class="sec sth"><small>הסיפור המוכר</small><h2>'+E(st.t)+'</h2><div class="prose prs">'+A.pic(st.pic&&!/^a-/.test(st.pic)?st.pic:st.scene?A.scene(st.scene,p.id+'s'):A.tell(st.t+' '+st.b.join(' '),p,p.id+'-1',used),{small:1,cls:'flo'})+ui.paras(st.b,cx)+'</div>'+(st.src&&!gone(st.src)?'<p class="tlf">'+ref([OR.srcName(st.src,b.src)||'לקרוא במקור',st.src],'more')+'</p>':'')+'</section>':'')+
    (more.length||lib.length?ui.sec('עוד סיפורים',more.map(function(x,i){return tale2(p,x,i,cx,b.src,used)}).join('')+lib.slice(0,4).map(function(s){return OR.tale(s,{cls:'tls',sub:s.mins?s.mins+' דק׳':''})}).join('')+(lib.length>4?'<details class="fold"><summary>עוד '+(lib.length-4)+'</summary>'+lib.slice(4,24).map(function(s){return OR.tale(s,{cls:'tls'})}).join('')+'</details>':'')):'')+

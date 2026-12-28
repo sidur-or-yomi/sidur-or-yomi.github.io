@@ -35,7 +35,7 @@ OR.screen('siddur',function(){return Promise.all([OR.need('communities'),OR.need
  '<div class="in" style="padding-top:18px"><div class="rows">'+(G?ui.row({to:'guides',icon:ui.pi('greenbook',46),t:'איך עושים?',s:'תפילין, ציצית, קידוש ועוד, צעד אחרי צעד'}):'')+
   (pinned.length?'':ui.row({act:'pins',icon:ui.pi('redribbon',46),t:'הקבועים שלי',s:'ברכה, פרק שירה, איגרת הרמב״ן: מה ש'+OR.T('תבחר','תבחרי')+' יחכה כאן למעלה'}))+'</div></div>'+OR.arr.link('siddur'),after:function(root){[].forEach.call(root.querySelectorAll('details[data-f]'),function(e){e.addEventListener('toggle',function(){fopen[e.dataset.f]=e.open})})}}})});
 /* הקבועים שלי: כל אחד בוחר מה יחכה לו בראש הסידור, ובאיזה סדר */
-var ALL={},PINX=['shira','book/letter','psalms/tikun','mitzvot','maaser','bless','search/הרואה','dreams','together','moment','hard','learn'],pinRe=null;
+var ALL={},PINX=['ilui','shira','book/letter','psalms/tikun','mitzvot','maaser','bless','search/הרואה','dreams','together','moment','hard','learn'],pinRe=null;
 function tool(id){return (OR.tools||[]).filter(function(y){return y[0]===id})[0]}
 function pinName(id){if(id.indexOf('pray/')===0){var x=ALL[id.slice(5)];return x?x.title:''}var t=tool(id);return t?t[2]:''}
 function pinBody(){var p=OR.store.get('pins',[]).filter(pinName),chip=function(id){return p.indexOf(id)<0&&pinName(id)?ui.b('pinadd:'+id,'+ '+E(pinName(id)),'chip'):''},

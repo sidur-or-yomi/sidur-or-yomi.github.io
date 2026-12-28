@@ -11,7 +11,7 @@ function groups(){
  var f=fem(),chabad=OR.art&&OR.art.lookKey&&OR.art.lookKey(me().father)==='chabad';
  return [
   ['תפילה',[['wake','מודה אני וברכות השחר','לפתוח את היום בתודה'],f?null:['tefillin','תפילין','כל יום חול'],['shacharit',f?'תפילת הבוקר':'שחרית',''],['mincha','מנחה',''],['arvit','ערבית',''],f?null:['me:minyan','אני מתפלל במניין','הסידור ייפתח עם קדיש, ברכו וחזרת הש״ץ, בלי לשאול כל פעם'],['bed','קריאת שמע שעל המיטה','לסגור את היום']].filter(Boolean)],
-  ['לימוד',chabad?[['t:chitas','חומש, תהילים ותניא','השיעור היומי']]:[['t:halacha','הלכה יומית','הלכה אחת קצרה ביום'],['t:mikra','שניים מקרא ואחד תרגום','פרשת השבוע, עלייה ביום'],['t:mishna','משנה יומית','שתי משניות ביום'],['t:daf','הדף היומי','דף גמרא ביום'],['iyun','סוגיה בעיון','סוגיה אחת ביום, במקומה בגמרא. הדף שלי יהיה לימוד, בלי סיפורים'],['t:tehillim','תהילים יומי','לפי ימי החודש']]],
+  ['לימוד',chabad?[['t:chitas','חומש, תהילים ותניא','השיעור היומי']]:[['t:halacha','הלכה יומית','הלכה אחת קצרה ביום'],['t:mikra','שניים מקרא ואחד תרגום','פרשת השבוע, עלייה ביום'],['t:mishna','משנה יומית','שתי משניות ביום'],['t:daf','הדף היומי','דף גמרא ביום'],['iyun','סוגיה בעיון','סוגיה אחת ביום, במקומה בגמרא. הדף שלי יהיה לימוד, בלי סיפורים'],['t:tehillim','תהילים יומי','לפי ימי החודש'],['tikun','התיקון הכללי','עשרת המזמורים, כל יום']]],
   ['לב',[['moment','רגע של אמונה','סיפור קצר וחיזוק, דקה ביום'],['home',f?'תפילה אישית':'תפילה מהלב','במילים שלי'],['hitbodedut','התבודדות','לדבר עם בורא עולם במילים שלי']]],
   f?['הבית',[['candles','הדלקת נרות','בערב שבת'],['challah','הפרשת חלה','ביום שישי']]]:null
  ].filter(Boolean)
@@ -59,8 +59,9 @@ var TOOLS=[
  ['mitzvot','parchment','תרי״ג מצוות','לפי נושא, עם הטעם והדינים'],
  ['together','envelopes','קוראים תהילים יחד','מחלקים את הספר ושולחים בוואטסאפ'],
  ['together/brit','chair','ברית יצחק','הלימוד שבלילה שלפני הברית, מחולק בין כולם'],
+ ['ilui','candle2','משנה יומית לעילוי נשמה','משנה אחת ביום, קצרה או רגילה'],
  ['together/mishna','circle','משניות יחד','לעילוי נשמה או לסיום משותף'],
- ['psalms/tikun','crownharp','התיקון הכללי','עשרת המזמורים'],
+ ['psalms/tikun','crownharp','התיקון הכללי','עשרת המזמורים, ברצף'],
  ['tree','tool-tree','העץ שלי','המשפחה, וימי האזכרה של יקירינו. נשמר רק אצלך'],
  ['moment','lampbook','רגע של אמונה','ציור שקט, משפט חיזוק וסיפור קצר'],
  ['stories/emuna','lampscroll','סיפורי אמונה וביטחון','קצרים, לכל אחד מקור'],
@@ -83,7 +84,7 @@ OR.act.sharesid=function(){var u=(OR.config&&OR.config.site)||'https://sidur-or-
 var REL=[['maaser',/מעשר כספים|מעשר מ|מעשרות|לעשר|חומש לצדקה|קופת צדקה|נותנים צדקה|נתן צדקה|צדקה/],['shira',/פרק שירה/],['book/letter',/איגרת הרמב|אגרת הרמב/],['tree',/אזכרה|יום השנה|יארצייט|יום הזיכרון המשפחתי/],['together/brit',/ברית יצחק/],['psalms/tikun',/תיקון הכללי/],['pray/challah',/הפרשת חלה|מפריש(ים|ות|ה)? חלה|להפריש חלה/],['pray/way',/תפילת הדרך/]];
 OR.toolFor=function(text,skip){var out=[];text=String(text||'');REL.forEach(function(r){if(r[0]!==skip&&r[1].test(text)){var t=TOOLS.filter(function(x){return x[0]===r[0]})[0];if(t&&out.length<2)out.push(t)}});return out};
 OR.toolRow=function(text,skip){var l=OR.toolFor(text,skip);return l.length?'<div class="toolr">'+l.map(function(t){return ui.a(t[0],ui.pi(t[1],34)+'<span>'+E(t[2])+'</span>'+OR.i('next',14),'toolc')}).join('')+'</div>':''};
-OR.screen('extras',function(){var f=fem(),g=[['כלים',['maaser','!times','calendar','tree','dreams','search']],['לקרוא ולומר',['shira','book/letter','psalms/tikun','pray/way','pray/challah','mitzvot']],['קוראים יחד',['together','together/brit','together/mishna']],['חיזוק',['moment','stories/emuna','hard']],['ללמוד ולדעת',['learn','guides','bless','search/הרואה']]];
+OR.screen('extras',function(){var f=fem(),g=[['כלים',['maaser','!times','calendar','tree','dreams','search']],['לקרוא ולומר',['ilui','shira','book/letter','psalms/tikun','pray/way','pray/challah','mitzvot']],['קוראים יחד',['together','together/brit','together/mishna']],['חיזוק',['moment','stories/emuna','hard']],['ללמוד ולדעת',['learn','guides','bless','search/הרואה']]];
  return {t:'עוד',tab:'extras',trail:false,html:ui.head('עוד בסידור','כל מה שיש כאן, במקום אחד')+g.map(function(x){return ui.sec(x[0],'<div class="xgrid">'+x[1].map(function(id){var t=TOOLS.filter(function(y){return y[0]===id})[0];return !t?'':t[0].charAt(0)==='!'?ui.b(t[0].slice(1),ui.pi(t[1],56)+'<b>'+E(t[2])+'</b><small>'+E(t[3])+'</small>','xc'):ui.a(t[0],ui.pi(t[1],56)+'<b>'+E(t[2])+'</b><small>'+E(t[3])+'</small>','xc')}).join('')+'</div>')}).join('')+
   ui.sec('שלי',ui.rows([ui.row({act:'mine',icon:ui.pi('tool-accept',44),t:'קיבלתי על עצמי',s:'מה אני עושה כל יום'}),ui.row({to:'settings',icon:ui.pi('gate',44),t:'הבית שלי והגדרות',s:'נוסח, עיר, גודל אותיות וגיבוי'}),ui.row({act:'sharesid',icon:ui.pi('tool-share',44),t:'לשתף את הסידור',s:'לזכות עוד יהודי בתפילה. בחינם, בלי פרסומות'})].concat(OR.canInstall&&OR.canInstall()?[ui.row({act:'install',icon:ui.pi('logo-main',44),t:'להוריד למסך הבית',s:'כמו אפליקציה. נפתח גם בלי אינטרנט'})]:[])))}});
 })();

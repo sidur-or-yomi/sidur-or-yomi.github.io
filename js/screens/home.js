@@ -103,6 +103,7 @@ OR.dayPath=function(n){
  if(d.erev&&d.weekday===5)add('candles','candles','הדלקת נרות',f?'והתפילה שאחרי הנרות':'לפני כניסת השבת','pray/candles',z.candles,z.shkia);
  if(look==='breslov')add('hitbodedut','olive','התבודדות','לדבר עם בורא עולם במילים שלי','guide/hitbodedut',z.minchaKetana);
  add('tehillim','harp','תהילים של היום',sd&&sd.ps||'לפי ימי החודש','psalms/today',z.minchaKetana+20);
+ if(OR.mine&&(OR.mine.get()||{}).tikun)add('tikun','crownharp','התיקון הכללי','עשרת המזמורים, ברצף','psalms/tikun',z.minchaKetana+21);
  add('arvit','arvit','ערבית','מ־'+cl(z.tzet,'tzet'),'pray/arvit',z.tzet);
  add('bed','bed','קריאת שמע שעל המיטה',t==='short'?'וחשבון נפש קצר':'לסגור את היום בשלום','pray/bed',z.tzet+150);
  /* רק מה שהאדם קיבל על עצמו (OR.mine). מי שעוד לא בחר רואה הזמנה לבחור, לא רשימה שאחרים קבעו לו */
@@ -199,17 +200,20 @@ OR.dedication=function(){return '<section class="ded"><b>בשם ה׳ נעשה ו
 var body=null;
 /* כל אחד בוחר מה יופיע בעמוד הבית ובאיזה סדר. מה שלא נבחר מחכה ב״עוד להיום״, ולא נעלם */
 var DEFP=['quick','points','day','story'],EXTRA=['psalms/today','shira','book/letter','psalms/tikun','maaser','bless','dreams','learn','guides','moment','tree','mitzvot'],pickRe=null;
-function picked(){return OR.store.get('homepick',null)||DEFP}
+function picked(){return OR.store.get('homepick',null)||defs()}
+/* ברסלב: התיקון הכללי נאמר אצל רבים כל יום, ולכן הוא מחכה בעמוד הבית */
+function defs(){var l=DEFP.slice(),me=OR.me();if(OR.ilui&&OR.ilui.on())l.splice(1,0,'ilui');if([me.father,me.mother,me.court].some(function(c){return c&&A.lookKey(c)==='breslov'})&&!(OR.mine&&(OR.mine.get()||{}).tikun))l.splice(1,0,'to:psalms/tikun');return l}
 function tool(id){return id==='psalms/today'?['psalms/today','harp','תהילים של היום','לפי יום בחודש']:(OR.tools||[]).filter(function(y){return y[0]===id})[0]}
 function secs(n,d,st,lv,deep){
  var o={quick:['קיצורים: ברכת המזון, אשר יצר ועוד',function(){return quick(n)}],points:['מה מיוחד היום',function(){return OR.pointsBox&&OR.pointsBox(n,d)}],
   day:['הדרך של היום: מה שקיבלתי על עצמי',function(){return OR.mine&&(OR.mine.get()||deep)?day(n,st):''}],
   story:[deep?'לימוד בעיון':'סיפור',function(){return deep?iyun(n,d):lv==='light'?faith(d):tale(d)}],
+  ilui:['משנה לעילוי נשמה',function(){return OR.ilui&&OR.ilui.card()}],
   daily:['הלכה ושאלה',function(){return deep?'':OR.dailyBox&&OR.dailyBox(n,d)}],house:['הצדיקים של הבית',function(){return house(n,d)}],
   more:['תהילים יחד ועוד',function(){return more(deep?'deep':lv)}]};
  return o}
 var names={};
-function secHtml(o,id){if(o[id])return safe(o[id][1]);var t=id.indexOf('to:')===0&&tool(id.slice(3));return t?'<div class="in hpin">'+ui.row({to:t[0],icon:ui.pi(t[1],46),t:t[2],s:t[3]})+'</div>':''}
+function secHtml(o,id){if(o[id])return safe(o[id][1]);var t=id.indexOf('to:')===0&&tool(id.slice(3));return t?'<div class="in hpin">'+ui.row({to:t[0],icon:ui.pi(t[1],46),t:t[2],s:t[3],end:t[0]==='psalms/tikun'&&OR.did.has('tikun')?OR.i('check',18):null})+'</div>':''}
 function hrest(o,n,deep,list){
  var left=['daily','house','story','points','quick','day','more'].filter(function(k){return list.indexOf(k)<0}),on=OR.store.get('homeopen','')===n.iso;
  return ui.b('homeopen','<span><b>'+(on?'להסתיר':'עוד להיום')+'</b>'+(on?'':'<small>'+['daily','house','story','more'].filter(function(k){return left.indexOf(k)>=0&&!(k==='daily'&&deep)}).map(function(k){return o[k][0]}).slice(0,3).join(', ')+'</small>')+'</span>'+OR.i('next',18),'hmore'+(on?' on':''),null,' aria-expanded="'+on+'"')+
@@ -230,7 +234,7 @@ function html(){
  var me=OR.me(),n=OR.clock(),d=E().day(n.focusIso,{walled:me.walled}),L=A.look(me.father),lt=A.light(n.min,n.z),ev=d.events.slice(0,2),city=E().cities.find(function(c){return c.id===me.city})||{n:''};
  var st=nowOf(n),lv=OR.mine?OR.mine.level():'steady',deep=!!(OR.mine&&OR.mine.deep());
  var sub=[d.weekday===6?'':'יום '+['ראשון','שני','שלישי','רביעי','חמישי','שישי'][d.weekday],ev.length?ev.join(' · '):d.parasha?'פרשת '+d.parasha:'',city.n].filter(Boolean).join(' · ');
- var o=secs(n,d,st,lv,deep),list=picked();names={};Object.keys(o).forEach(function(k){names[k]=o[k][0]});var hs=list.map(function(k){return secHtml(o,k)}).filter(Boolean),k=list===DEFP?hs.length-1:Math.ceil(hs.length/2),ca=hs.slice(0,k),cb=hs.slice(k);
+ var o=secs(n,d,st,lv,deep),list=picked();names={};Object.keys(o).forEach(function(k){names[k]=o[k][0]});var hs=list.map(function(k){return secHtml(o,k)}).filter(Boolean),k=!OR.store.get('homepick',null)?hs.length-1:Math.ceil(hs.length/2),ca=hs.slice(0,k),cb=hs.slice(k);
  return '<div class="homepage"><div class="hero" style="--lt:'+lt.top+';--ln:'+(lt.n*.62).toFixed(2)+';--lg:'+lt.g+'">'+A.pic(A.today(me,d,n),{eager:1})+'<i class="lt"></i><i class="lg"></i><i class="sh"></i>'+
  '<div class="ht"><span class="logo">'+ui.pi('logo-main',26)+'אור יומי</span><span class="hi">'+ui.a('search',OR.i('search',22),'ib','חיפוש')+ui.a('calendar',OR.i('calendar',22),'ib','לוח')+ui.a('settings',OR.i('settings',22),'ib','הבית שלי והגדרות')+'</span></div>'+
  safe(function(){return OR.whisper&&OR.whisper(n,E().day(n.iso,{walled:me.walled}))})+'<div class="hd"><div class="hello">'+OR.esc(OR.withName(hello(n,E().day(n.iso))))+'</div><h1>'+(n.after?'<span style="font-size:.5em;font-weight:700;display:block">ליל</span>':'')+OR.esc(d.hebrew.d+' ב'+d.month)+'</h1><p>'+OR.esc(sub)+'</p></div></div><div class="band"></div>'+

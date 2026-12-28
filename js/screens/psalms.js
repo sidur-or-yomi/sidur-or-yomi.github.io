@@ -200,6 +200,17 @@ function portion(p,t,sub,did,o){
 }
 var cur=null;
 OR.act.psall=function(k){if(!cur)return;var whole=markPortion(cur);if(k)OR.did.set(k);OR.toast(OR.say({plain:'יישר כוח. שיתקבל ברחמים.',short:'יישר כוח.',warm:'תזכו למצוות. שיתקבל ברחמים וברצון.',hasid:'א יישר כוח. שתעלה התפילה לרצון.'}));OR.go('psalms');if(whole)setTimeout(book,300)};
+/* ---------- התיקון הכללי ----------
+   עשרת המזמורים בדף אחד, ברצף, מההתחלה ועד הסוף. בלי כפתורים באמצע. השורה שלמעלה מדלגת למזמור */
+function tikun(){return page(function(N){var T=N&&N.topic.tikun;if(!T)return null;var l=T.list,p={k:'for/tikun',list:l.map(function(x){return {n:x.n}})};
+ return {t:'התיקון הכללי',sub:'עשרת המזמורים ברצף · '+about(mins(words(l))),key:'tikun',hours:16,html:function(){var c=OR.rc?OR.rc.n('tikun'):0;
+  return '<nav class="tkn" aria-label="לדלג למזמור">'+l.map(function(x){return ui.b('tkgo:'+x.n,g(x.n),'','לתהילים '+g(x.n))}).join('')+'</nav>'+
+  l.map(function(x){return '<section class="ps-ch tks" id="tk'+x.n+'"><h2 class="tkh">תהילים '+G(x.n)+'</h2>'+OR.psalmHtml(x.n)+'</section>'}).join('')+
+  '<div class="ps-end"><div class="ps-two">'+ui.b('tkdone','סיימתי','btn')+'</div>'+(c?'<p class="sub" style="text-align:center;margin-top:10px">'+OR.rc.times(c)+'</p>':'')+'</div>'+
+  '<div class="in">'+ui.rows([ui.row({to:'together/tikun',icon:ui.pi('circle',46),t:'לחלק בין כולם',s:'שולחים הודעה, וכל אחד לוקח חלק'}),(OR.mine&&!(OR.mine.get()||{}).tikun)?ui.row({act:'tkdaily',icon:ui.pi('tool-accept',46),t:'לומר כל יום',s:'יופיע בעמוד הבית, בדרך של היום'}):''].filter(Boolean))+'</div><details class="fold in" style="margin-top:14px"><summary>על התיקון הכללי</summary><p style="padding:0 0 12px">'+E(T.b)+'</p></details><p class="srcl in">'+src(T.src)+'</p>'},after:function(){cur=p}}})}
+OR.act.tkgo=function(n){var e=OR.$('#tk'+n);if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-64,behavior:'smooth'})};
+OR.act.tkdone=function(){if(OR.rc)OR.rc.add('tikun');OR.act.psall('tikun')};
+OR.act.tkdaily=function(){var m=Object.assign({},OR.mine.get()||{});m.tikun=1;St.set('mine',m);OR.toast('נשמר. מחכה לך כל יום בעמוד הבית');OR.render(true)};
 /* ---------- לפי הצורך ---------- */
 function topic(id){
  return notes().then(function(N){var T=N&&N.topic[id];if(!T)return {t:'תהילים',tab:'psalms',html:ui.top('תהילים')+ui.empty('הרשימה הזאת עוד לא כאן','',ui.a('psalms','לכל התהילים','btn'))};
@@ -220,7 +231,7 @@ function byName(nm){
 /* ---------- הכתובות ---------- */
 OR.screen('psalms',function(a){
  var d=today(),k=a[0],n=+a[1],p;
- if(k==='ch')return chapter(n);if(/^\d+$/.test(k||''))return chapter(+k);if(k==='tikun')return topic('tikun');
+ if(k==='ch')return chapter(n);if(/^\d+$/.test(k||''))return chapter(+k);if(k==='tikun'||k==='for'&&a[1]==='tikun'&&(!a[2]||a[2]==='all'))return tikun();
  if(k==='today'){if(n>=1&&n<=30&&!/-/.test(a[1])){p=monthly({day:n,monthLength:30,iso:'d'+n});return portion(p,'תהילים ליום '+G(n),p.t)}p=monthly(d);p.hours=20;return portion(p,'תהילים של היום',G(d.day)+' ב'+d.month+', '+p.t,'tehillim')}
  if(k==='week'){var i=n>=1&&n<=7?n-1:d.weekday;p=weekly(i);p.hours=48;return portion(p,'תהילים '+(i===6?'לשבת':'ליום '+DAY[i]),p.t,i===d.weekday?'tehillim':'')}
  if(k==='book'&&BOOKS[n-1]){p={k:'book/'+n,list:run(BOOKS[n-1][0],BOOKS[n-1][1])};return portion(p,'ספר '+BN[n-1],span(BOOKS[n-1][0],BOOKS[n-1][1]),'',{read:{resume:true}})}

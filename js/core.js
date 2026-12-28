@@ -91,6 +91,8 @@ OR.gem=function(n,plain){var s='';while(n>=400){s+='ת';n-=400}s+=HUN[Math.floor
 
 /* ---------- רכיבים ---------- */
 var ico=OR.i=function(k,s,c){return OR.ico?OR.ico.svg(k,{size:s||20,cls:c||''}):''};
+/* שנה לועזית בתוך סיפור: מוסיפים לפני כמה שנים זה היה */
+function agoIn(h){var now=new Date().getFullYear();return h.replace(/((?:שנת |ב־)(1\d{3}|20[0-2]\d))(?![\d–\-־])/g,function(m,a,y){var n=now-y;return n<5?m:a+' <span class="agi">(לפני '+(n<11?n+' שנים':n+' שנה')+')</span>'})}
 var ui=OR.ui={
  pi:function(k,s){return OR.art.pi(k,s)},
  a:function(path,body,cls,label){var g=/^book\/(\w+)/.exec(path||'');if(g&&OR.gone&&OR.gone[g[1]])return '<span class="srcx">'+body+'</span>';return '<a href="#'+esc(path)+'"'+(cls?' class="'+cls+'"':'')+(label?' aria-label="'+esc(label)+'"':'')+'>'+body+'</a>'},
@@ -109,7 +111,7 @@ var ui=OR.ui={
  band:function(){return '<div class="band" aria-hidden="true"></div>'},
  person:function(p,o){o=o||{};return p?ui.row({to:'person/'+p.id,icon:OR.seal(p,{size:o.size||44}),t:p.s||p.n,s:o.s!=null?o.s:p.lead,over:o.over,end:o.end}):''},
  /* כל שם מקבל קישור פעם אחת בטקסט, לפי ההקשר של הטקסט כולו */
- paras:function(a,ctx){a=a||[];if(OR.nameScan){ctx=OR.nameScan(a.join(' '),ctx);ctx.seen={}}return a.map(function(x){return '<p>'+OR.names(esc(x),ctx)+'</p>'}).join('')}
+ paras:function(a,ctx){a=a||[];if(OR.nameScan){ctx=OR.nameScan(a.join(' '),ctx);ctx.seen={}}return a.map(function(x){return '<p>'+agoIn(OR.names(esc(x),ctx))+'</p>'}).join('')}
 };
 OR.names=function(html,ctx){return OR.linkNames?OR.linkNames(html,ctx):html};
 /* הודעה קטנה וגיליון תחתון */
