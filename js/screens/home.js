@@ -202,7 +202,7 @@ OR.dedication=function(){return '<section class="ded"><b>בשם ה׳ נעשה ו
  ['רבי עזרא אברהם בן בהיה בוליסה','עזיזה בת אישה','חדווה בת מיכל מסעודה','רבי חיים בן חממה','שלמה בן מרגלית','זוהרה בת אסתר','דוד בן סולטנה','אתי בת זוהרה','ניסים בן איווט פורטונה'].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><small>בשאר כל נפטרי עמך ישראל</small></section>'};
 var body=null;
 /* כל אחד בוחר מה יופיע בעמוד הבית ובאיזה סדר. מה שלא נבחר מחכה ב״עוד להיום״, ולא נעלם */
-var DEFP=['quick','points','day','story'],EXTRA=['psalms/today','shira','book/letter','psalms/tikun','maaser','bless','dreams','learn','guides','moment','tree','mitzvot'],pickRe=null;
+var DEFP=['quick','points','day','story'],EXTRA=['compass','psalms/today','shira','book/letter','psalms/tikun','maaser','bless','dreams','learn','guides','moment','tree','mitzvot'],pickRe=null;
 function picked(){return OR.store.get('homepick',null)||defs()}
 /* ברסלב: התיקון הכללי נאמר אצל רבים כל יום, ולכן הוא מחכה בעמוד הבית */
 function defs(){var l=DEFP.slice(),me=OR.me();if(OR.ilui&&OR.ilui.on())l.splice(1,0,'ilui');if([me.father,me.mother,me.court].some(function(c){return c&&A.lookKey(c)==='breslov'})&&!(OR.mine&&(OR.mine.get()||{}).tikun))l.splice(1,0,'to:psalms/tikun');return l}
