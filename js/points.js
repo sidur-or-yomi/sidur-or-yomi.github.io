@@ -11,7 +11,7 @@ OR.points=function(n,d,me){
  if(d.omer)add('sheaf','ספירת העומר',night?OR.bare(d.omerText):'מי ששכח לספור בלילה סופר ביום בלי ברכה.','pray/omer',1);
  if(d.tenDays&&!d.fast)add('crownharp','עשרת ימי תשובה','זכרנו לחיים, המלך הקדוש והמלך המשפט.','day/'+d.iso);
  if(d.erev&&z.candles!=null)add('candles',d.weekday===5?'ערב שבת':'ערב חג','הדלקת נרות ב־'+c('candles')+'.'+(d.weekday===5&&d.parasha?' פרשת '+d.parasha+'.':''),f?'pray/candles':'day/'+d.iso,1);
- if(H&&!OR.store.get('hil.off',false)&&(x=H.on(d).filter(function(r){return (r.c||[]).some(function(k){return fam[k]})})[0])){var p=P&&P.byId[x.p];add('lampscroll','הילולת '+(p?p.s||p.n:x.n),p&&p.lead||'','person/'+x.p)}
+ if(H&&!OR.store.get('hil.off',false)&&(x=H.on(d).filter(function(r){return (r.c||[]).some(function(k){return fam[k]})})[0])){var p=P&&P.byId[x.p];add('lampscroll','הילולת '+(p?p.s||p.n:x.n),p&&OR.passed?OR.passed(p,p.s||p.n,d,true):'היום יום הפטירה.','person/'+x.p)}
  if(!d.shabbat&&!d.yomtov&&!d.chol&&!f&&(d.weekday===1||d.weekday===4))add('torah',(d.weekday===1?'יום שני':'יום חמישי')+': קריאת התורה',(n.after?'מחר בשחרית ':n.min<n.z.alot?'הבוקר בשחרית ':'בשחרית ')+(d.parasha&&!d.rosh&&!d.chanukah&&!d.fast&&!d.purim?'קוראים את תחילת פרשת '+d.parasha+'.':'קוראים את הקריאה של היום.'),'day/'+d.iso);
  try{if(d.erev&&OR.store.get('rest.keep',false))add('candle2','מסך שבת פועל','להשאיר את הסידור פתוח לפני כניסת השבת, ולחבר לחשמל.','settings')}catch(e){}
  try{var A=en.adds(d.iso,me)||[],W={shacharit:' בשחרית',mincha:' במנחה',arvit:' בערבית'},uq=function(l){var k={};return l.filter(function(y){return k[y]?0:(k[y]=1)})},

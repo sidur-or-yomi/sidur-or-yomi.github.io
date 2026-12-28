@@ -42,8 +42,8 @@ function next(s,ref){if(s.k==='short'){s.s=(s.s+1)%shorts().length;return Promis
  return OR.pack('m'+ref[0]).then(function(P){var C=rows(P),b=ref[0],c=ref[1],v=ref[2]+1;if(v>C[c-1].length){v=1;c++;if(c>C.length){c=1;b=b%63+1}}s.f=[b,c,v];return s})}
 var prev=null,busy=false;
 OR.act.ilread=function(){if(busy)return;busy=true;var s=def(),w=where(s),old=JSON.stringify(s);if(w.read){busy=false;return}
- next(s,w.ref).then(function(s){busy=false;prev=old;s.t=(s.t||0)+1;s.last=iso();s.cur={iso:iso(),k:s.k,ref:w.ref};put(s);OR.did.set(KEY);if(OR.rc)OR.rc.add('ilui');OR.render(true);OR.toast('נרשם. '+who(s)+'.',['ביטול','ilundo'])},function(){busy=false;OR.toast('לא נשמר. אפשר לנסות שוב.')})};
-OR.act.ilundo=function(){if(!prev)return;var o=JSON.parse(prev);prev=null;put(o);if(o.last!==iso())OR.did.set(KEY,false);OR.render(true)};
+ next(s,w.ref).then(function(s){busy=false;prev=old;s.t=(s.t||0)+1;s.last=iso();s.cur={iso:iso(),k:s.k,ref:w.ref};put(s);OR.did.set(KEY);if(OR.rc)OR.rc.add('mi/'+w.ref.join('/'));OR.render(true);OR.toast('נרשם. '+who(s)+'.',['ביטול','ilundo'])},function(){busy=false;OR.toast('לא נשמר. אפשר לנסות שוב.')})};
+OR.act.ilundo=function(){if(!prev)return;var o=JSON.parse(prev);prev=null;var c=def().cur;if(c&&OR.rc)OR.rc.undo('mi/'+c.ref.join('/'));put(o);if(o.last!==iso())OR.did.set(KEY,false);OR.render(true)};
 OR.act.ilmore=function(){var s=def();delete s.cur;put(s);OR.render()};
 OR.screen('ilui',function(){
  var s=get();
@@ -53,7 +53,7 @@ OR.screen('ilui',function(){
   var t=text((rows(q[0])[r[1]-1]||[])[r[2]-1]),B=q[1]&&rows(q[1])[r[1]-1],c=B&&text(B[r[2]-1]).trim(),n=t.trim().split(/\s+/).length;
   return {t:'משנה יומית',tab:'extras',kind:'text',html:ui.top('משנה יומית',{sub:who(s),tools:OR.read.size()})+
   '<div class="in" style="padding-top:12px">'+ui.seg('ilk',[['short','קצר'],['full','רגיל']],s.k)+'</div>'+
-  '<div class="txt ilt"><div class="bl"><h2>'+E(place(r))+'</h2><p class="sub">'+(n<=90?'פחות מדקה':'בערך '+Math.max(2,Math.round(n/90))+' דקות')+'</p><p>'+OR.txt(t)+'</p></div></div>'+
+  '<div class="txt ilt"><div class="bl"><h2>'+E(place(r))+'</h2>'+(OR.rc&&OR.rc.n('mi/'+r.join('/'))?'<div class="rcbar" style="padding:0">'+OR.rc.badge('mi/'+r.join('/'),null,'נלמדה')+'</div>':'')+'<p class="sub">'+(n<=90?'פחות מדקה':'בערך '+Math.max(2,Math.round(n/90))+' דקות')+'</p><p>'+OR.txt(t)+'</p></div></div>'+
   (c?'<div class="in"><details class="fold ilc"><summary>פירוש הברטנורא</summary><div class="ilb">'+c.split(/\n+/).map(function(x){return '<p>'+OR.txt(x)+'</p>'}).join('')+'</div></details></div>':'')+
   '<div class="in ilbt">'+(w.read?'<p class="ilok">'+OR.i('check',20)+'<b>המשנה של היום נלמדה '+E(who(s))+'</b></p>'+ui.b('ilmore','עוד משנה','btn lite'):ui.b('ilread',OR.i('check',18)+'קראתי','btn'))+'</div>'+
   (s.t?'<p class="in sub ilct">'+(s.t===1?'נלמדה משנה אחת':'נלמדו '+s.t+' משניות')+' '+E(who(s))+'</p>':'')+

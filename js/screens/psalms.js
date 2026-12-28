@@ -152,20 +152,24 @@ OR.psalmHtml=function(n,o){
  for(v=a;v<=b;v++){if(n===119&&(v-1)%8===0&&!o.nohead)s+='<h3 class="ps-l">'+ALEF.charAt((v-1)/8)+'</h3>';s+='<p class="l" data-l="'+id+v+'"><span class="vn">'+g(v)+'</span>'+OR.txt(clean(rows[v-1]),{teamim:true})+'</p>'}
  return '<div class="txt">'+s+'</div>'
 };
-var head=function(n,N,sub){return '<header class="ps-h"><span class="ps-n">'+g(n)+'</span><span><h2>'+E(name(N,n)||'פרק '+G(n))+'</h2>'+(sub?'<small>'+E(sub)+'</small>':'')+'</span></header>'};
+/* כמה פעמים נקרא כל מזמור. בביקור אחד אותו מזמור לא נספר פעמיים כשגם לוחצים ״קראתי״ וגם ממשיכים הלאה */
+var visit={};
+function bump(n){if(!OR.rc)return 1;if(P.has(n)&&!OR.rc.n('ps/'+n))OR.rc.add('ps/'+n);visit[n]=1;return OR.rc.add('ps/'+n)}
+function bumpAll(p){p.list.forEach(function(x){if(!x.to&&!visit[x.n])bump(x.n)})}
+var badge=function(n){return OR.rc?OR.rc.badge('ps/'+n,cnt(n,P.has(n))):''};
+var head=function(n,N,sub){return '<header class="ps-h"><span class="ps-n">'+g(n)+'</span><span><h2>'+E(name(N,n)||'פרק '+G(n))+'</h2>'+(sub?'<small>'+E(sub)+'</small>':'')+'</span>'+badge(n)+'</header>'};
 /* מיתר הזהב: נגיעה, והוא נדלק */
 var cnt=function(n,on){var c=OR.rc?OR.rc.n('ps/'+n):0;return Math.max(c,on?1:0)},lbl=function(on,c){return on?'נקרא'+(c>1?' · '+c:''):c>0?'קראתי שוב':'קראתי'};
 var string=function(n){var on=P.has(n),c=cnt(n,on);return ui.b('psread:'+n,'<i></i><span>'+lbl(on,c)+'</span>','gs'+(on?' on':''),'קראתי את פרק '+g(n)+(c?'. '+OR.rc.times(c):''),' aria-pressed="'+on+'"')};
 /* כל לחיצה סופרת: פעם, פעמיים, שלוש. טעות מבטלים מההודעה */
-OR.act.psread=function(v,e){var n=+v,was=P.has(n),whole=was?false:P.mark([n],false),c=1;
- if(OR.rc){if(was&&!OR.rc.n('ps/'+n))OR.rc.add('ps/'+n);c=OR.rc.add('ps/'+n)}
+OR.act.psread=function(v,e){var n=+v,was=P.has(n),c=bump(n),whole=was?false:P.mark([n],false);
  e.classList.add('on');e.classList.remove('pl');void e.offsetWidth;e.classList.add('pl');e.setAttribute('aria-pressed',true);e.querySelector('span').textContent=lbl(true,c);
  OR.toast(c>1?'נרשם. '+OR.rc.times(c)+'.':'נרשם.',['ביטול','psundo:'+n]);if(whole)book()};
-OR.act.psundo=function(v){var n=+v,c=OR.rc?OR.rc.undo('ps/'+n):0,e=OR.$('[data-do="psread:'+n+'"]');if(c<1)P.mark([n],true);if(e){var on=P.has(n);e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.querySelector('span').textContent=lbl(on,c)}};
+OR.act.psundo=function(v){var n=+v,c=OR.rc?OR.rc.undo('ps/'+n):0,e=OR.$('[data-do="psread:'+n+'"]');delete visit[n];if(c<1)P.mark([n],true);if(e){var on=P.has(n);e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);e.querySelector('span').textContent=lbl(on,c)}};
 /* ספר שלם */
 function book(){var b=P.get().b;OR.sheet('ברוך ה׳','<div class="ps-done">'+OR.art.pic(OR.isDark()?'harpnight':'harpblossom')+'<h3>'+(b===1?'סיימת ספר תהילים שלם':'סיימת ספר תהילים, בפעם ה־'+b)+'</h3><p>'+E(OR.say({plain:'שכל התפילות יתקבלו לטובה.',short:'יישר כוח.',warm:'שה׳ ימלא כל משאלות הלב לטובה ולברכה.',hasid:'שנזכה לישועות גדולות ולבשורות טובות.'}))+'</p>'+ui.a('psalms','לספר הבא','btn')+'</div>')}
 
-function page(o){
+function page(o){visit={};
  return Promise.all([OR.pack('psalms'),notes()].concat(['people','links'].map(function(x){return OR.need(x).catch(function(){})}))).then(function(r){
   var N=r[1],x=typeof o==='function'?o(N):o;if(!x)return {t:'תהילים',tab:'psalms',html:ui.top('תהילים')+ui.empty('לא מצאנו את הפרק','יש 150 פרקים בספר.',ui.a('psalms','לכל התהילים','btn'))};
   return {t:x.t,tab:'psalms',kind:'text',html:ui.top(x.t,{sub:x.sub,tools:OR.read.tools()})+OR.read.bar+x.html(N),
@@ -182,7 +186,7 @@ function chapter(n,topic){
    return head(n,N,why?why.why:x?x.says:'')+OR.psalmHtml(n)+'<div class="ps-end">'+string(n)+'<div class="ps-two">'+(next?ui.b('psgo:'+n+','+base+next,'לפרק '+G(next)+OR.i('next',16),'btn'):ui.b('psgo:'+n+',psalms/for/'+topic,'חזרה לרשימה','btn'))+'</div></div>'+know(n,N)+'<div class="ps-th"></div>'},
    after:function(rt){OR.threadOf&&OR.threadOf('book/psalms/'+n,[],{n:9,skip:['psalms/ch/'+n]}).then(function(h){var t=OR.$('.ps-th',rt);if(t)t.innerHTML=h})}}})
 }
-OR.act.psgo=function(v){var a=v.split(','),n=+a[0],whole=P.mark([n]),s=OR.$('.gs');if(s){s.classList.add('on','pl')}setTimeout(function(){if(whole){OR.go('psalms');setTimeout(book,300)}else OR.go(a[1])},s?380:0)};
+OR.act.psgo=function(v){var a=v.split(','),n=+a[0];if(!visit[n])bump(n);var whole=P.mark([n]),s=OR.$('.gs');if(s){s.classList.add('on','pl')}setTimeout(function(){if(whole){OR.go('psalms');setTimeout(book,300)}else OR.go(a[1])},s?380:0)};
 /* מה יש בפרק: שאלה, פשט, רמז, דרש, סוד */
 var RK={shela:0,pshat:1,remez:2,drash:3,sod:4};
 function src(l){return (l||[]).map(function(s){return OR.refLink?OR.refLink(s):E(s[0])}).join(' · ')}
@@ -199,13 +203,13 @@ function portion(p,t,sub,did,o){
   '<div class="ps-end"><div class="ps-two">'+ui.b('psall:'+(did||''),'סיימתי','btn')+'</div></div>'},after:function(){cur=p}},o||{})})
 }
 var cur=null;
-OR.act.psall=function(k){if(!cur)return;var whole=markPortion(cur);if(k)OR.did.set(k);OR.toast(OR.say({plain:'יישר כוח. שיתקבל ברחמים.',short:'יישר כוח.',warm:'תזכו למצוות. שיתקבל ברחמים וברצון.',hasid:'א יישר כוח. שתעלה התפילה לרצון.'}));OR.go('psalms');if(whole)setTimeout(book,300)};
+OR.act.psall=function(k){if(!cur)return;bumpAll(cur);var whole=markPortion(cur);if(k)OR.did.set(k);OR.toast(OR.say({plain:'יישר כוח. שיתקבל ברחמים.',short:'יישר כוח.',warm:'תזכו למצוות. שיתקבל ברחמים וברצון.',hasid:'א יישר כוח. שתעלה התפילה לרצון.'}));OR.go('psalms');if(whole)setTimeout(book,300)};
 /* ---------- התיקון הכללי ----------
    עשרת המזמורים בדף אחד, ברצף, מההתחלה ועד הסוף. בלי כפתורים באמצע. השורה שלמעלה מדלגת למזמור */
 function tikun(){return page(function(N){var T=N&&N.topic.tikun;if(!T)return null;var l=T.list,p={k:'for/tikun',list:l.map(function(x){return {n:x.n}})};
  return {t:'התיקון הכללי',sub:'עשרת המזמורים ברצף · '+about(mins(words(l))),key:'tikun',hours:16,html:function(){var c=OR.rc?OR.rc.n('tikun'):0;
   return '<nav class="tkn" aria-label="לדלג למזמור">'+l.map(function(x){return ui.b('tkgo:'+x.n,g(x.n),'','לתהילים '+g(x.n))}).join('')+'</nav>'+
-  l.map(function(x){return '<section class="ps-ch tks" id="tk'+x.n+'"><h2 class="tkh">תהילים '+G(x.n)+'</h2>'+OR.psalmHtml(x.n)+'</section>'}).join('')+
+  l.map(function(x){return '<section class="ps-ch tks" id="tk'+x.n+'"><h2 class="tkh"><span>תהילים '+G(x.n)+'</span>'+badge(x.n)+'</h2>'+OR.psalmHtml(x.n)+'</section>'}).join('')+
   '<div class="ps-end"><div class="ps-two">'+ui.b('tkdone','סיימתי','btn')+'</div>'+(c?'<p class="sub" style="text-align:center;margin-top:10px">'+OR.rc.times(c)+'</p>':'')+'</div>'+
   '<div class="in">'+ui.rows([ui.row({to:'together/tikun',icon:ui.pi('circle',46),t:'לחלק בין כולם',s:'שולחים הודעה, וכל אחד לוקח חלק'}),(OR.mine&&!(OR.mine.get()||{}).tikun)?ui.row({act:'tkdaily',icon:ui.pi('tool-accept',46),t:'לומר כל יום',s:'יופיע בעמוד הבית, בדרך של היום'}):''].filter(Boolean))+'</div><details class="fold in" style="margin-top:14px"><summary>על התיקון הכללי</summary><p style="padding:0 0 12px">'+E(T.b)+'</p></details><p class="srcl in">'+src(T.src)+'</p>'},after:function(){cur=p}}})}
 OR.act.tkgo=function(n){var e=OR.$('#tk'+n);if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-64,behavior:'smooth'})};

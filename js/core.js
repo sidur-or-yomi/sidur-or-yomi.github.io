@@ -98,7 +98,7 @@ var ui=OR.ui={
  a:function(path,body,cls,label){var g=/^book\/(\w+)/.exec(path||'');if(g&&OR.gone&&OR.gone[g[1]])return '<span class="srcx">'+body+'</span>';return '<a href="#'+esc(path)+'"'+(cls?' class="'+cls+'"':'')+(label?' aria-label="'+esc(label)+'"':'')+'>'+body+'</a>'},
  b:function(act,body,cls,label,extra){return '<button type="button" data-do="'+esc(act)+'"'+(cls?' class="'+cls+'"':'')+(label?' aria-label="'+esc(label)+'"':'')+(extra||'')+'>'+body+'</button>'},
  /* שורה: סמל, כותרת, תיאור, חץ */
- row:function(o){var body=(o.icon?'<span class="ri">'+o.icon+'</span>':'')+'<span class="rt">'+(o.over?'<small class="ov">'+esc(o.over)+'</small>':'')+'<b>'+(o.html||esc(o.t))+'</b>'+(o.s?'<small>'+esc(o.s)+'</small>':'')+'</span>'+(o.end!=null?'<span class="re">'+o.end+'</span>':'')+(o.to&&o.arrow!==false?ico('next',16,'go'):'');
+ row:function(o){var body=(o.icon?'<span class="ri">'+o.icon+'</span>':'')+'<span class="rt">'+(o.over?'<small class="ov">'+esc(o.over)+'</small>':'')+'<b>'+(o.html||esc(o.t))+'</b>'+(o.s?'<small>'+esc(o.s)+'</small>':'')+(OR.kinTag&&o.to?OR.kinTag(o.to):'')+'</span>'+(o.end!=null?'<span class="re">'+o.end+'</span>':'')+(o.to&&o.arrow!==false?ico('next',16,'go'):'');
   return o.to?ui.a(o.to,body,'row '+(o.cls||'')):o.act?ui.b(o.act,body,'row '+(o.cls||'')):'<div class="row '+(o.cls||'')+'">'+body+'</div>'},
  rows:function(a,cls){return '<div class="rows '+(cls||'')+'">'+a.filter(Boolean).join('')+'</div>'},
  sec:function(t,body,o){o=o||{};return '<section class="sec '+(o.cls||'')+'"'+(o.id?' id="'+o.id+'"':'')+'><header><h2>'+esc(t)+'</h2>'+(o.more?ui.a(o.more[0],esc(o.more[1])+ico('next',14),'more'):o.end||'')+'</header>'+(o.sub?'<p class="sub">'+esc(o.sub)+'</p>':'')+body+'</section>'},
@@ -172,7 +172,7 @@ function render(back){
  Promise.resolve().then(function(){return fn(a,{back:back})}).then(function(s){
   if(my!==seq)return;clearTimeout(t);
   cur.tab=s.tab||cur.tab;cur.t=s.t;cur.leave=s.leave;D.body.className=(s.bare?'bare ':'')+(s.cls||'');D.body.setAttribute('data-bg',fn===screens.welcome?'':BG[path.split('/')[0]]||'');
-  root.innerHTML=s.html;D.title=(s.t?s.t+' · ':'')+'אור יומי';nav();
+  root.innerHTML=s.html;if(OR.rc)OR.rc.top(root);D.title=(s.t?s.t+' · ':'')+'אור יומי';nav();
   W.scrollTo(0,y);if(s.after)s.after(root,{y:y,back:back});
   if(s.mark!==false&&s.t&&s.trail!==false)OR.trail.add(path,s.t,s.kind);
   requestAnimationFrame(function(){if(back&&y&&Math.abs(W.scrollY-y)>4)W.scrollTo(0,y);cur.busy=false});
@@ -238,6 +238,10 @@ OR.did={iso:function(){var n=OR.clock();return n.min<Math.min(n.z.alot,210)?OR.e
  /* מה נעשה היום, ומתי: [[מפתח, דקות מחצות]] */
  times:function(){var d=OR.store.get(this.key(),{});return Object.keys(d).filter(function(k){return typeof d[k]==='number'&&d[k]>1}).map(function(k){return [k,d[k]]})}};
 
+/* מכינים מראש, בשקט, את מה שנפתח הכי הרבה, אחד אחרי השני. כשנכנסים לדף הכול כבר כאן. מי שביקש לחסוך בגלישה לא מקבל הכנה */
+var warmed=false;function warm(){if(warmed||!OR.me().done)return;warmed=true;var c=navigator.connection||{};if(c.saveData||/2g/.test(c.effectiveType||''))return;
+ var l=['names','gloss','psalmnotes','links','shelf','guides','storytext','bio-recent','bio-acharonim','p:psalms','p:'+OR.me().rite,'bio-rishonim','bio-tannaim','bio-amoraim','praypardes','foods','credits'];
+ (function next(){if(!l.length)return;if(D.hidden||cur.busy){setTimeout(next,700);return}var x=l.shift(),go=function(){setTimeout(next,140)};(x.indexOf('p:')?OR.need(x):OR.pack(x.slice(2))).then(go,go)})()}
 var lateP=null;OR.lateLoad=function(){return lateP||(lateP=script(OR.lateSrc).then(function(){OR.lateSrc=''},function(e){lateP=null;throw e}))};
 OR.start=function(){
  /* מבקשים מהדפדפן לא למחוק את מה שהאדם שמר (סימונים, בחירות, העץ שלי). בפיירפוקס זה פותח שאלה, ולכן שם לא מבקשים לבד. */
@@ -251,7 +255,7 @@ OR.start=function(){
    navigator.serviceWorker.addEventListener('controllerchange',function(){if(once)return;once=true;if(!touched&&Date.now()-t0<2500)go();else wait=true});
    D.addEventListener('visibilitychange',function(){if(D.hidden&&wait&&!OR.$('#sheet').open&&TABS.some(function(t){return t[0]===cur.path})){wait=false;go()}})}
  }catch(e){}try{var gm=location.pathname.match(/\/g\/([\w]{16})(?:\/(\d+))?\/?$/);if(gm)location.replace(location.pathname.replace(/g\/.*$/,'')+'#group/'+gm[1]+(gm[2]?'/'+gm[2]:'')+'/read')}catch(e){}
- OR.theme();nav();render(!!(history.state&&history.state.k));
+ OR.theme();nav();render(!!(history.state&&history.state.k));setTimeout(warm,OR.bundle?1200:1800);
  if(OR.lateSrc){var lt=function(){setTimeout(function(){if(OR.lateSrc)OR.lateLoad().catch(function(){})},60)};if(D.readyState==='complete')lt();else W.addEventListener('load',lt)}
  setInterval(function(){if(D.hidden)return;if(OR.store.get('theme')==='auto'&&(OR.isDark()?'dark':'light')!==D.documentElement.dataset.theme)OR.theme();if(OR.tick)OR.tick()},30000);
  D.addEventListener('visibilitychange',function(){if(D.hidden)savePos();else if(OR.tick)OR.tick()});W.addEventListener('pagehide',savePos)

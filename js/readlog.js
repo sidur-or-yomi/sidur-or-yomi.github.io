@@ -17,6 +17,12 @@ OR.rc={
  book:function(id){var o=all(),p='book/'+id+'/',m={},k;for(k in o)if(k.indexOf(p)===0)m[k.slice(p.length)]=o[k];return m},
  /* "קראת פעמיים". verb: קראת או למדת */
  times:function(n,verb){verb=verb||'קראת';return n<1?'':n===1?verb+' פעם אחת':n===2?verb+' פעמיים':verb+' '+n+' פעמים'},
+ /* המונה שבראש הפרק, בצד שמאל: נקרא פעם אחת, פעמיים, 10 פעמים. מתעדכן מיד בלחיצה */
+ badge:function(key,n,verb){n=n==null?OR.rc.n(key):n;verb=verb||'נקרא';return '<span class="rcb" data-rcb="'+E(key)+'" data-v="'+E(verb)+'"'+(n?'':' hidden')+'>'+OR.rc.badgeIn(n,verb)+'</span>'},
+ badgeIn:function(n,verb){return OR.i('check',14)+'<span>'+E(OR.rc.times(n,verb))+'</span>'},
+ /* כל דף שאפשר לסמן בו ״קראתי״ מקבל את המונה בראשו: פרק, דף גמרא, משניות, הלכה, סיפור, לימוד */
+ top:function(root){var e=OR.$('.rdend[data-rc],[data-do^="haldone:"]',root),b=OR.$('header.bar',root);if(!e||!b)return;var k=e.dataset.rc||'halacha/'+e.dataset.do.slice(8),w=document.createElement('div');w.className='in rcbar';w.innerHTML=OR.rc.badge(k,null,e.dataset.v==='למדתי'?'נלמד':'נקרא');w.hidden=!OR.rc.n(k);var x=b;while(x.nextElementSibling&&x.nextElementSibling.matches('.prog,.trail'))x=x.nextElementSibling;x.after(w)},
+ repaint:function(key,n){[].forEach.call(document.querySelectorAll('[data-rcb]'),function(e){if(e.dataset.rcb!==key)return;e.hidden=!n;if(e.parentNode.classList.contains('rcbar'))e.parentNode.hidden=!n;e.innerHTML=OR.rc.badgeIn(n,e.dataset.v)})},
  /* הסימן ברשימה: וי, ומספר הפעמים כשיש יותר מאחת */
  mark:function(n){return n>0?'<s class="rck" aria-label="'+E(OR.rc.times(n))+'">'+OR.i('check',13)+(n>1?'<b>'+n+'</b>':'')+'</s>':''},
  /* סוף דף: קראתי, לא עכשיו, וכמה פעמים כבר. o.verb: 'למדתי' לגמרא ולמשנה. o.later: מה קורה ב"לא עכשיו" (ברירת מחדל: חזרה) */
@@ -25,6 +31,7 @@ OR.rc={
    '<p class="rdn"'+(n?'':' hidden')+'>'+OR.i('check',15)+'<span>'+E(OR.rc.times(n,v2))+'</span></p>'+
    '<div class="rda">'+ui.b('rcdone:'+key,OR.i('check',17)+'<span>'+E(n?v+' שוב':v)+'</span>','btn')+ui.b('rclater:'+key,'לא עכשיו','btn lite')+'</div></div>'}
 };
+subs.push(function(k,n){OR.rc.repaint(k,n)});
 /* קראתי: סופר, מעדכן את הדף, ומאפשר ביטול */
 function paint(key,just){var el=OR.$('.rdend[data-rc="'+(window.CSS&&CSS.escape?CSS.escape(key):key)+'"]');if(!el)return;var n=OR.rc.n(key),v=el.getAttribute('data-v')||'קראתי',v2=v==='למדתי'?'למדת':'קראת',p=OR.$('.rdn',el),b=OR.$('[data-do^="rcdone:"]',el);
  if(p){p.hidden=!n;var s=OR.$('span',p);if(s)s.textContent=OR.rc.times(n,v2)}

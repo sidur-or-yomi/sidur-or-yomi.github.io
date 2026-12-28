@@ -11,7 +11,27 @@ var FAITH=['ביטחון','אמונה','תקווה','כשקשה','חיזוק','�
 function has(s,l){return (s.tags||[]).some(function(t){return l.indexOf(t)>=0})}
 function forMe(s,me){return !s.who||s.who==='all'||s.who===me.g}
 function fresh(l,seen){return l.filter(function(s){return !seen[s.id]}).concat(l.filter(function(s){return seen[s.id]}))}
-OR.screen('stories',function(a){return Promise.all([OR.need('stories'),OR.need('communities'),OR.need('people').catch(function(){})]).then(function(r){
+/* סיפורי צדיקים: ההמשך של דור דור. בוחרים אדם, וכל הסיפורים עליו במקום אחד */
+var BYC=null;
+function byPeople(S,P){if(BYC)return BYC;var m={};S.list.forEach(function(s){(s.people||[]).forEach(function(id){if(P.byId[id])(m[id]=m[id]||[]).push(s)})});return BYC=m}
+function manyOf(n){return n===1?'סיפור אחד':n===2?'שני סיפורים':n+' סיפורים'}
+function byRow(p,n){return ui.row({to:'stories/of/'+p.id,icon:OR.seal(p,{size:50}),t:p.s||p.n,s:manyOf(n)+(p.lead?' · '+p.lead:'')})}
+function byScreen(S,P){
+ var m=byPeople(S,P),me=OR.me(),ids=Object.keys(m).sort(function(a,b){return m[b].length-m[a].length||(P.byId[b].lvl||0)-(P.byId[a].lvl||0)}),f=OR.family(me.father),g=OR.family(me.mother),pp=function(id){return P.byId[id]},row=function(id){return byRow(pp(id),m[id].length)};
+ var mine=ids.filter(function(id){return (pp(id).c||[]).some(function(c){return f[c]||g[c]})}).slice(0,6),no={};mine.forEach(function(x){no[x]=1});var top=ids.filter(function(id){return !no[id]&&!/^(adam|avot|egypt|judges|kings|prophets|return)$/.test(pp(id).era)}).slice(0,8);
+ var ER=['recent','acharonim','rishonim','geonim','savoraim','amoraim','tannaim','zugot','return','prophets','kings','judges','egypt','avot','adam'];
+ return {t:'סיפורי צדיקים',tab:'extras',html:ui.top('סיפורי צדיקים',{sub:'בוחרים רב, וכל הסיפורים עליו'})+
+  '<div class="in" style="padding-top:12px"><input type="search" id="sbq" placeholder="שם הרב או כינוי" aria-label="חיפוש רב" autocomplete="off" enterkeyhint="search"></div><div id="sbr" class="in"></div><div id="sbm">'+
+  (mine.length?ui.sec('מהבית שלי',ui.rows(mine.map(row))):'')+ui.sec('עם הרבה סיפורים',ui.rows(top.map(row)))+
+  ui.sec('לפי הדורות','<div class="sfolds">'+ER.map(function(e){var l=ids.filter(function(id){return pp(id).era===e});return l.length?'<details class="fold" data-e="'+e+'"><summary><span class="rt"><b>'+E(A.ERA_NAMES[e])+'</b><small>'+l.length+' דמויות</small></span></summary><div class="rows"></div></details>':''}).join('')+'</div>')+
+  '<div class="in" style="padding-top:16px">'+ui.rows([ui.row({to:'stories',icon:ui.pi('books',46),t:'כל הסיפורים לפי נושא',s:'אמונה, ביטחון, לילדים ועוד'})])+'</div></div>',
+  after:function(root){[].forEach.call(root.querySelectorAll('details[data-e]'),function(d){d.addEventListener('toggle',function(){var b=OR.$('.rows',d);if(d.open&&!b.firstChild)b.innerHTML=ids.filter(function(id){return pp(id).era===d.dataset.e}).map(row).join('')})});
+   var q=OR.$('#sbq',root),o=OR.$('#sbr',root),mm=OR.$('#sbm',root);q.addEventListener('input',function(){var k=OR.norm(q.value.trim());mm.hidden=!!k;if(!k){o.innerHTML='';return}var l=ids.filter(function(id){var p=pp(id);return [p.n,p.s].concat(p.aka||[],p.kin||[]).some(function(x){return x&&OR.norm(x).indexOf(k)>=0})}).slice(0,30);o.innerHTML=l.length?ui.rows(l.map(row)):'<p class="sub" style="padding:16px 0">לא מצאנו סיפור על השם הזה.</p>'})}}}
+function ofScreen(S,P,id){var p=P.byId[id],l=p&&byPeople(S,P)[id];if(!l)return {t:'',html:ui.top('')+ui.empty('אין כאן עדיין סיפורים','',ui.a('stories/by','לכל הצדיקים','btn'))};
+ var seen=OR.store.get('read',{}),nm=p.s||p.n;l=l.slice().sort(function(a,b){return (seen[a.id]?1:0)-(seen[b.id]?1:0)});var rd=l.filter(function(s){return seen[s.id]}).length;
+ return {t:'סיפורים על '+nm,tab:'extras',html:ui.top('סיפורים על '+nm,{sub:manyOf(l.length)+(rd?', קראת '+rd:'')})+'<div class="in" style="padding-top:10px">'+ui.rows([ui.row({to:'person/'+id,icon:OR.seal(p,{size:56}),t:p.n,s:[OR.ago(p),p.lead].filter(Boolean).join(' · ')})])+'</div><div class="sec" style="padding-top:10px">'+l.map(function(s,i){return OR.tale(s,{cls:i?'':'big',sub:(seen[s.id]?'קראת · ':'')+(s.mins?s.mins===1?'דקה':s.mins+' דק׳':'')})}).join('')+'</div><p class="in st-end">'+ui.a('stories/by','לצדיקים נוספים','btn lite')+'</p>'}}
+OR.screen('stories',function(a){if((a[0]==='by'||a[0]==='of')&&a.length)return Promise.all([OR.need('stories'),OR.need('people'),OR.need('communities')]).then(function(r){return a[0]==='by'?byScreen(r[0],r[1]):ofScreen(r[0],r[1],a[1])});
+ return Promise.all([OR.need('stories'),OR.need('communities'),OR.need('people').catch(function(){})]).then(function(r){
  var S=r[0],me=OR.me(),d=OR.engine.day(OR.clock().focusIso),mode=a[0]||'',k=a[1]?decodeURIComponent(a[1]):'',l,t='סיפורים',seen=OR.store.get('read',{}),tags={},em=mode==='emuna',mix=function(l){return l.map(function(s){return [OR.shuffle(s.id,d.iso),s]}).sort(function(x,y){return x[0]-y[0]}).map(function(x){return x[1]})};
  S.list.forEach(function(s){(s.tags||[]).forEach(function(x){tags[x]=(tags[x]||0)+1})});
  var F=S.list.filter(function(s){return forMe(s,me)&&has(s,FAITH)});

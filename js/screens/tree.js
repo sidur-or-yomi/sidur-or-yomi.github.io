@@ -27,6 +27,38 @@ OR.treeDays=function(d){var l=all().filter(function(x){return x.d}),o=[],i;if(!l
  return o};
 function nextDay(x){var en=OR.engine,iso=OR.clock().focusIso,i,o=[];for(i=0;i<400;i++){var q=en.day(en.add(iso,i));var f=falls(x,q);if(f){o.push([i,q,f]);if(f!=='two'||o.length>1)break;i+=20}if(o.length&&i>o[0][0]+40)break}return o}
 
+/* ---------- עץ חכם ----------
+   מהעץ האישי אל דור דור: מי קרוב משפחה שלי, ובאיזו דרך. החישוב נעשה במכשיר בלבד */
+var INV={'אח של':'אח של','אחות של':'אח של','בן של':'אבא של','בת של':'אבא של','נכד של':'סבא של','נכדה של':'סבא של','נין של':'סבא רבא של','אבא של':'הבן של','חתן של':'החותן של','אחיין של':'הדוד של','אשתו של':'בעלה של','מצאצאי':'מאבותיו של'},
+ FAMR=/(^|ו| )(בן |בנו|בנה|בניו|אבי|אמו|אמה|אם |אח|אשתו|בעלה|סבו|סבה|סבת|נכד|נינ|נין|דוד|אחיינ|חותנ|חמי|חמות|כלת|חתנ|גיסו|גיסת|צאצא|זקנו|בתו|בתה)/,kinMemo=null,kinKey='';
+function mineOf(x){var n=relOf(x)[1]||relName(x),m={'סבא מצד אבא':'סבא שלך','סבא מצד אמא':'סבא שלך','סבתא מצד אבא':'סבתא שלך','סבתא מצד אמא':'סבתא שלך','אבא':'אבא שלך','אמא':'אמא שלך'};return m[n]||relName(x)+' שלך'}
+OR.myKin=function(){var P=OR.sets.people;if(!P)return {};var l=all().filter(function(x){return x.link&&P.byId[x.link.p]}),k=JSON.stringify(l);if(kinMemo&&kinKey===k)return kinMemo;var o={},q=[];
+ l.forEach(function(x){var p=P.byId[x.link.p],h=String(x.link.how||'').trim(),me=mineOf(x),same=!h||h==='זה הוא'||h==='זו היא',s=same?me:INV[h]?INV[h]+' '+me:'קרוב של '+me;if(o[p.id])return;o[p.id]={fam:1,s:s,x:x,how:h,path:[p.id],d:0};q.push(p.id)});
+ while(q.length){var id=q.shift(),c=o[id],p=P.byId[id];if(c.d>=3)continue;(p.r||[]).forEach(function(r){var t=P.byId[r[1]],f=FAMR.test(r[0])&&!/דור/.test(r[0]);if(!t||o[t.id]||!f&&(c.d>0||!/רבו|תלמידו|חברו/.test(r[0])))return;
+   var s=r[0]+' של '+(p.s||p.n),up=/^אביו/.test(r[0])&&c.d===0&&c.how==='אח של'&&{ff:1,mf:1,father:1}[c.x.r];if(up)s=c.x.r==='father'?'סבא שלך':'סבא רבא שלך';
+   o[t.id]={fam:f&&c.fam&&!/חותנ|חתנ|גיס|כלת|חמי|חמות|אשת|בעל/.test(r[0])?1:0,s:s,x:c.x,how:c.how,path:c.path.concat(t.id),role:r[0],d:c.d+1};if(f)q.push(t.id)})}
+ kinMemo=o;kinKey=k;return o};
+OR.kinTag=function(to){var m=/^(?:person|stories\/of)\/(.+)$/.exec(to||'');if(!m||!OR.sets.people||!St.get('tree',null))return '';var k=OR.myKin()[m[1]];return k?'<em class="kint" data-kin="'+E(m[1])+'">'+OR.i('thread',14)+(k.fam?'קרוב משפחה שלך':'קשור למשפחה שלך')+' · '+E(k.s)+'</em>':''};
+OR.kinBox=function(id){var k=OR.sets.people&&St.get('tree',null)&&OR.myKin()[id];return k?'<div class="in" style="padding-top:12px">'+ui.a('tree/way/'+id,ui.pi('olive',44)+'<span class="rt"><b>'+(k.fam?'קרוב משפחה שלך':'קשור למשפחה שלך')+'</b><small>'+E(k.s)+'. לראות איך</small></span>'+OR.i('next',16),'kinb')+'</div>':''};
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-kin]');if(!t)return;e.preventDefault();e.stopPropagation();OR.go('tree/way/'+t.dataset.kin)},true);
+/* הדרך ממני אליו, צעד אחרי צעד */
+function wayPage(id,P){var k=OR.myKin()[id],p=P.byId[id];if(!k||!p)return lost();var first=P.byId[k.path[0]],same=!k.how||/^ז(ה|ו) ה/.test(k.how),n=OR.name?OR.name():'';
+ var step=function(ic,t,s,to){var b=ic+'<span class="rt"><b>'+E(t)+'</b>'+(s?'<small>'+E(s)+'</small>':'')+'</span>';return '<li>'+(to?ui.a(to,b+OR.i('next',16),'kst'):'<span class="kst">'+b+'</span>')+'</li>'};
+ var li=[step(ini({n:n||'אני'}),n||'אני','כאן מתחילים'),step(ini(k.x),k.x.n,mineOf(k.x),'tree/edit/'+k.x.id)];
+ k.path.forEach(function(q,i){var a=P.byId[q],pr=i&&P.byId[k.path[i-1]],r=pr&&(pr.r||[]).filter(function(z){return z[1]===q})[0];li.push(step(OR.seal(a,{size:50}),a.s||a.n,i?r[0]+' של '+(pr.s||pr.n):same?k.x.n+' בדור דור':k.x.n+' הוא '+k.how+' '+(a.s||a.n),'person/'+q))});
+ return {t:'איך אנחנו קשורים',tab:'people',html:ui.top('איך אנחנו קשורים',{sub:p.s||p.n})+'<div class="sec"><p class="hld" style="margin-bottom:12px">'+E((p.s||p.n)+': '+k.s+'.')+'</p><ol class="kway">'+li.join('')+'</ol></div><div class="in">'+ui.rows([ui.row({to:'tree',icon:ui.pi('olive',46),t:'העץ שלי',s:'כל הקרובים'})])+'</div>'}}
+/* ניחוש אחד, ושאלה אחת. מה שנכתב במילים (״אח של רבי נסים הלוי״), שמות שכבר מוכרים, או שם מלא זהה */
+var KNOWN=[[/(עזרא|אברהם) .*בול[יי]*סה|^(סבא )?עזרא( אברהם)?( לוי| הלוי)?$/,'אח של','aleppo-nissim-halevi'],[/^(סבתא )?(בהיה|בהייה|באיה) .*בול[יי]*סה|^(סבתא )?(בהיה|בהייה) (לוי|הלוי)/,'אשתו של','aleppo-yitzhak-halevi']],TTL=/(^| )(סבא|סבתא|אבא|אמא|דוד|דודה|רבי|הרב|חכם|מורי|ר׳|ז״ל|זצ״ל|זיע״א|מצד|רבא|רבתא)(?= |$)/g;
+function bareN(s){return OR.norm(String(s||'').replace(TTL,' ').replace(TTL,' ').replace(/\s+/g,' ').trim())}
+function guess(x,P){if(x.link)return null;var no=St.get('tree.no',{})[x.id]||[],ok=function(g){return g&&P.byId[g.p]&&no.indexOf(g.p)<0?g:null},t=[x.rt,x.note,x.n].join(' '),m=/(אחות|אח|נכדה|נכד|אחיינית|אחיין|נינה|נין|בת|בן|חתן|אשתו|אבא) של ((?:רבי |הרב |חכם |ר׳ )?[^,.;\n]{3,40})/.exec(t),g=null;
+ if(m){var words=bareN(m[2]).split(' ').filter(Boolean).slice(0,4);for(var c=words.length;c>=1&&!g;c--){var w=words.slice(0,c),hit=P.list.filter(function(p){return [p.n,p.s].concat(p.aka||[]).some(function(z){var y=' '+bareN(z)+' ';return w.every(function(v){return y.indexOf(' '+v+' ')>=0})})});if(hit.length===1||c>=2&&hit.length&&hit.length<4)g=ok({p:hit.sort(function(a,b){return (b.lvl||0)-(a.lvl||0)})[0].id,how:m[1].replace('אחיינית','אחיין').replace('נינה','נין')+' של'})}}
+ if(!g)KNOWN.forEach(function(k){if(!g&&(OR.me().father==='aleppo'||OR.me().mother==='aleppo'||/בול[יי]*סה/.test(x.n))&&(k[0].test(x.n)||k[0].test((x.rt||'')+' '+(x.note||''))))g=ok({p:k[2],how:k[1]})});
+ if(!g){var b=bareN(x.n);if(b.split(' ').length>1)P.list.forEach(function(p){if(!g&&/recent|acharonim/.test(p.era)&&[p.n,p.s].concat(p.aka||[]).some(function(z){return bareN(z)===b}))g=ok({p:p.id,how:p.g==='f'?'זו היא':'זה הוא'})})}
+ return g}
+function askText(x,g,P){var p=P.byId[g.p],nm=p.s||p.n;return /^ז/.test(g.how)?'האם '+x.n+' הוא '+p.n+' שמופיע בדור דור?':'האם '+x.n+' '+(/^(אחות|בת|נכדה|אשתו)/.test(g.how)?'היא ':'הוא ')+g.how+' '+nm+'?'}
+OR.act.tgyes=function(v){var a=v.split('|'),o=get(a[0]);if(!o)return;o.link={p:a[1],how:a[2]};put(o);OR.closeSheet();OR.toast('מחובר. מעכשיו הקרובים מסומנים בכל הסידור');if(OR.path()==='tree')OR.render(true);else done()};
+OR.act.tgno=function(v){var a=v.split('|'),n=Object.assign({},St.get('tree.no',{}));n[a[0]]=(n[a[0]]||[]).concat(a[1]);St.set('tree.no',n);OR.closeSheet();if(OR.path()==='tree')OR.render(true);else done()};
+function askBtns(x,g){var v=[x.id,g.p,g.how].join('|');return '<div class="chips" style="margin-top:12px">'+ui.b('tgyes:'+v,'כן, זה נכון','btn')+ui.b('tgno:'+v,'לא','btn lite')+'</div>'}
 /* ---------- העץ ---------- */
 function linkCard(x,P){var p=x.link&&P.byId[x.link.p];return p?ui.a('person/'+p.id,OR.seal(p,{size:52})+'<span class="rt"><small>'+E(x.link.how||'קשור אל')+'</small><b>'+E(p.n)+'</b><small class="tgo">משם ממשיכים בדור דור</small></span>'+OR.i('next',16,'go'),'tlk'):''}
 function person(x,P){return '<div class="trp"><div class="trr">'+ui.a('tree/edit/'+x.id,ini(x)+'<span class="rt"><b>'+E(x.n)+'</b><small>'+E([relName(x),date(x)?'יום השנה '+date(x):''].filter(Boolean).join(' · '))+'</small></span>','tra',x.n+', '+relName(x)+'. לעריכה')+(x.link&&P.byId[x.link.p]?'':ui.a('tree/link/'+x.id,'לחבר לצדיק','trl','לחבר את '+x.n+' לצדיק מדור דור'))+'</div>'+linkCard(x,P)+'</div>'}
@@ -38,18 +70,21 @@ OR.screen('tree',function(a){return Promise.all([OR.need('people'),OR.need('comm
  if(a[0]==='add'||a[0]==='edit')return form(a[0]==='edit'?get(a[1]):null,a[0]==='edit');
  if(a[0]==='link')return linker(get(a[1]),P);
  if(a[0]==='day')return dayPage(get(a[1]));
+ if(a[0]==='way')return wayPage(a[1],P);
  var l=all(),seen={},fam=l.map(function(x){return x.link&&P.byId[x.link.p]}).concat(OR.greats(me.father),me.mother?OR.greats(me.mother):[]).filter(function(p){return p&&!seen[p.id]&&(seen[p.id]=1)}),n=OR.name?OR.name():'';
  from=true;
  return {t:'העץ שלי',tab:'people',html:ui.top('העץ שלי',{sub:'רק במכשיר הזה'})+SAFE+
+  (function(){var z=l.map(function(x){return [x,guess(x,P)]}).filter(function(y){return y[1]})[0];return z?'<div class="in"><div class="tgq">'+OR.seal(P.byId[z[1].p],{size:56})+'<div><p>'+E(askText(z[0],z[1],P))+'</p>'+askBtns(z[0],z[1])+'</div></div></div>':''})()+
   (l.length?'<div class="sec trt" style="padding-top:6px">'+LEVEL.map(function(v){var z=l.filter(function(x){return relOf(x)[2]===v[0]});if(v[0]===0)return '<h3 class="age"><span>'+v[1]+'</span></h3><div class="trp"><div class="trr"><span class="tra">'+ini({n:n||'אני'})+'<span class="rt"><b>'+E(n||'אני')+'</b><small>'+E([OR.houseName(OR.community(me.father)),me.mother&&OR.community(me.mother)?'אמא: '+OR.community(me.mother).n:''].filter(Boolean).join(' · '))+'</small></span></span></div></div>'+z.map(function(x){return person(x,P)}).join('');return z.length?'<h3 class="age"><span>'+v[1]+'</span></h3>'+z.map(function(x){return person(x,P)}).join(''):''}).join('')+'</div><div class="sec">'+ui.a('tree/add','להוסיף קרוב','btn')+'</div>':
    '<div class="empty tre"><b>מתחילים מהקרובים</b><p>מוסיפים את אבא, אמא, סבא וסבתא. אפשר לרשום יום פטירה, והסידור יזכיר אותו. אם במשפחה יש צדיק שמופיע בדור דור, מחברים אליו, ומשם השרשרת ממשיכה.</p>'+ui.a('tree/add','להוסיף קרוב ראשון','btn')+'</div>')+
+  (function(){var K=OR.myKin(),ids=Object.keys(K).sort(function(a,b){return K[b].fam-K[a].fam||K[a].d-K[b].d}).slice(0,14);return ids.length?ui.sec('הצדיקים שקשורים אליי',ui.rows(ids.map(function(i){return ui.row({to:'person/'+i,icon:OR.seal(P.byId[i],{size:50}),t:P.byId[i].s||P.byId[i].n})}))):''})()+
   (fam.length?ui.sec('הרבנים והקדושים מהבית שלי','<div class="kin wide pgal">'+fam.slice(0,14).map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:76})+'<b>'+E(p.s||p.n)+'</b>')}).join('')+'</div>',{more:['people/house/'+me.father,'לרשימה']}):'')+
-  (l.length?'<p class="in hsn">כדי לא לאבד את העץ אפשר לשמור '+ui.a('settings','גיבוי בהגדרות','lnk')+'. הקובץ נשמר אצלך.</p>':'')}})});
+  (l.length?'<div class="in">'+OR.keepNote()+'</div>':'')}})});
 
 /* ---------- הוספה ועריכה ---------- */
 function form(x,edit){if(edit&&!x)return lost();x=x||{};var opt=function(l,v){return l.map(function(o){return '<option value="'+E(o[0])+'"'+(String(o[0])===String(v)?' selected':'')+'>'+E(o[1])+'</option>'}).join('')},days=[['','יום']],i,cur=x.a?'12a':x.mn||'';for(i=1;i<=30;i++)days.push([i,OR.gem(i)]);
  OR.act.tsave=function(){var v=function(k){var e=OR.$('#t-'+k);return e?e.value:''},n=str(v('n'),60),er=OR.$('#t-er'),d=+v('d'),m=v('m');if(!n){er.textContent='חסר שם.';OR.$('#t-n').focus();return}if(!!d!==!!m){er.textContent='לתאריך צריך גם יום וגם חודש.';OR.$(d?'#t-m':'#t-d').focus();return}
-  var o={id:x.id||'t'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),n:n,r:v('r')||'other',rt:str(v('rt'),40),y:str(v('y'),20),note:str(v('note'),400)};if(d&&m){o.d=d;o.mn=parseInt(m,10);if(m==='12a')o.a=1}if(x.link)o.link=x.link;put(o);OR.toast('נשמר במכשיר');done()};
+  var o={id:x.id||'t'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),n:n,r:v('r')||'other',rt:str(v('rt'),40),y:str(v('y'),20),note:str(v('note'),400)};if(d&&m){o.d=d;o.mn=parseInt(m,10);if(m==='12a')o.a=1}if(x.link)o.link=x.link;put(o);var PP=OR.sets.people,gs=!o.link&&PP&&guess(o,PP);if(gs){OR.toast('נשמר במכשיר');OR.sheet('שאלה אחת',"<div style='display:flex;gap:14px;align-items:center'>"+OR.seal(PP.byId[gs.p],{size:64})+"<p style='font-size:18px;line-height:1.5'>"+E(askText(o,gs,PP))+'</p></div>'+askBtns(o,gs));return}OR.toast('נשמר במכשיר');done()};
  OR.act.tdel=function(){OR.sheet('להסיר מהעץ?','<p style="font-size:17px;margin-bottom:14px">'+E(x.n)+' וכל מה שנכתב כאן יימחקו מהמכשיר. אי אפשר לבטל.</p><div class="chips">'+ui.b('tdely','להסיר','btn')+ui.b('sheet:x','להשאיר','btn lite')+'</div>')};
  OR.act.tdely=function(){save(all().filter(function(y){return y.id!==x.id}));OR.closeSheet();OR.toast('הוסר מהעץ');done()};
  OR.act.tunlink=function(){var o=get(x.id);if(!o)return;delete o.link;put(o);OR.toast('החיבור הוסר');OR.render(true)};
@@ -65,7 +100,7 @@ function form(x,edit){if(edit&&!x)return lost();x=x||{};var opt=function(l,v){re
 function lost(){return {t:'',trail:false,html:ui.top('')+ui.empty('לא נמצא בעץ','',ui.a('tree','לעץ שלי','btn'))}}
 
 /* ---------- חיבור לצדיק ---------- */
-function linker(x,P){if(!x)return lost();var me=OR.me(),sug=OR.greats(me.father).concat(me.mother?OR.greats(me.mother):[]).filter(function(p,i,l){return l.indexOf(p)===i}).slice(0,8),HOW=['נכד של','נכדה של','נין של','מצאצאי','אחיין של','ממשפחת'];
+function linker(x,P){if(!x)return lost();var me=OR.me(),sug=OR.greats(me.father).concat(me.mother?OR.greats(me.mother):[]).filter(function(p,i,l){return l.indexOf(p)===i}).slice(0,8),HOW=['אח של','בן של','נכד של','נכדה של','נין של','מצאצאי','אחיין של','ממשפחת'];
  function rows(l){return l.map(function(p){return ui.row({act:'tpick:'+p.id,icon:OR.seal(p,{size:48}),t:p.s||p.n,s:p.s&&p.n!==p.s?p.n:p.lead})}).join('')}
  OR.act.tpick=function(id){var p=P.byId[id];if(!p)return;OR.sheet(p.s||p.n,'<p style="font-size:17px;margin-bottom:10px">מה הקשר של '+E(x.n)+' אל '+E(p.s||p.n)+'?</p><input type="text" id="t-how" maxlength="60" autocomplete="off" aria-label="מה הקשר" placeholder="למשל: נכד של" value="'+E(x.link&&x.link.p===id?x.link.how:'')+'"><div class="chips" style="margin:10px 0 16px">'+HOW.map(function(h){return ui.b('thow:'+h,E(h),'chip')}).join('')+'</div>'+ui.b('tlink:'+id,'לחבר','btn'))};
  OR.act.thow=function(h){OR.$('#t-how').value=h};
