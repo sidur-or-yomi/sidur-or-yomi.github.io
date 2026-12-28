@@ -29,7 +29,7 @@ function nextDay(x){var en=OR.engine,iso=OR.clock().focusIso,i,o=[];for(i=0;i<40
 
 /* ---------- עץ חכם ----------
    מהעץ האישי אל דור דור: מי קרוב משפחה שלי, ובאיזו דרך. החישוב נעשה במכשיר בלבד */
-var INV={'אח של':'אח של','אחות של':'אח של','בן של':'אבא של','בת של':'אבא של','נכד של':'סבא של','נכדה של':'סבא של','נין של':'סבא רבא של','אבא של':'הבן של','חתן של':'החותן של','אחיין של':'הדוד של','אשתו של':'בעלה של','מצאצאי':'מאבותיו של'},
+var INV={'אח של':'אח של','אחות של':'אח של','בן של':'אבא של','בת של':'אבא של','נכד של':'סבא של','נכדה של':'סבא של','נין של':'סבא רבא של','אבא של':'הבן של','חתן של':'החותן של','אחיין של':'הדוד של','אשתו של':'בעלה של','מצאצאי':'מאבות המשפחה של'},
  FAMR=/(^|ו| )(בן |בנו|בנה|בניו|אבי|אמו|אמה|אם |אח|אשתו|בעלה|סבו|סבה|סבת|נכד|נינ|נין|דוד|אחיינ|חותנ|חמי|חמות|כלת|חתנ|גיסו|גיסת|צאצא|זקנו|בתו|בתה)/,kinMemo=null,kinKey='';
 function mineOf(x){var n=relOf(x)[1]||relName(x),m={'סבא מצד אבא':'סבא שלך','סבא מצד אמא':'סבא שלך','סבתא מצד אבא':'סבתא שלך','סבתא מצד אמא':'סבתא שלך','אבא':'אבא שלך','אמא':'אמא שלך'};return m[n]||relName(x)+' שלך'}
 OR.myKin=function(){var P=OR.sets.people;if(!P)return {};var l=all().filter(function(x){return x.link&&P.byId[x.link.p]}),k=JSON.stringify(l);if(kinMemo&&kinKey===k)return kinMemo;var o={},q=[];
@@ -53,9 +53,11 @@ function bareN(s){return OR.norm(String(s||'').replace(TTL,' ').replace(TTL,' ')
 function guess(x,P){if(x.link)return null;var no=St.get('tree.no',{})[x.id]||[],ok=function(g){return g&&P.byId[g.p]&&no.indexOf(g.p)<0?g:null},t=[x.rt,x.note,x.n].join(' '),m=/(אחות|אח|נכדה|נכד|אחיינית|אחיין|נינה|נין|בת|בן|חתן|אשתו|אבא) של ((?:רבי |הרב |חכם |ר׳ )?[^,.;\n]{3,40})/.exec(t),g=null;
  if(m){var words=bareN(m[2]).split(' ').filter(Boolean).slice(0,4);for(var c=words.length;c>=1&&!g;c--){var w=words.slice(0,c),hit=P.list.filter(function(p){return [p.n,p.s].concat(p.aka||[]).some(function(z){var y=' '+bareN(z)+' ';return w.every(function(v){return y.indexOf(' '+v+' ')>=0})})});if(hit.length===1||c>=2&&hit.length&&hit.length<4)g=ok({p:hit.sort(function(a,b){return (b.lvl||0)-(a.lvl||0)})[0].id,how:m[1].replace('אחיינית','אחיין').replace('נינה','נין')+' של'})}}
  if(!g)KNOWN.forEach(function(k){if(!g&&(OR.me().father==='aleppo'||OR.me().mother==='aleppo'||/בול[יי]*סה/.test(x.n))&&(k[0].test(x.n)||k[0].test((x.rt||'')+' '+(x.note||''))))g=ok({p:k[2],how:k[1]})});
- if(!g){var b=bareN(x.n);if(b.split(' ').length>1)P.list.forEach(function(p){if(!g&&/recent|acharonim/.test(p.era)&&[p.n,p.s].concat(p.aka||[]).some(function(z){return bareN(z)===b}))g=ok({p:p.id,how:p.g==='f'?'זו היא':'זה הוא'})})}
+ if(!g){var b=bareN(x.n);if(b.split(' ').length>1&&!/^(son|daughter|spouse)$/.test(x.r||''))P.list.forEach(function(p){if(!g&&/recent|acharonim/.test(p.era)&&[p.n,p.s].concat(p.aka||[]).some(function(z){return bareN(z)===b}))g=ok({p:p.id,how:p.g==='f'?'זו היא':'זה הוא'})})}
+ /* משפחת ויזמאן, ויזמן, וייצמן ממרוקו: אבי המשפחה הוא באבא יהודה וראובן */
+ if(!g&&/(^| )ו+י*י?[זצ]מ[אנ]*ן( |$)/.test(x.n)&&(OR.me().father==='morocco'||OR.me().mother==='morocco')){var one=St.get('tree',{p:[]}).p.some(function(y){return y.link&&y.link.p==='ah-yehudaureuven'});if(!one)g=ok({p:'ah-yehudaureuven',how:'מצאצאי'})}
  return g}
-function askText(x,g,P){var p=P.byId[g.p],nm=p.s||p.n;return /^ז/.test(g.how)?'האם '+x.n+' הוא '+p.n+' שמופיע בדור דור?':'האם '+x.n+' '+(/^(אחות|בת|נכדה|אשתו)/.test(g.how)?'היא ':'הוא ')+g.how+' '+nm+'?'}
+function askText(x,g,P){var p=P.byId[g.p],nm=p.s||p.n;return /^ז/.test(g.how)?'האם '+x.n+' הוא '+p.n+' שמופיע בדור דור?':'האם '+x.n+' '+(/^(אחות|בת|נכדה|אשתו)/.test(g.how)||/^(mother|fm|mm|ggm|sister|daughter|aunt)$/.test(x.r)?'היא ':'הוא ')+(g.how==='מצאצאי'?'מצאצאי משפחת ':g.how+' ')+nm+'?'}
 OR.act.tgyes=function(v){var a=v.split('|'),o=get(a[0]);if(!o)return;o.link={p:a[1],how:a[2]};put(o);OR.closeSheet();OR.toast('מחובר. מעכשיו הקרובים מסומנים בכל הסידור');if(OR.path()==='tree')OR.render(true);else done()};
 OR.act.tgno=function(v){var a=v.split('|'),n=Object.assign({},St.get('tree.no',{}));n[a[0]]=(n[a[0]]||[]).concat(a[1]);St.set('tree.no',n);OR.closeSheet();if(OR.path()==='tree')OR.render(true);else done()};
 function askBtns(x,g){var v=[x.id,g.p,g.how].join('|');return '<div class="chips" style="margin-top:12px">'+ui.b('tgyes:'+v,'כן, זה נכון','btn')+ui.b('tgno:'+v,'לא','btn lite')+'</div>'}
