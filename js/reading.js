@@ -101,7 +101,7 @@ OR.act.textsize=function(){
   sw('marks','סימני השתחוויה והפסק','מתי כורעים, פוסעים ומפסיקים רגע בין המילים',St.get('marks',true))+
   sw('wake','המסך נשאר דולק','המכשיר לא נכבה באמצע הקריאה',St.get('wake',true))+
   '<h3>צורת האותיות</h3>'+ui.seg('face',[['frank','כמו בסידור'],['ezra','כמו בתנ״ך']],St.get('face','frank'))+
-  '<h3>צבע הדף</h3>'+ui.seg('themeset',[['light','בהיר'],['dark','כהה'],['auto','כהה מהשקיעה']],St.get('theme','light'))+'</div>'}
+  '<h3>צבע הרקע</h3>'+OR.papers()+'</div>'}
  sheetRe=function(){OR.$('#sheet .sb').innerHTML=body()};
  OR.sheet('תצוגה',body(),{after:function(){OR.$('#sheet').onchange=function(e){var k=e.target.dataset.set;if(!k)return;St.set(k,k==='shem'?(e.target.checked?'full':'short'):e.target.checked);if(k==='wake'){if(on)OR.awake(e.target.checked)}else changed=true;sheetRe()}},
   close:function(){sheetRe=null;OR.$('#sheet').onchange=null;if(changed)OR.render(true)}})

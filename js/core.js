@@ -57,12 +57,15 @@ OR.packNow=function(id){return packs[id]};
 
 /* ---------- צבעי הבית ---------- */
 function setVars(o){var s=D.documentElement.style;for(var k in o)s.setProperty('--'+k,o[k])}
-OR.palette=function(id,dark){
+OR.palette=function(id,dark,sepia){
  var A=OR.art,m=A.mix,L=A.look(id),v={c1:L.c1,c2:L.c2,c3:L.c3};
  if(!dark){
   v.bg='#ffffff';v.card='#ffffff';v.ink=m(L.c1,'#10141c',.72);v.ink2=m(L.c1,'#4b5563',.62);v.ink3=m(L.c1,'#8a93a0',.7);
   v.line=m(L.c1,L.paper,.86);v.tint=m(L.c1,L.paper,.92);v.brand=L.c1;v.onbrand='#ffffff';v.link=A.lum(L.c1)>.16?m(L.c1,'#000',.25):L.c1;
-  v.spark=m(L.c3,'#5a2c00',.34);v.warm=m(L.c3,'#ffffff',.84);v.s2=L.c3;v.shade='rgba(16,24,40,.08)'
+  v.spark=m(L.c3,'#5a2c00',.34);v.warm=m(L.c3,'#ffffff',.84);v.s2=L.c3;v.shade='rgba(16,24,40,.08)';
+  /* קלף: אותו דף בהיר, על נייר חם ורך לעיניים */
+  if(sepia){v.bg='#f8f0de';v.card='#fdf8ec';v.ink=m(L.c1,'#1c160d',.78);v.ink2=m(L.c1,'#5a5142',.7);v.ink3=m(L.c1,'#7c7360',.78);
+   v.line=m(L.c1,'#dccfb0',.88);v.tint=m(L.c1,'#efe4cb',.93);v.warm=m(L.c3,'#fbf1d9',.84);v.shade='rgba(70,48,12,.1)'}
  }else{
   v.bg=m(L.c1,'#0b0e14',.84);v.card=m(L.c1,'#141923',.78);v.ink='#f1ede4';v.ink2=m(L.c1,'#c9cbd0',.86);v.ink3=m(L.c1,'#8f97a6',.82);
   v.line=m(L.c1,'#2a3140',.72);v.tint=m(L.c1,'#1a202c',.66);v.brand=m(L.c3,'#f3dca0',.25);v.onbrand='#1b1306';v.link=m(L.c2,'#ffffff',.55);
@@ -70,12 +73,12 @@ OR.palette=function(id,dark){
  }
  return v
 };
-OR.isDark=function(){var t=OR.store.get('theme','light');if(t==='dark')return true;if(t==='light')return false;
+OR.isDark=function(){var t=OR.store.get('theme','light');if(t==='dark')return true;if(t!=='auto')return false;
  try{var n=OR.clock();return n.min<n.z.netz||n.min>n.z.shkia}catch(e){return false}};
 OR.theme=function(tmp){
- var me=Object.assign(OR.me(),tmp||{}),dark=OR.isDark(),L=OR.art.look(me.father),r=D.documentElement;
- setVars(OR.palette(me.father,dark));
- r.dataset.theme=dark?'dark':'light';r.dataset.g=me.g;r.dataset.look=L.key;r.dataset.script=L.script||'';
+ var me=Object.assign(OR.me(),tmp||{}),dark=OR.isDark(),sep=!dark&&OR.store.get('theme','light')==='sepia',L=OR.art.look(me.father),r=D.documentElement;
+ setVars(OR.palette(me.father,dark,sep));
+ r.dataset.theme=dark?'dark':'light';r.dataset.paper=sep?'sepia':'';r.dataset.g=me.g;r.dataset.look=L.key;r.dataset.script=L.script||'';
  setVars({band:'url("'+new URL(OR.url('img/band/'+L.key+(me.g==='f'?'-f':'')+'.webp'),D.baseURI).href+'")'});
  var tc=$('meta[name=theme-color]');if(tc)tc.content=dark?OR.palette(me.father,true).bg:L.c1;
  var fs=OR.store.get('font',24);setVars({fs:fs+'px'});r.dataset.big=fs>=34?'2':fs>=29?'1':'0';r.dataset.face=OR.store.get('face','frank')
@@ -104,8 +107,10 @@ var ui=OR.ui={
  sec:function(t,body,o){o=o||{};return '<section class="sec '+(o.cls||'')+'"'+(o.id?' id="'+o.id+'"':'')+'><header><h2>'+esc(t)+'</h2>'+(o.more?ui.a(o.more[0],esc(o.more[1])+ico('next',14),'more'):o.end||'')+'</header>'+(o.sub?'<p class="sub">'+esc(o.sub)+'</p>':'')+body+'</section>'},
  chip:function(o){return o.to?ui.a(o.to,(o.icon||'')+esc(o.t),'chip '+(o.on?'on ':'')+(o.cls||'')):ui.b(o.act,(o.icon||'')+esc(o.t),'chip '+(o.on?'on ':'')+(o.cls||''),'',o.on!=null?' aria-pressed="'+!!o.on+'"':'')},
  seg:function(name,opts,val){return '<div class="seg" role="group">'+opts.map(function(x){return ui.b(name+':'+x[0],esc(x[1]),x[0]===val?'on':'','',' aria-pressed="'+(x[0]===val)+'"')}).join('')+'</div>'},
- top:function(t,o){o=o||{};return '<header class="bar">'+(o.back===false?'':ui.b('back',ico('back',22),'ib','חזרה'))+'<h1>'+esc(t)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</h1><div class="ba">'+(o.tools||'')+'</div></header>'},
- head:function(t,sub,o){o=o||{};return '<header class="tabhead"><div class="band" aria-hidden="true"></div><div class="th">'+(OR.path()!=='home'&&/^(siddur|pardes|psalms|people)$/.test(OR.path())?ui.b('back',ico('back',22),'ib','חזרה'):'')+'<div><h1>'+esc(t)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div><div class="ha">'+(o.tools||'')+ui.a('search',ico('search',21),'ib','חיפוש')+'</div></div></header>'},
+ /* כפתור הרקע: קבוע בראש כל מסך. לבן, קלף, כהה, או לפי השעה */
+ bg:function(s){return ui.b('paper',ico('paper',s||21),'ib pg','צבע הרקע')},
+ top:function(t,o){o=o||{};return '<header class="bar">'+(o.back===false?'':ui.b('back',ico('back',22),'ib','חזרה'))+'<h1>'+esc(t)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</h1><div class="ba">'+(o.tools||'')+ui.bg()+'</div></header>'},
+ head:function(t,sub,o){o=o||{};return '<header class="tabhead"><div class="band" aria-hidden="true"></div><div class="th">'+(OR.path()!=='home'&&/^(siddur|pardes|psalms|people)$/.test(OR.path())?ui.b('back',ico('back',22),'ib','חזרה'):'')+'<div><h1>'+esc(t)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div><div class="ha">'+(o.tools||'')+ui.bg()+ui.a('search',ico('search',21),'ib','חיפוש')+'</div></div></header>'},
  wait:function(t){return '<div class="wait" role="status"><i></i><span>'+esc(t||'רגע')+'</span></div>'},
  empty:function(t,s,act){return '<div class="empty"><b>'+esc(t)+'</b>'+(s?'<p>'+esc(s)+'</p>':'')+(act||'')+'</div>'},
  band:function(){return '<div class="band" aria-hidden="true"></div>'},
@@ -221,6 +226,13 @@ acts.back=function(){OR.back()};acts.again=function(){render()};acts.go=function
 acts.sheet=function(){OR.closeSheet()};
 $('#sheet').addEventListener('click',function(e){if(e.target===this)OR.closeSheet();else if(e.target.closest('a[href^="#"]'))OR.closeSheet()});
 $('#sheet').addEventListener('cancel',function(e){e.preventDefault();OR.closeSheet()});
+var PAPERS=[['light','לבן'],['sepia','קלף'],['dark','כהה'],['auto','לפי השעה']];
+function paperNote(v){return v==='auto'?'לבן ביום, וכהה מהשקיעה עד הזריחה.':'נשמר לכל הסידור.'}
+OR.papers=function(){var v=OR.store.get('theme','light');return '<div class="pps" role="group" aria-label="צבע הרקע">'+PAPERS.map(function(x){return ui.b('paperset:'+x[0],'<i class="pp-'+x[0]+'"></i><span>'+x[1]+'</span>',x[0]===v?'on':'','',' aria-pressed="'+(x[0]===v)+'"')}).join('')+'</div><p class="ppn">'+paperNote(v)+'</p>'};
+acts.paper=function(){OR.sheet('צבע הרקע',OR.papers())};
+acts.paperset=function(v){OR.store.set('theme',v);OR.theme();
+ [].forEach.call(D.querySelectorAll('.pps button'),function(b){var on=b.dataset.do==='paperset:'+v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ [].forEach.call(D.querySelectorAll('.ppn'),function(n){n.textContent=paperNote(v)})};
 acts.theme=function(v){OR.store.set('theme',v||(OR.isDark()?'light':'dark'));OR.theme();if(!v)OR.toast(OR.isDark()?'תצוגת לילה':'תצוגת יום')};
 
 /* ---------- שיתוף והעתקה ---------- */
