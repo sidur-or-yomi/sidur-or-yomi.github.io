@@ -132,6 +132,12 @@ if(!kind){
   return caches.open('or-notes').then(function(k){return k.put(base()+'__notes',new Response(sg,{headers:{'content-type':'application/json'}}))}).then(function(){
    if(OR.store.get('push.sent','')===day+sg.length+OR.art.hash(sg))return c.items.length;
    return sub().then(function(x){return fetch(api(),{method:'POST',body:JSON.stringify({endpoint:x.endpoint,times:c.items.map(function(i){return [i.at,Math.round((i.until-i.at)/1000)]})})})}).then(function(r){if(r.ok)OR.store.set('push.sent',day+sg.length+OR.art.hash(sg));return c.items.length})})}
+ /* מה שסומן בכפתור של ההתראה כשהסידור היה סגור. sw.js שומר, וכאן קוראים ומוחקים */
+ N.notify.marks=function(){if(!N.notify.web())return Promise.resolve([]);var u=base()+'__marks';
+  return caches.open('or-notes').then(function(k){return k.match(u).then(function(r){return r?r.json():[]}).then(function(a){return a.length?k.delete(u).then(function(){return a}):a})}).catch(function(){return []})};
+ /* מורידים מהמסך התראות של שלבים שכבר סומנו: {tag:1} */
+ N.notify.clear=function(gone){if(!N.notify.web())return;try{navigator.serviceWorker.ready.then(function(r){return r.getNotifications?r.getNotifications():[]}).then(function(l){l.forEach(function(n){if(gone[n.tag])n.close()})}).catch(function(){})}catch(e){}};
+ try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='marks'&&N.onmarks)N.onmarks()})}catch(e){}
 }
 
 /* ---------- מבחוץ פנימה ---------- */

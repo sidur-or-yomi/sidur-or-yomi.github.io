@@ -234,7 +234,16 @@ var lock=null;OR.awake=function(on){try{if(on&&navigator.wakeLock&&!lock)navigat
 
 /* ---------- מה כבר נעשה היום ---------- */
 /* היום של האדם: מהקימה עד השינה. השקיעה לא מוחקת סימונים, וערבית של הלילה לא נראית מחר כאילו כבר נאמרה */
-OR.did={iso:function(){var n=OR.clock();return n.min<Math.min(n.z.alot,210)?OR.engine.add(n.iso,-1):n.iso},key:function(){return 'did.'+OR.did.iso()},has:function(k){return !!(OR.store.get(this.key(),{})[k])},set:function(k,v){var d=Object.assign({},OR.store.get(this.key(),{}));if(v===false)delete d[k];else{var at=1;try{var n=OR.clock();at=Math.max(1,Math.round(n.min+(this.iso()!==n.iso?1440:0)))}catch(e){}d[k]=v&&v!==1&&v!==true?v:at}OR.store.set(this.key(),d)},
+OR.did={iso:function(){var n=OR.clock();return n.min<Math.min(n.z.alot,210)?OR.engine.add(n.iso,-1):n.iso},key:function(){return 'did.'+OR.did.iso()},
+ /* ערבית שייכת ללילה, עד עלות השחר. היא מסומנת בשתי דרכים: מהכרטיס (דקות, ביום שבו הלילה התחיל) ומהתזכורת (חותמת זמן, ביום העברי שלמחרת).
+    סימון של אמש לא נחשב לערבית של הערב */
+ night:function(){var n=OR.clock(),E=OR.engine,D=n.min<n.z.alot?E.add(n.iso,-1):n.iso,a=+OR.store.get('did.'+D,{}).arvit||0,b=+OR.store.get('did.'+E.add(D,1),{}).arvit||0;return {D:D,next:E.add(D,1),a:a&&a<1e6?a:0,b:b>=1e6?b:0}},
+ has:function(k){if(k==='arvit'){var x=this.night();return !!(x.a||x.b)}return !!(OR.store.get(this.key(),{})[k])},
+ set:function(k,v){
+  if(k==='arvit'){var x=this.night(),o=Object.assign({},OR.store.get('did.'+x.D,{})),p;
+   if(v===false){if(x.a){delete o.arvit;OR.store.set('did.'+x.D,o)}if(x.b){p=Object.assign({},OR.store.get('did.'+x.next,{}));delete p.arvit;OR.store.set('did.'+x.next,p)}return}
+   var c=OR.clock();o.arvit=Math.max(1,Math.round(c.min+(x.D!==c.iso?1440:0)));OR.store.set('did.'+x.D,o);return}
+  var d=Object.assign({},OR.store.get(this.key(),{}));if(v===false)delete d[k];else{var at=1;try{var n=OR.clock();at=Math.max(1,Math.round(n.min+(this.iso()!==n.iso?1440:0)))}catch(e){}d[k]=v&&v!==1&&v!==true?v:at}OR.store.set(this.key(),d)},
  /* מה נעשה היום, ומתי: [[מפתח, דקות מחצות]] */
  times:function(){var d=OR.store.get(this.key(),{});return Object.keys(d).filter(function(k){return typeof d[k]==='number'&&d[k]>1}).map(function(k){return [k,d[k]]})}};
 

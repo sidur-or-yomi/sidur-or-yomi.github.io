@@ -20,6 +20,8 @@ function ini(x){return '<span class="tin" aria-hidden="true">'+E(x.n.replace(/^(
    כל אדר בשנה פשוטה הוא אדר אחד. בשנה מעוברת מי שנפטר באדר סתם מופיע בשניהם, והשורה אומרת באיזה אדר מדובר. אין כאן הכרעה. */
 function falls(x,d){if(!x.d)return '';var m=d.monthNum,two=!!d.leap&&x.mn===12&&!x.a,mon=!d.leap&&x.mn>=12?m===12:x.mn===12?(two?m===12||m===13:m===12):m===x.mn;
  if(!mon)return '';if(d.day===x.d)return two?'two':'yes';return x.d===30&&d.day===29&&d.monthLength===29?'short':''}
+/* מי מהעץ שיום השנה שלו ביום העברי הזה */
+OR.treeOn=function(q){return all().filter(function(x){return x.d&&falls(x,q)})};
 OR.treeNames=function(){return all().filter(function(x){return x.d}).map(function(x){return x.n})};
 OR.treeDays=function(d){var l=all().filter(function(x){return x.d}),o=[],i;if(!l.length)return o;var me=OR.me(),en=OR.engine;
  for(i=0;i<=3;i++){var q=i?en.day(en.add(d.iso,i),{walled:me.walled}):d;l.forEach(function(x){var f=falls(x,q);if(!f)return;

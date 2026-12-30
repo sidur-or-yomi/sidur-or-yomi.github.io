@@ -43,7 +43,11 @@ T.opt=opt;
 T.hour=function(v){var m=/^\s*(\d{1,2})\s*(?:[:.\s]\s*(\d{1,2}))?\s*$/.exec(v||'')||/^\s*(\d{1,2})(\d\d)\s*$/.exec(v||'');if(!m)return null;var h=+m[1],n=+(m[2]||0);return h>23||n>59?null:h*60+n};
 T.now=function(){return OR.testNow?+new Date(OR.testNow):Date.now()};
 function hm(ms){var m=Math.floor(E._.local(ms).min);return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)}
-function mark(id){var p=ID.exec(id);return p?+(St.get('did.'+p[2],{})||{})[p[1]]||0:0}
+/* הסימון של שלב, כחותמת זמן. מה שסומן בכרטיס של מסך היום שמור בדקות, וערבית שסומנה שם שמורה ביום שבו הלילה התחיל */
+function mark(id){var p=ID.exec(id);if(!p)return 0;var v=+(St.get('did.'+p[2],{})||{})[p[1]]||0,y;
+ if(p[1]!=='arvit')return v&&v<1e6?E._.stamp(p[2],v)||1:v;
+ if(v>=1e6)return v;
+ y=E.add(p[2],-1);v=+(St.get('did.'+y,{})||{}).arvit||0;return v&&v<1e6?E._.stamp(y,v)||1:0}
 function setMark(id,v){var p=ID.exec(id);if(!p)return;var k='did.'+p[2],d=Object.assign({},St.get(k,{}));if(v)d[p[1]]=v;else delete d[p[1]];St.set(k,d)}
 
 /* ---------- יום אחד ----------
@@ -168,6 +172,12 @@ OR.act.remdone=function(id){
  OR.toast(p[1]==='tefillin'?OR.withName(OR.say({plain:'יישר כוח',short:'יישר כוח',warm:'תזכה למצוות',hasid:'א ישר כח'})):OR.say(AMEN),['ביטול','remundo:'+id]);
  allow()
 };
+/* התפילין של היום, אם הן עוד מחכות */
+T.today=function(){var me=OR.me(),o=opt(me);if(!o.on||!o.tef)return null;var iso=OR.clock().iso,d=T.days(me,o,iso,0,1)[0],s=d&&d.iso===iso&&d.stages.filter(function(x){return x.k==='tefillin'})[0];return s&&!s.marked&&T.now()<s.until?s:null};
+/* מי שסימן שחרית נשאל פעם אחת אם הניח תפילין. ״כן״ סוגר את התזכורת של היום */
+OR.askTef=function(){var s=T.today();if(!s||!DOM)return false;
+ OR.sheet('עם תפילין?','<p style="margin:0 0 16px;font-size:18px">הנחת היום תפילין?</p><div class="chips">'+ui.b('tefyes:'+s.id,'כן, הנחתי','btn')+ui.b('sheet:x','עוד לא','btn lite')+'</div><p class="sub" style="margin-top:14px;color:var(--ink2)">״כן״ מוריד את התזכורת של התפילין להיום.</p>');return true};
+OR.act.tefyes=function(id){OR.closeSheet();OR.act.remdone(id)};
 OR.act.remundo=function(id){if(!ID.test(id))return;setMark(id,0);OR.$('#toast').className='';redraw()};
 OR.act.tefdone=function(){var s=T.state();if(s&&s.k==='tefillin')OR.act.remdone(s.id)};
 OR.act.tefwait=function(){
@@ -189,7 +199,7 @@ OR.act.remset=function(){
   var me=OR.me(),o=opt(me),f=me.g==='f',t=('0'+Math.floor(o.at/60)).slice(-2)+':'+('0'+o.at%60).slice(-2),h='<div class="rdset">';
   var ts=T.state();if(ts&&ts.k==='tefillin'&&!ts.last&&ts.s)h+='<p style="margin:0 0 12px">'+ui.b('tefwait','להסתיר עכשיו, ולהזכיר לי לפני '+ts.s.endName,'btn lite sm')+'</p>';
   h+=sw('on','להציג את התזכורת','במסך היום: מה עכשיו, וכמה זמן נשאר',o.on);
-  if(!o.on)return h+'</div>';
+  if(!o.on)return h+(OR.hil?OR.hil.settings(sw):'')+'</div>';
   h+='<h3>מה להזכיר</h3>'+(f?'':sw('tef','תפילין','',o.tef))+sw('mincha','מנחה','',o.mincha)+sw('arvit','ערבית','',o.arvit);
   h+='<h3>מאיזו שעה להזכיר?</h3><div class="rhour"><input type="text" inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="done" value="'+t+'" aria-label="מאיזו שעה להזכיר"><button type="button" class="btn sm" data-do="remhour">לשמור</button></div><p class="rhs" role="status">'+(hour||'אפשר להקליד, למשל 8:30')+'</p>';
   if(o.tef)h+='<h3>השעון של התפילין יורד עד</h3>'+ui.seg('remend',[['shkia','השקיעה'],['tzet','צאת הכוכבים']],o.end)+
@@ -199,13 +209,14 @@ OR.act.remset=function(){
     :sw('pin','להשאיר התראה קבועה למעלה','עם שעון שיורד, גם כשהסידור סגור. בלי צליל.',o.pin));
    if(o.pin&&perm&&perm!=='on')h+='<p style="margin:10px 0;color:var(--ink2)">ההתראות של הסידור כבויות בטלפון.</p>'+ui.b('remask','לאשר התראות','btn sm')
   }
+  if(OR.hil)h+=OR.hil.settings(sw);
   return h+'</div>'
  }
  function re(){var b=OR.$('#sheet .sb');if(b)b.innerHTML=body();redraw()}
  function bind(){
   OR.$('#sheet').onchange=function(ev){
    var k=ev.target.dataset.rem,v=ev.target.checked;if(!k)return;
-   if(k==='on')St.set('rem.on',v);else if(k==='tef')St.set('tef.off',!v);else if(k==='mincha'||k==='arvit'||k==='pin')St.set('rem.'+k,v);
+   if(k==='on')St.set('rem.on',v);else if(k==='tef')St.set('tef.off',!v);else if(k==='mincha'||k==='arvit'||k==='pin')St.set('rem.'+k,v);else if(k==='hil'){St.set('hil.rem',v);T.arm()}
    if(k==='pin'&&v)allow();
    re()
   };
@@ -233,19 +244,21 @@ T.items=function(){
  var me=OR.me(),o=opt(me),out=[],kind=K(),now=T.now();if(!o.on||!o.tef)return out;
  T.days(me,o,OR.clock().iso,0,14).forEach(function(d){
   var s=d.stages[0];if(!s||s.k!=='tefillin'||s.marked)return;
-  if(St.get('tef.morn',true)&&!(kind&&o.pin)&&s.from0>now)out.push({id:'tefillin-am-'+d.iso,at:s.from0,until:s.until,title:TITLE.tefillin,body:'אפשר '+s.body+'.',path:'home'});
+  if(St.get('tef.morn',true)&&!(kind&&o.pin)&&s.from0>now)out.push({id:'tefillin-am-'+d.iso,at:s.from0,until:s.until,title:short(s),body:'',path:'home'});
   var at=s.until-o.lead*MIN;
   if(d.eve&&(kind==='ios'||kind==='web'))return;                              /* באייפון התראה לא נעלמת לבד, ולכן לא שולחים אותה סמוך לשבת */
-  if(at>now&&at>s.start)out.push({id:'tefillin-'+d.iso,at:at,until:s.until,title:'תפילין, לפני '+s.endName,body:(o.lead===120?'נשארו ':'נשארה ')+LD[o.lead]+' '+s.body+'.',path:'home'})
+  if(at>now&&at>s.start)out.push({id:'tefillin-'+d.iso,at:at,until:s.until,title:'תפילין · '+(o.lead===120?'נשארו ':'נשארה ')+LD[o.lead],body:s.body,path:'home'})
  });
  return out
 };
+/* הכותרת של התראה: מה, ועד מתי. בלי מילים מיותרות */
+function short(s){return NAME[s.k]+' · עד '+hm(s.until)}
 /* התוכנית של ההתראה הקבועה: מאתמול בערב ועד עוד שבועיים. החוזה כתוב בראש native.js */
 T.plan=function(){
  var me=OR.me(),o=opt(me),ios=/^(ios|web)$/.test(K()),S=E._.serial;
  return {days:T.days(me,o,OR.clock().iso,1,14).map(function(d){
-  return {iso:d.iso,line:LINES[S(d.iso)%LINES.length],end:d.end,stages:(ios&&d.eve?d.stages.slice(0,1):d.stages).map(function(s){
-   return {id:s.id,icon:s.k,from:s.from,start:s.start,until:s.until,title:s.title,soon:s.soon,body:s.body,done:s.done,marked:s.marked,clears:s.clears||[]}})}
+  return {iso:d.iso,line:'',end:d.end,stages:(ios&&d.eve?d.stages.slice(0,1):d.stages).map(function(s){
+   return {id:s.id,icon:s.k,from:s.from,start:s.start,until:s.until,title:NAME[s.k],short:short(s),soon:s.soon,body:s.body,done:s.done,marked:s.marked,clears:s.clears||[]}})}
  })}
 };
 /* כל התזכורות של הסידור נשלחות יחד. כל מודול מוסיף את שלו ל־OR.reminders */
@@ -264,12 +277,15 @@ function arm(){
  }).then(function(s){
   if(s!=='on')return;var a=[],o=opt();
   OR.reminders.forEach(function(f){a=a.concat(f())});a.sort(function(x,y){return x.at-y.at});
-  if(!N.kind&&o.on&&o.pin){var nw=Date.now();T.plan().days.forEach(function(d){d.stages.forEach(function(x){var at=x.start||x.from;if(!x.marked&&at>nw)a.push({id:x.id,at:at,until:x.until,title:x.title,body:x.body,path:'home'})})});a.sort(function(x,y){return x.at-y.at})}
-  N.notify.set(a.slice(0,60));if(N.kind)N.notify.pin(o.on&&o.pin?T.plan():null)
+  if(!N.kind&&o.on&&o.pin){var nw=Date.now();T.plan().days.forEach(function(d){d.stages.forEach(function(x){var at=Math.max(x.start,x.from);if(!x.marked&&at>nw)a.push({id:x.id,at:at,until:x.until,title:x.short,body:'',path:'home'})})});a.sort(function(x,y){return x.at-y.at})}
+  N.notify.set(a.slice(0,60));if(N.kind)N.notify.pin(o.on&&o.pin?T.plan():null);
+  /* באתר: התראה של שלב שכבר סומן יורדת מהמסך */
+  else if(N.notify.clear){var gone={},any=0;T.days(OR.me(),o,OR.clock().iso,1,2).forEach(function(d){d.stages.forEach(function(x){if(x.marked){gone[x.id]=1;any=1}})});if(any)N.notify.clear(gone)}
  }).catch(function(){})
 }
 /* מבקשים רשות להתראות רק אחרי מעשה של המשתמש בתזכורת, לא בפתיחה */
 function allow(){var N=OR.native;if(!N||!N.kind&&!N.notify.web())return;N.notify.state().then(function(s){return s==='ask'?N.notify.ask():s}).then(function(){T.arm()}).catch(function(){})}
+T.allow=allow;
 if(OR.native)OR.native.onmarks=T.arm;
 /* הסידור כבר במסך הבית, ועוד לא נשאל אם לשלוח התראות: שאלה אחת, פעם אחת */
 OR.askPush=function(){if(K()!=='web'||!OR.installed||!OR.installed()||W0()!=='default'||St.get('push.no',0))return '';

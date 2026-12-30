@@ -32,7 +32,7 @@ OR.points=function(n,d,me){
 var line=function(x){return ui.row({to:x.to,icon:ui.pi(x.i,44),t:x.t,s:x.s})};
 OR.prayLine=function(n,d){return OR.points(n,d,OR.me()).filter(function(x){return x.line})[0]||null};
 OR.pointsBox=function(n,d){
- var a=OR.points(n,d,OR.me()).filter(function(x){return !x.line});if(!a.length)return '';
+ var a=OR.points(n,d,OR.me()).filter(function(x){return !x.line&&!(OR.hil&&/^tree\/day\//.test(x.to||''))});if(!a.length)return '';
  a=a.filter(function(x){return x.top}).concat(a.filter(function(x){return !x.top}));var all=OR.store.get('ptsopen',false),s=all?a:a.slice(0,3);
  return ui.sec('מה מיוחד היום',ui.rows(s.map(line)),{end:a.length>3?ui.b('ptsopen',all?'פחות':'עוד '+(a.length-3),'more'):''})
 };

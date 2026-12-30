@@ -32,7 +32,7 @@ function arc(n){
    השעון היורד בא מהתזכורת הקבועה (OR.tefillin.state): תפילין, אחריה מנחה, אחריה ערבית. */
 function nowOf(n){
  var z=n.z,early=n.min<z.alot,k=n.svc,from=n.svcFrom,till=n.svcUntil,open=n.svcOpen,after=false,rest=false,tom=E().day(E().add(n.iso,1));
- var did=function(x){return OR.did.has(x)||x==='arvit'&&early&&!!(OR.store.get('did.'+E().add(n.iso,-1),{}).arvit)};
+ var did=function(x){return OR.did.has(x)};
  if(k==='shacharit'&&did(k)){k='mincha';from=z.minchaGedola;till=z.candles||z.shkia;after=true}
  if(k==='mincha'&&did(k)&&!tom.shabbat&&!tom.yomtov){k='arvit';from=z.tzet;till=null;after=true}
  /* אחרי ערבית: קריאת שמע שעל המיטה. ואחריה כבר מראים את שחרית של הבוקר. אף פעם לא נשארים על תפילה שנאמרה. */
@@ -55,7 +55,7 @@ function now(n,d,st){
  if(k==='bed')acts=ui.b('did:bed',OR.i('check',15)+'קראתי','chipb');
  else if(!dn&&open)acts=ui.b(st.same?'remdone:'+st.same.id:'did:'+k,OR.i('check',15)+'התפללתי','chipb');
  if(T&&!dn)acts+=ui.b('remset',OR.i('settings',18),'tg','הגדרות התזכורת');
- if(st.tef){var f=st.tef;tef='<div class="tefr'+(f.last?' last':'')+'">'+ui.pi('tefillin',44)+ui.a('guide/tefillin','<b>'+e(f.last?f.title:'תפילין')+'</b><small>'+e(f.small||'')+'</small>','tt','תפילין: איך מניחים')+
+ if(st.tef){var f=st.tef;tef='<div class="tefr top'+(f.last?' last':'')+'">'+ui.pi('tefillin',44)+ui.a('guide/tefillin','<b>'+e(f.last?f.title:'תפילין')+'</b><small>'+e(f.small||'')+'</small>','tt','תפילין: איך מניחים')+
   (f.left!=null?'<span class="cd2" data-tef role="timer" aria-live="off">'+T.fmt(f.left)+'</span>':'')+ui.b('remdone:'+f.id,'הנחתי','btn sm')+'</div>'}
  try{pl=OR.prayLine?OR.prayLine(n,d):null}catch(x){}
  var endl=st.ts&&st.ts.k==='end'&&(dn||k==='bed')?'<p class="nend">'+e(st.ts.title||'')+(st.ts.small?' · '+e(st.ts.small):'')+'</p>':'';
@@ -67,9 +67,9 @@ function now(n,d,st){
  var go=dn?'':mw?ui.a(mw.to,'<small>בינתיים</small>'+e(mw.t),'btn lite mw','בינתיים, עד התפילה: '+mw.t):ui.a('pray/'+k,k==='bed'?'לקריאה':OR.say({plain:'להתפלל',short:'לתפילה'}),'btn');
  var tm=E().day(E().add(n.iso,1)),restT=st.ts&&st.ts.k==='end'&&st.ts.title?st.ts.title:OR.withName(E().day(n.focusIso).shabbat||tm.shabbat?'שבת שלום':tm.yomtov?'חג שמח':'יישר כוח');
  var head=dn?'<div class="nl">'+ui.pi(n.night||n.min<n.z.alot?'bed':'candles',70)+'<div class="nt"><span class="k">'+e(OR.withName('יישר כוח'))+'</span><h2 class="sm">'+e(restT)+'</h2>'+(st.ts&&st.ts.k==='end'&&st.ts.small?'<p class="u">'+e(st.ts.small)+'</p>':'<p class="u">התפילות של היום נאמרו.</p>')+'</div></div>':
-  ui.a('pray/'+k,ui.pi({shacharit:'morning',mincha:'mincha',arvit:'arvit',bed:'bed'}[k],70)+'<span class="nt"><span class="k">'+(open?'עכשיו':k==='bed'?'לפני השינה':'התפילה הבאה')+'</span><h2'+(k==='bed'?' class="sm"':'')+'>'+(k==='bed'?'קריאת שמע שעל המיטה':t)+'</h2>'+(u&&k!=='bed'?'<span class="u">'+u+'</span>':'')+'</span>'+(open||k==='bed'?'':OR.i('next',16,'ngo')),'nl','לפתוח: '+(k==='bed'?'קריאת שמע שעל המיטה':t))+'<div class="na">'+go+acts+'</div>';
+  ui.a('pray/'+k,ui.pi({shacharit:'morning',mincha:'mincha',arvit:'arvit',bed:'bed'}[k],70)+'<span class="nt"><span class="k">'+(k==='bed'?'לפני השינה':open?'עכשיו':'התפילה הבאה')+'</span><h2'+(k==='bed'?' class="sm"':'')+'>'+(k==='bed'?'קריאת שמע שעל המיטה':t)+'</h2>'+(u&&k!=='bed'?'<span class="u">'+u+'</span>':'')+'</span>'+(open||k==='bed'?'':OR.i('next',16,'ngo')),'nl','לפתוח: '+(k==='bed'?'קריאת שמע שעל המיטה':t))+'<div class="na">'+go+acts+'</div>';
  if(dn)endl='';
- return '<section class="now n2" aria-label="עכשיו">'+(st.tef&&st.tef.last?tef+head:head+tef)+endl+plh+arc(n)+'</section>'
+ return '<section class="now n2" aria-label="עכשיו">'+tef+safe(function(){return OR.hil?OR.hil.rows(n,d):''})+head+endl+plh+arc(n)+'</section>'
 }
 /* קיצורים: שלושה שצריך כל היום, בסדר שבו פוגשים אותם (לפני האוכל, אחריו, ואשר יצר),
    והרביעי משתנה לפי השעה והיום: הבדלה במוצאי שבת, נרות בערב שבת, נרות חנוכה, ספירת העומר, הלל.
@@ -126,7 +126,7 @@ function day(n,st){
 }
 OR.act.did=function(k){var was=OR.did.has(k),x=(OR.dayPath(OR.clock()).filter(function(y){return y.k===k})[0]||{}).t||'';
  var el=document.querySelector('.day .st[data-k="'+k+'"]');
- var go=function(){OR.did.set(k,was?false:1);OR.store.set('dayused',true);redo();if(!was)OR.toast('נעשה'+(x?': '+x:''),['ביטול','undid:'+k])};
+ var go=function(){OR.did.set(k,was?false:1);OR.store.set('dayused',true);redo();if(!was)OR.toast('נעשה'+(x?': '+x:''),['ביטול','undid:'+k]);if(!was&&k==='shacharit'&&OR.askTef)OR.askTef()};
  if(!was&&el&&!OR.store.get('dayopen',false)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){el.classList.add('going');setTimeout(go,260)}else go()};
 OR.act.undid=function(k){OR.did.set(k,false);OR.$('#toast').className='';redo()};
 OR.act.dayopen=function(){OR.store.set('dayopen',!OR.store.get('dayopen',false));redo()};
