@@ -234,17 +234,18 @@ OR.screen('verses',function(a){
  var q=a[0]||'',only=a[1]||'';
  return F.tanakh(q).then(function(r){
   if(!r)return {t:q||'מילים בתנ״ך',tab:'pardes',trail:false,html:ui.top(q||'מילים בתנ״ך')+ui.empty('המילה הזאת לא נמצאה בתנ״ך','אפשר לנסות כתיב אחר, או מילה אחת בלי תוספות.',ui.a('search','לחיפוש','btn'))};
-  var w=r.to.slice(7),book=r.books.filter(function(b){return b.id===only})[0];if(!book)only='';
-  var seen={},list=r.at.filter(function(h){var k=h.join('/');if(seen[k]||only&&ID(h[0])!==only)return false;return seen[k]=1}),keys={f:{},k:{}};
+  var w=r.to.slice(7),PART={torah:['תורה',1,5],neviim:['נביאים',6,26],ketuvim:['כתובים',27,39]}[only],book=r.books.filter(function(b){return b.id===only})[0];
+  if(PART){var inPart=function(i){return i>=PART[1]&&i<=PART[2]};book={t:PART[0],n:r.at.filter(function(h){return inPart(h[0])}).length}}else if(!book)only='';
+  var seen={},list=r.at.filter(function(h){var k=h.join('/');if(seen[k]||only&&(PART?h[0]<PART[1]||h[0]>PART[2]:ID(h[0])!==only))return false;return seen[k]=1}),keys={f:{},k:{}};
   r.forms.forEach(function(f){keys.f[nf(f[0])]=1});[false,true].forEach(function(p){_.cuts(r.pointed,p).slice(0,1).forEach(function(y){keys.k[y.k]=1})});
   var G=[['תורה',1,5],['נביאים',6,26],['כתובים',27,39]].map(function(g){var l=r.books.filter(function(b){var i=b.id==='psalms'?27:+b.id.slice(1);return i>=g[1]&&i<=g[2]}),n=l.reduce(function(s,b){return s+b.n},0);
    return l.length?'<div class="fam"><h3>'+g[0]+' <small>'+n.toLocaleString('he-IL')+'</small></h3><div class="chips">'+l.map(function(b){return ui.chip({to:'verses/'+w+(b.id===only?'':'/'+b.id),t:b.t+' '+b.n,on:b.id===only})}).join('')+'</div></div>':''}).join('');
   var fm=r.forms.slice(0,40).map(function(f){return E(f[0])+' '+f[1]}).join(', ')+(r.forms.length>40?' ועוד':''),pr=r.forms.filter(function(f){return nf(f[0])!==nf(r.word)}).slice(0,2).map(function(f){return f[0]});
   var note='נזכרת '+times(r.count)+' בתנ״ך (בנוסח שבסידור'+(pr.length?', כולל צורות כמו '+pr.join(', '):'')+').';
-  return {t:r.word+' בתנ״ך',tab:'pardes',kind:'text',html:ui.top(r.word,{sub:only?book.t+': '+times(book.n):times(r.count)+' בתנ״ך'})+OR.trail.html()+'<div class="sec" style="padding-top:10px"><p class="sub">'+E(note)+'</p>'+G+
+  return {t:r.word+' בתנ״ך',tab:'pardes',kind:'text',html:ui.top(r.word,{sub:only?book.t+': '+(book.n?times(book.n):'לא נמצאה'):times(r.count)+' בתנ״ך'})+OR.trail.html()+'<div class="sec" style="padding-top:10px"><p class="sub">'+E(note)+'</p>'+G+
    '<details class="fold"><summary>איך ספרנו</summary><p class="sub" style="padding:0 0 10px;margin:0">הצורות: '+fm+'. נספרת כל היקרות, גם כשהמילה באה פעמיים בפסוק. כתיב חסר ומלא נספרים יחד. כשהכתיב והקרי שונים, נספר הקרי. צורות כמו ירושלימה, שפירושן אל ירושלים, נספרות. צורות עם סיומת אחרת, או ברבים, אינן בפנים.</p></details>'+
    (r.other.length?'<div class="fam"><h3>אותן אותיות, מילה אחרת</h3><div class="chips">'+r.other.slice(0,8).map(function(o){return ui.chip({to:o.to,t:o.pointed+' '+o.count})}).join('')+'</div></div>':'')+
-   '</div><div class="sec"><h2>'+(only?'ב'+(only==='psalms'?'תהילים':'ספר '+E(book.t)):'הפסוקים')+'</h2><div id="vl">'+ui.wait()+'</div></div>',
+   '</div><div class="sec"><h2>'+(only?'ב'+(PART?PART[0]:only==='psalms'?'תהילים':'ספר '+E(book.t)):'הפסוקים')+'</h2><div id="vl">'+ui.wait()+'</div></div>',
    after:function(root,o){var box=OR.$('#vl',root),mem='v:'+w+'/'+only,n0=o&&o.back&&more[mem]||STEP;fill(box,list,keys,0,n0,mem)}}})});
 var more={};
 function fill(box,l,keys,from,to,mem){

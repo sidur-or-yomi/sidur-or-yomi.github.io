@@ -40,13 +40,25 @@ function fam(b){var i=b.t.indexOf(' על ');return b.base&&i>0?b.t.slice(0,i):''
 function bookRow(S,b,short){var k=thumb(b.id),se=OR.pd.seen(b.id).length,at=OR.pd.at(b.id),t=short&&fam(b)?b.t.slice(b.t.indexOf(' על ')+1):b.t;
  return ui.row({to:'book/'+b.id,icon:k?'<span class="bth">'+A.pic(k,{small:1})+'</span>':'',t:t,s:OR.pd.size(S,b.id),end:at?'<span class="cont">המשך</span>':se?'נפתח':null})}
 /* מדף קטן: ספרי היסוד כשורות, והמפרשים מקובצים לפי שם המפרש */
+/* הכל בריבועים: לכל ספר יסוד ולכל מפרש ריבוע עם ציור */
+var COVER=['greenbook','books','parchment','lampbook','dawnbook','scroll','lampscroll','quill','ink'];
+function tile(to,pic,name,line){return ui.a(to,pic+'<b>'+E(name)+'</b>'+(line?'<small>'+line+'</small>':''),'bt')}
+function cover(id,i){var k=A.book(id);return k&&thumb(id)?'<span class="bth2">'+A.pic(k,{small:1})+'</span>':ui.pi(COVER[i%COVER.length],54)}
+function bookTile(S,b,i,name){var at=OR.pd.at(b.id);return tile('book/'+b.id,cover(b.id,i),name||b.t,at?'<span class="cont">המשך</span>':E(OR.pd.size(S,b.id)))}
 function subHtml(S,g,s){
  var plain=s.books.filter(function(b){return !fam(b)}),f={},order=[];
  s.books.forEach(function(b){var k=fam(b);if(!k)return;if(!f[k]){f[k]=[];order.push(k)}f[k].push(b)});
- var two=plain.length>=6&&!order.length&&plain.every(function(b){return b.t.length<15&&!thumb(b.id)}),rows=plain.map(function(b){return two?ui.row({to:'book/'+b.id,t:b.t,end:OR.pd.at(b.id)?'<span class="cont">המשך</span>':E(OR.pd.size(S,b.id)),arrow:false}):bookRow(S,b)});
- if(two)return ui.sec(s.t,'<div class="rows bk2">'+rows.join('')+'</div>');
- order.forEach(function(k){var l=f[k];rows.push(l.length===1?bookRow(S,l[0]):ui.row({to:'pardes/'+g.id+'/'+s.id+'/'+encodeURIComponent(k),t:k,s:l.length+' ספרים',end:null}))});
- return ui.sec(s.t,ui.rows(rows))}
+ /* מסכתות ורשימות ארוכות של שמות קצרים: ריבועים קטנים בלי ציור */
+ var small=plain.length>=6&&!order.length&&plain.every(function(b){return b.t.length<15&&!thumb(b.id)});
+ if(small)return ui.sec(s.t,'<div class="bl6 shelf sm">'+plain.map(function(b){return tile('book/'+b.id,'',b.t,OR.pd.at(b.id)?'<span class="cont">המשך</span>':E(OR.pd.size(S,b.id)))}).join('')+'</div>');
+ var tiles=plain.map(function(b,i){return bookTile(S,b,i)});
+ order.forEach(function(k,i){var l=f[k];tiles.push(l.length===1?bookTile(S,l[0],plain.length+i):tile('pardes/'+g.id+'/'+s.id+'/'+encodeURIComponent(k),ui.pi(COVER[(plain.length+i)%COVER.length],54),k,l.length+' ספרים'))});
+ return ui.sec(s.t,'<div class="bl6 shelf">'+tiles.join('')+'</div>')}
+/* חיפוש קטן בתוך תורה, נביאים או כתובים */
+function seek(g){return /^(torah|neviim|ketuvim)$/.test(g.id)?'<form class="gseek" data-gseek="'+g.id+'" role="search"><input type="search" name="q" autocomplete="off" enterkeyhint="search" aria-label="חיפוש ב'+g.t+'" placeholder="חיפוש ב'+g.t+': מילה, או ״'+({torah:'בראשית כז',neviim:'ישעיהו מ',ketuvim:'תהילים כג'})[g.id]+'״"><button type="submit" class="ib" aria-label="לחפש">'+OR.i('search',20)+'</button></form>':''}
+document.addEventListener('submit',function(e){var f=e.target.closest&&e.target.closest('form[data-gseek]');if(!f)return;e.preventDefault();var q=f.q.value.trim();if(!q)return;
+ var hit=OR.findBooks(q,3).filter(function(x){return /^book\/[^/]+\/\d/.test(x.path)})[0];
+ OR.go(hit?hit.path:/\s/.test(q)?'search/'+encodeURIComponent(q):'verses/'+encodeURIComponent(q)+'/'+f.dataset.gseek)});
 
 function labels(paths){return Promise.all(paths.map(function(p){return OR.pardes.label(p).then(function(l){return OR.gloss?OR.gloss.expand(l,'label'):l})}))}
 function last(S){var o=St.get('bookat',{});return Object.keys(o).filter(function(id){return S.byId[id]}).sort(function(a,b){return o[b].at-o[a].at}).slice(0,3).map(function(id){return {id:id,p:'book/'+id+'/'+o[id].c+(o[id].u>1?'/'+o[id].u:''),lp:'book/'+id+'/'+o[id].c}})}
@@ -73,8 +85,8 @@ OR.screen('pardes',function(a){return Promise.all([OR.need('shelf'),OR.gloss?OR.
 function gate(S,g,sub,family){
  var subs=OR.pd.subs(S,g);
  if(sub&&family){var s=subs.filter(function(x){return x.id===sub})[0],l=s?s.books.filter(function(b){return fam(b)===family}):[];
-  return {t:family,tab:'pardes',html:ui.top(family,{sub:g.t+' · '+l.length+' ספרים'})+OR.trail.html()+'<div class="sec" style="padding-top:6px">'+ui.rows(l.map(function(b){return bookRow(S,b,true)}))+'</div>'}}
- return {t:g.t,tab:'pardes',html:ui.top(g.t,{sub:g.s})+OR.trail.html()+subs.map(function(s){return subHtml(S,g,s)}).join('')+(g.id==='tefila'?'<div class="sec"><p class="sub">התפילות של היום נמצאות בלשונית סידור, לפי הנוסח של הבית.</p></div>':'')}}
+  return {t:family,tab:'pardes',html:ui.top(family,{sub:g.t+' · '+l.length+' ספרים'})+OR.trail.html()+'<div class="sec" style="padding-top:6px"><div class="bl6 shelf">'+l.map(function(b,i){return bookTile(S,b,i,b.t.indexOf(' על ')>0?b.t.slice(b.t.indexOf(' על ')+1):b.t)}).join('')+'</div></div>'}}
+ return {t:g.t,tab:'pardes',html:ui.top(g.t,{sub:g.s})+OR.trail.html()+seek(g)+subs.map(function(s){return subHtml(S,g,s)}).join('')+(g.id==='tefila'?'<div class="sec"><p class="sub">התפילות של היום נמצאות בלשונית סידור, לפי הנוסח של הבית.</p></div>':'')}}
 
 /* ---------- למסך החיפוש ---------- */
 var VAL={א:1,ב:2,ג:3,ד:4,ה:5,ו:6,ז:7,ח:8,ט:9,י:10,כ:20,ל:30,מ:40,נ:50,ס:60,ע:70,פ:80,צ:90,ק:100,ר:200,ש:300,ת:400};

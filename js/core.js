@@ -89,7 +89,8 @@ OR.theme=function(tmp){
  r.dataset.theme=dark?'dark':'light';r.dataset.paper=paper;r.dataset.g=me.g;r.dataset.look=L.key;r.dataset.script=L.script||'';
  setVars({band:'url("'+new URL(OR.url('img/band/'+L.key+(me.g==='f'?'-f':'')+'.webp'),D.baseURI).href+'")'});
  var tc=$('meta[name=theme-color]');if(tc)tc.content=dark?OR.palette(me.father,true).bg:L.c1;
- var fs=OR.store.get('font',24);setVars({fs:fs+'px'});r.dataset.big=fs>=34?'2':fs>=29?'1':'0';r.dataset.face=OR.store.get('face','frank')
+ /* א+ מגדיל את כל הסידור, לא רק את נוסח התפילה: המסך כולו מוגדל ב־z, והנוסח נשאר בדיוק בגודל שנבחר. במסך צר ההגדלה קטנה יותר */
+ var fs=OR.store.get('font',24),z=Math.max(1,Math.min(1+Math.max(0,fs-24)*.022,(innerWidth||390)/330,1.25));setVars({fs:(fs/z).toFixed(2)+'px',z:z.toFixed(3),zn:Math.min(z,1.1).toFixed(3)});r.dataset.big=fs>=34?'2':fs>=29?'1':'0';r.dataset.face=OR.store.get('face','frank')
 };
 
 /* ---------- שעון ---------- */
@@ -171,13 +172,15 @@ W.addEventListener('scroll',function(){if(cur.key!=null&&!cur.busy)pos[cur.key]=
 var retried='';
 function render(back){
  var my=++seq,path=OR.path(),a=path.split('/'),name=a.shift(),fn=screens[name];
+ /* קישור ששלחו לך (פרק תהילים, סיפור, צדיק, קריאה משותפת) נפתח ישר, גם לפני שבחרו משהו */
+ var open=/^(group|privacy|in|story|person)$/.test(name)||(name==='psalms'&&a[0]==='ch');
  var st=history.state&&history.state.k;if(st==null){st=++idx+'.'+Date.now()%1e6;history.replaceState({k:st,orPrevious:cur.key||null},'',location.hash||'#home')}
  /* באתר: מסך הכניסה עולה מהחלק הראשון של הקוד. כל מסך אחר מחכה רגע לחלק השני */
- if(OR.lateSrc&&(OR.me().done||/^(group|privacy|in)$/.test(name)||!screens.welcome)){$('#app').innerHTML=ui.wait();OR.lateLoad().then(function(){if(my===seq)render(back)},function(){if(my===seq){$('#app').innerHTML=ui.top('')+ui.empty('אין כרגע חיבור','כשהרשת חוזרת אפשר לנסות שוב.',ui.b('again','ניסיון נוסף','btn'))}});return}
+ if(OR.lateSrc&&(OR.me().done||open||!screens.welcome)){$('#app').innerHTML=ui.wait();OR.lateLoad().then(function(){if(my===seq)render(back)},function(){if(my===seq){$('#app').innerHTML=ui.top('')+ui.empty('אין כרגע חיבור','כשהרשת חוזרת אפשר לנסות שוב.',ui.b('again','ניסיון נוסף','btn'))}});return}
  var y=back?pos[st]||0:0;if(cur.leave)try{cur.leave()}catch(e){}
  OR.closeSheet();
  if(OR.isResting&&OR.engine&&OR.isResting()&&screens.rest){fn=screens.rest;a=[]}
- else if(!OR.me().done&&!/^(group|privacy|welcome|in)$/.test(name)&&screens.welcome){fn=screens.welcome;a=[]}
+ else if(!OR.me().done&&!open&&name!=='welcome'&&screens.welcome){fn=screens.welcome;a=[]}
  if(!fn){fn=screens.lost;a=[path]}
  if(TABS.some(function(t){return t[0]===path}))OR.trail.clear();else if(back)OR.trail.trim(path);
  cur={path:path,key:st,tab:cur.tab,busy:true};

@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 var ui=OR.ui,A=OR.art,step=0,pick={},group='';
-var GROUPS=OR.GROUPS=[['africa','צפון אפריקה'],['bavel','עיראק, סוריה ופרס'],['teiman','תימן ואתיופיה'],['sfarad','ספרד, טורקיה ואיטליה'],['ashkenaz','אשכנז וליטא'],['hasidut','חסידות'],['eretz','ארץ ישראל']];
+var GROUPS=OR.GROUPS=[['africa','מרוקאים, תוניסאים, לובים'],['bavel','עיראקים, פרסים, חלבים'],['teiman','תימנים, אתיופים, הודים'],['sfarad','ספרדים, טורקים, יוונים'],['ashkenaz','אשכנזים'],['hasidut','חסידים'],['eretz','ישראלים']];
 function cities(v){return OR.engine.cities.map(function(c){return '<option value="'+c.id+'"'+(v===c.id?' selected':'')+'>'+OR.esc(c.n)+'</option>'}).join('')}
 function com(){return OR.sets.communities}
 /* בזמן שממלאים שם ועיר, מביאים בשקט את הציורים של העדות והחסידויות, ואחריהם את מה שמסך היום צריך */

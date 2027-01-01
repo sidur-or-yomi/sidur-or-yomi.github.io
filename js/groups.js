@@ -782,7 +782,7 @@ const TROUBLE = {
   gone: () => 'החלוקה הזאת לא נמצאה. אולי המארגן סיים אותה, או שהקישור לא הועתק במלואו.',
   input: () => 'משהו לא הסתדר בבקשה הזאת. אפשר לנסות שוב.',
   date: () => 'התאריך לא מתאים. בוחרים יום מהיום והלאה, עד שנה.',
-  text: () => 'הטקסט הזה עוד לא מוכן לחלוקה במכשיר הזה.',
+  text: () => 'הספר עוד לא ירד לטלפון. בודקים שיש אינטרנט ומנסים שוב.',
   readers: () => 'יש יותר קוראים מקטעים. כדאי לבחור מספר קטן יותר.',
   taken: x => 'ה' + x + ' הזה כבר אצל קורא אחר. אפשר לבחור ' + x + ' פנוי.',
   moved: () => 'החלוקה השתנתה בינתיים. הנה המצב עכשיו.',
@@ -1124,7 +1124,9 @@ function make(env) {
     const rows = type === 'text' ? [] : await rowsOf(type), text = [];
     for (let c = K.from || 1; c <= Math.min(K.to || 1e4, rows.length); c++) {
       const w = rows[c - 1].map(countWords);
-      text.push(type === 'tikun' ? { b: type, c, w: [total(w)], t: 'תהילים ' + num(TIKUN[c - 1]) } : { b: type, c, u: 1, w, t: K.names ? K.names.split('|')[c - 1] : K.t });
+      const t = K.names ? K.names.split('|')[c - 1] : K.t;
+      // o.whole: a section is one unit, so it is never torn between two readers
+      text.push(type === 'tikun' ? { b: type, c, w: [total(w)], t: 'תהילים ' + num(TIKUN[c - 1]) } : o.whole ? { b: type, c, w: [total(w)], t } : { b: type, c, u: 1, w, t });
     }
     return { type, text };
   }

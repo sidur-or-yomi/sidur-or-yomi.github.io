@@ -54,6 +54,13 @@ function tabHistory(H,S){
   (h.note?'<div class="sec">'+note(h.note)+'</div>':'');
 }
 
+/* מי שאיתו זה התחיל: בחצרות החסידים ובבני הישיבות. הסיפור נלקח מעמוד האדם, עם המקורות שלו */
+var START={breslov:'ah-nachman',chabad:'ah-tanya',gur:'ah-rimalter',belz:'ah-belzfirst',vizhnitz:'vizhnitz-tzemach',satmar:'oy-author-chasuh',sanz:'sanz-chaim',bobov:'bobov-shlomo',karlin:'karlin-shlomo',slonim:'slonim-avraham',hasid:'ah-besht',aleksander:'vurka-yitzchak',amshinov:'vurka-yitzchak',ashlag:'ashlag-yehuda',biale:'ah-kadosh',boston:'boston-pinchas-david',boyan:'ruzhin-yisrael',dzikov:'dzikov-eliezer',lelov:'lelov-david',modzitz:'kuzmir-yechezkel',munkacs:'munkacs-shlomo',nadvorna:'nadvorna-mordechai',pittsburgh:'nadvorna-mordechai',rachmas:'chernobyl-mordechai',radzin:'ah-ishbitz',sadigura:'ruzhin-yisrael',shomer:'shomer-aharon',skver:'chernobyl-mordechai',sochatchov:'ah-sochatchov',spinka:'spinka-yosef-meir',toldot:'shomer-aharon',toldotavraham:'toldot-avraham-yitzchak',sephyeshiva:'ah-attia'};
+function startBox(c,P,cx){var p=P&&P.byId[START[c.id]],t=c.intro||c.line;if(!t&&!p)return '';
+ return '<section class="hs-start"><h2>'+(/^(morocco|eretz|religious)$/.test(c.id)?'על הבית':'איך זה התחיל')+'</h2>'+(t?'<p>'+OR.linkNames(E(t),cx)+'</p>':'')+
+  (p?ui.a('person/'+p.id,OR.seal(p,{size:52})+'<span><small>מי שאיתו זה התחיל</small><b>'+E(p.s||p.n)+'</b></span>'+OR.i('next',16),'hs-who')+'<p class="hs-tale" data-start="'+p.id+'">'+E(p.lead||'')+'</p>'+ui.a('person/'+p.id,'לסיפור המלא','more'):'')+'</section>'}
+function fillStart(root){var el=root.querySelector('.hs-tale'),P=OR.sets.people,p=el&&P&&P.byId[el.dataset.start];if(!p)return;
+ OR.need('bio-'+p.era).then(function(){var b=(OR.sets['bio-'+p.era]||{})[p.id];if(b&&b.bio&&b.bio[0]&&el.isConnected)el.textContent=b.bio[0]}).catch(function(){})}
 OR.screen('community',function(a){return Promise.all([OR.need('communities'),houses()].concat(['people','stories','hilulot','housestudy'].map(function(x){return OR.need(x).catch(function(){})}))).then(function(r){
  var c=OR.community(a[0]);if(!c)return {t:'',html:ui.top('')+ui.empty('הקהילה לא נמצאה','')};
  var me=OR.me(),P=OR.sets.people,S=OR.sets.stories,H=OR.sets.hilulot,D=r[1],house=(D.houses||{})[c.id],L=A.look(c.id),fam=OR.family(c.id),t=OR.engine.day(OR.clock().focusIso),mine=me.father===c.id||me.mother===c.id;
@@ -83,11 +90,11 @@ OR.screen('community',function(a){return Promise.all([OR.need('communities'),hou
  return {t:title,kind:'text',html:head+
   '<div class="hn2">'+A.houseSeal(c.id,84)+'<div><h1>'+E(c.n)+'</h1>'+(function(){/* הברכה של הבית לפי היום: שבת, מוצאי שבת, חג. ביום חול אין ברכה */var h=c.hello||{},n=OR.clock(),dn=OR.engine.day(n.iso),mo=dn.weekday===6&&n.min>=n.z.tzet,g=mo?h.motzash:dn.yomtov||dn.chol?h.hag:dn.weekday===6||dn.weekday===5?h.shabbat:'';return g?'<p class="hello">'+E(g)+'</p>':''})()+'</div></div>'+
   ((D.ask||{})[c.id]?'<p class="hs-ask">'+E(D.ask[c.id])+'</p>':'')+
-  '<div class="prose">'+(c.intro?'<p>'+OR.linkNames(E(c.intro),cx)+'</p>':c.line?'<p>'+E(c.line)+'</p>':'')+'</div>'+
+  startBox(c,P,cx)+
   (kids.length?'<div class="sec" style="padding-top:12px">'+chips(kids)+'</div>':'')+
   (quick.length?'<div class="sec" style="padding-top:12px">'+ui.rows(quick)+'</div>':'')+
   (house?tales:'')+
-  (greats.length?ui.sec('גדולי הבית','<div class="kin wide">'+greats.slice(0,12).map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:72})+'<b>'+E(p.s||p.n)+'</b><small>'+E(OR.years(p)||A.ERA_NAMES[p.era])+'</small>')}).join('')+'</div>',{more:[house?'community/'+c.id+'/sages':'people/house/'+c.id,'כולם']}):'')+
+  (greats.length?ui.sec('גדולי הבית','<div class="kin wide">'+(c.face&&P?c.face.map(function(i){return P.byId[i]}).filter(Boolean):greats.slice(0,12)).map(function(p){return ui.a('person/'+p.id,OR.seal(p,{size:72})+'<b>'+E(p.s||p.n)+'</b><small>'+E(OR.years(p)||A.ERA_NAMES[p.era])+'</small>')}).join('')+'</div>',{more:[house?'community/'+c.id+'/sages':'people/house/'+c.id,'כולם'+(greats.length>12?' ('+greats.length+')':'')]}):'')+
   ((c.moments||[]).length?ui.sec('הרגעים של הבית',c.moments.filter(function(x){return !x.who||x.who==='all'||x.who===me.g}).map(function(x,i){return '<div class="mom">'+A.pic([A.face(c.id)].concat(L.more)[(i+1)%(L.more.length+1)],{small:1})+'<div><h3>'+E(x.t)+'</h3><p>'+OR.linkNames(E(x.b),cx)+'</p>'+(OR.studyOf?OR.studyOf(x.id):'')+'</div></div>'}).join('')):'')+
   (house?'':tales)+
   (cu.length?ui.sec('המנהגים שלנו',cu.map(cus).join(''),{sub:'מנהג אבותיכם בידיכם. במקום שהמנהג אצלכם שונה, הולכים לפי הבית.'}):'')+
@@ -96,7 +103,7 @@ OR.screen('community',function(a){return Promise.all([OR.need('communities'),hou
   (hs.length?ui.sec('ההילולות של השנה',ui.rows(hs.slice(0,6).map(function(r){var p=P&&P.byId[r.p]||{id:r.p,n:r.n,era:'acharonim',c:r.c};return ui.row({to:'person/'+r.p,icon:OR.seal(p,{size:44}),over:OR.gem(r.d)+' ב'+r.m+(o(r)===0?' · היום':''),t:p.s||r.n,s:p.lead||''})})),{more:hs.length>6?['calendar','בלוח']:null}):'')+
   ((c.songs||[]).length||(c.books||[]).length?ui.sec('שירים וספרים',ui.rows(songRows(c).concat((c.books||[]).slice(0,6).map(function(b){var n=OR.bookName?OR.bookName(b):'';return n?ui.row({to:'book/'+b,icon:OR.i('book',22),t:n}):''})))):'')+
   (near.length?ui.sec('מסורות קרובות',chips(near)):'')+
-  '<div class="sec">'+(mine?'':ui.b('sethouse:'+c.id,'זה הבית שלי','btn lite')+' ')+ui.a('houses','כל הקהילות','btn ghost')+'</div>'}})});
+  '<div class="sec">'+(mine?'':ui.b('sethouse:'+c.id,'זה הבית שלי','btn lite')+' ')+ui.a('houses','כל הקהילות','btn ghost')+'</div>',after:fillStart}})});
 OR.act.sethouse=function(){OR.go('settings/house')};
 
 /* המשך מעמוד סיפור: עוד סיפור מאותו בית, ודרך אל הבית. נקרא ממסך הסיפור. */
@@ -126,8 +133,13 @@ function roots(){return Promise.all([OR.need('communities'),OR.need('people').ca
    var box=q.querySelector('.hs-find'),field=box.querySelector('input'),out=box.querySelector('.hs-list'),n=box.querySelector('[role=status]'),btns=[].slice.call(box.querySelectorAll('[data-g]')),g='';
    function draw(){
     var words=norm(field.value).split(' ').filter(Boolean),res=entries.filter(function(x){return (!g||x.c.group===g)&&words.every(function(w){return x.text.indexOf(w)>=0})});
-    n.textContent=res.length===1?'קהילה אחת':res.length?res.length+' קהילות':'לא נמצאה קהילה. נסו שם קצר יותר או בחרו ״הכול״.';
-    out.innerHTML=ui.rows(res.map(function(x){return x.html}));
+    /* ב״הכול״ החצרות החסידיות מכונסות בשורה אחת, שלא ימלאו את כל המסך */
+    /* מי שבחר חצר חסידית, החצרות פתוחות לפניו */
+    var hasid=[me.father,me.mother,me.court].some(function(i){return i&&C.byId[i]&&C.byId[i].group==='hasidut'}),fold=!g&&!words.length&&!hasid,court=fold?res.filter(function(x){return x.c.group==='hasidut'&&!mine(x.c)}):[];
+    if(fold)res=res.filter(function(x){return court.indexOf(x)<0});
+    n.textContent=res.length===1?'קהילה אחת':res.length?(res.length+court.length)+' קהילות':'לא נמצאה קהילה. נסו שם קצר יותר או בחרו ״הכול״.';
+    out.innerHTML=(court.length?'<button type="button" class="hs-courts">'+ui.pi('lyre',44)+'<span><b>חסידים</b><small>'+court.length+' חצרות: גור, ויז׳ניץ, חב״ד, ברסלב ועוד</small></span>'+OR.i('next',16)+'</button>':'')+ui.rows(res.map(function(x){return x.html}));
+    var cb=out.querySelector('.hs-courts');if(cb)cb.onclick=function(){box.querySelector('[data-g="hasidut"]').click()};
    }
    btns.forEach(function(b){b.onclick=function(){g=b.getAttribute('data-g');btns.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));x.classList.toggle('on',x===b)});draw()}});
    field.oninput=draw;draw();

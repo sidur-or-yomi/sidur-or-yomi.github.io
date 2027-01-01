@@ -5,7 +5,7 @@
 'use strict';
 var ui=OR.ui,St=OR.store,X=OR.hil={},MIN=6e4,esc=OR.esc;
 /* מי שמוצע בהגדרות. כל אחד אחר: מהעמוד שלו */
-var NAME={meir:'רבי מאיר בעל הנס',rashbi:'רבי שמעון בר יוחאי','ah-babasali':'הבבא סאלי',rambam:'הרמב״ם','ah-ari':'האר״י הקדוש','ah-orhachaim':'אור החיים הקדוש','ah-benish':'הבן איש חי','ah-hida':'החיד״א','ah-maran':'מרן הבית יוסף','ah-abiryakov':'רבי יעקב אבוחצירא','ah-besht':'הבעל שם טוב','ah-nachman':'רבי נחמן מברסלב','ah-pinto':'רבי חיים פינטו','ah-davidumoshe':'רבי דוד ומשה',moshe:'משה רבנו',rachel:'רחל אמנו',david:'דוד המלך'};
+var NAME={meir:'רבי מאיר בעל הנס',rashbi:'רבי שמעון בר יוחאי','ah-babasali':'הבבא סאלי',rambam:'הרמב״ם','ah-ari':'האר״י הקדוש','ah-orhachaim':'אור החיים הקדוש','ah-benish':'הבן איש חי','ah-hida':'החיד״א','ah-maran':'מרן הבית יוסף','ah-abiryakov':'רבי יעקב אבוחצירא','ah-besht':'הבעל שם טוב','ah-nachman':'רבי נחמן מברסלב','ah-pinto':'רבי חיים פינטו','ah-davidumoshe':'רבי דוד ומשה','ah-chafetz':'החפץ חיים','ah-chazonish':'החזון איש','ah-kanievsky':'הרב חיים קניבסקי','ah-chatamsofer':'החת״ם סופר',moshe:'משה רבנו',rachel:'רחל אמנו',david:'דוד המלך'};
 X.GREAT=Object.keys(NAME);
 function PB(){return OR.sets.people?OR.sets.people.byId:null}
 X.name=function(id){var p=(PB()||{})[id]||{};return NAME[id]||p.s||p.n||''};
@@ -13,31 +13,43 @@ X.has=function(id){return !!(St.get('hil.f',{})||{})[id]};
 X.list=function(){var f=St.get('hil.f',{})||{};return Object.keys(f).filter(function(i){return f[i]})};
 /* האם יום ההילולא h חל ביום העברי q. אדר: בשנה פשוטה אדר אחד, ובשנה מעוברת אדר סתם נזכר באדר ב׳. אותו כלל של לוח ההילולות */
 X.hits=function(h,q){if(!h||q.day!==h.d)return false;var m=q.monthNum;if(m===12&&q.leap)return h.mn===12&&h.leap===1;if(m===13)return h.mn===13||h.mn===12;if(m===12)return h.mn===12||h.mn===13;return h.mn===m};
-/* מי שיום ההילולא שלו ביום הזה: קודם מי שביקשתי, אחריו הבית שלי, ואחריו מי שכל ישראל מכירים (משה רבנו, רבי שמעון בר יוחאי).
-   הילולא של בית אחר לא נדחפת לראש המסך */
+/* של מי מציגים: all כל הצדיקים, מכל העדות (כך מתחילים) · home הבית שלי ומי שבחרתי · off בלי */
+X.mode=function(){return St.get('hil.off',false)?'off':St.get('hil.only',false)?'home':'all'};
+/* מי שיום ההילולא שלו ביום הזה: קודם מי שביקשתי, אחריו הבית שלי, ואחריו שאר צדיקי ישראל. נר להילולא אינו שייך לעדה אחת */
 X.today=function(d){
- var pb=PB(),out=[],seen={};if(!pb)return out;
+ var pb=PB(),out=[],seen={},mode=X.mode();if(!pb)return out;
  X.list().forEach(function(i){var p=pb[i];if(p&&X.hits(p.h,d)){seen[i]=1;out.push({id:i,mine:1})}});
- if(!St.get('hil.off',false)&&OR.sets.hilulot&&OR.family){
+ if(mode!=='off'&&OR.sets.hilulot&&OR.family){
   var me=OR.me(),f=OR.family(me.father),m=me.mother?OR.family(me.mother):{},rest=[];
-  OR.sets.hilulot.on(d).forEach(function(r){var p=pb[r.p];if(!p||seen[r.p])return;var home=(r.c||[]).some(function(c){return f[c]||m[c]});if(home||p.lvl>=3&&!(r.c||[]).length){seen[r.p]=1;rest.push({id:r.p,home:home,lvl:p.lvl||1})}});
-  rest.sort(function(a,b){return (b.home?4:0)+b.lvl-(a.home?4:0)-a.lvl});out=out.concat(rest)}
+  OR.sets.hilulot.on(d).forEach(function(r){var p=pb[r.p];if(!p||seen[r.p])return;var home=(r.c||[]).some(function(c){return f[c]||m[c]});if(home||mode==='all'&&p.lvl>=2){seen[r.p]=1;rest.push({id:r.p,home:home,lvl:p.lvl||1})}});
+  rest.sort(function(a,b){return (b.home?8:0)+b.lvl-(a.home?8:0)-a.lvl});out=out.concat(rest)}
  return out};
-/* השורות שבראש מסך היום */
+/* ראש מסך היום: כרטיס אחד ״נרות היום״, וכל שם כפתור לעמוד שלו */
+var SHOW=4;
 X.rows=function(n,d){
- var pb=PB(),lit=St.get('hil.lit',{})||{},h='',k=0;
+ var pb=PB(),lit=St.get('hil.lit',{})||{},h='';
  if(OR.treeDays)OR.treeDays(d).forEach(function(y){var now=/^היום/.test(y.s),key='yz-'+String(y.to).split('/').pop()+'-'+d.iso;if(now&&lit[key])return;
   h+='<div class="tefr top hilr">'+ui.pi('candle2',44)+ui.a(y.to,'<b>'+esc(y.t)+'</b><small>'+esc(y.s)+'</small>','tt',y.t)+(now?ui.b('hillit:'+key,'הדלקתי נר','btn sm'):'')+'</div>'});
- /* בשבת ובחג לא מדליקים: השורה מופיעה בלי כפתור. ובערב שבת מקדימים, ומזכירים להדליק לפני כניסת השבת */
+ if(!pb)return h;
+ /* בשבת ובחג לא מדליקים: הכרטיס מופיע בלי כפתור. ובערב שבת מקדימים, ומזכירים להדליק לפני כניסת השבת */
  var holy=!!(d.shabbat||d.yomtov),E=OR.engine,tm=!n.after&&!holy?E.day(E.add(d.iso,1),{walled:OR.me().walled}):null;if(tm&&!(tm.shabbat||tm.yomtov))tm=null;
- function row(x,q,txt,btn){var key=x.id+'-'+q.iso,p=pb[x.id];if(lit[key]||k>=2)return;k++;
-  h+='<div class="tefr top hilr">'+ui.pi('candle2',44)+ui.a('person/'+x.id,'<b>'+esc(X.name(x.id))+'</b><small>'+txt+'</small>','tt','ההילולא של '+X.name(x.id))+(btn?ui.b('hillit:'+key+(p.g==='f'?':f':''),'הדלקתי נר','btn sm'):'')+'</div>'}
- if(pb){X.today(d).forEach(function(x){row(x,d,(n.after?'הלילה ומחר':'היום')+' יום ההילולא · '+OR.gem(d.day)+' ב'+esc(d.month),!holy)});
-  if(tm)X.today(tm).forEach(function(x){row(x,tm,'ב'+(tm.shabbat?'שבת':'חג')+' יום ההילולא. מדליקים נר לפני כניסת '+(tm.shabbat?'השבת':'החג'),true)})}
+ function block(q,title,note,btn){
+  var l=X.today(q).filter(function(x){return !lit[x.id+'-'+q.iso]});if(lit['all-'+q.iso]||!l.length)return '';
+  var chip=function(x){return ui.a('person/'+x.id,esc(X.name(x.id)),'hilc'+(x.mine||x.home?' me':''),'ההילולא של '+X.name(x.id))};
+  return '<div class="hilk"><div class="hilt">'+ui.pi('candle2',44)+'<span><b>'+title+'</b><small>'+note+'</small></span>'+ui.b('hilpick',OR.i('settings',18),'hils','',' aria-label="של מי להראות נרות"')+'</div>'+
+   '<div class="hilcs">'+l.slice(0,SHOW).map(chip).join('')+(l.length>SHOW?'<span class="hilm" hidden>'+l.slice(SHOW).map(chip).join('')+'</span>'+ui.b('hilmore','ועוד '+(l.length-SHOW),'hilc more'):'')+'</div>'+
+   (btn?ui.b('hillit:all-'+q.iso,'הדלקתי נר','btn sm'):'')+'</div>'}
+ h+=block(d,(n.after?'נרות הלילה':'נרות היום'),'יום ההילולא · '+OR.gem(d.day)+' ב'+esc(d.month),!holy);
+ if(tm)h+=block(tm,'נרות ל'+(tm.shabbat?'שבת':'חג'),'מדליקים לפני כניסת '+(tm.shabbat?'השבת':'החג'),true);
  return h};
+OR.act.hilmore=function(_v,e){var m=e.parentNode.querySelector('.hilm');if(m){m.hidden=false;e.remove()}};
+OR.act.hilpick=function(){
+ var m=X.mode(),o=function(v,t,s){return ui.row({act:'hilmode:'+v,icon:ui.pi(v==='off'?'moon':'candle2',40),t:t+(m===v?' ✓':''),s:s})};
+ OR.sheet('של מי להראות נרות?',ui.rows([o('all','כל הצדיקים','מכל העדות, לפי יום ההילולא'),o('home','הבית שלי ומי שבחרתי','אפשר להחזיר בהגדרות'),o('off','להפסיק','אפשר להחזיר בהגדרות')]))};
+OR.act.hilmode=function(v){if(v==='off')St.set('hil.off',true);else{St.del('hil.off');St.set('hil.only',v==='home')}OR.closeSheet();if(OR.tick)OR.tick();OR.render(true)};
 OR.act.hillit=function(v){
  var a=v.split(':'),l=Object.assign({},St.get('hil.lit',{})),ks;l[a[0]]=Date.now();ks=Object.keys(l).sort(function(x,y){return l[y]-l[x]});ks.slice(60).forEach(function(k){delete l[k]});St.set('hil.lit',l);
- if(OR.tick)OR.tick();OR.toast(/^yz-/.test(a[0])?'לעילוי הנשמה.':a[1]==='f'?'זכותה תגן עלינו.':'זכותו תגן עלינו.')};
+ if(OR.tick)OR.tick();OR.toast(/^yz-/.test(a[0])?'לעילוי הנשמה.':'זכותם תגן עלינו.')};
 /* הכפתור שבעמוד של צדיק */
 X.bell=function(id){var on=X.has(id);return '<p class="hilb">'+ui.b('hilf:'+id,OR.i(on?'check':'candle',17)+'<span>'+(on?'מזכירים לי בהילולא':'להזכיר לי בהילולא')+'</span>','btn lite sm'+(on?' on':''),'',' aria-pressed="'+on+'"')+'</p>'};
 OR.act.hilf=function(id,el){
