@@ -128,9 +128,14 @@ OR.read={
     if(me.m||o.resume)setTimeout(go,60);else OR.toast('להמשיך מאיפה שעצרת?',['להמשיך','resume']);OR.act.resume=function(){OR.$('#toast').className='';go()}}}
  },
  save:function(mark){if(!on||!on.o.key)return;var t=mark||on.at||on.top();if(!t)return;var pl=Object.assign({},OR.store.get('place',{})),h=document.documentElement.scrollHeight-innerHeight;
-  if(!mark&&(scrollY<160||h-scrollY<60)){if(!(pl[on.o.key]||{}).m)delete pl[on.o.key]}else if(mark||!(pl[on.o.key]||{}).m)pl[on.o.key]={l:t.dataset.l,at:Date.now(),t:on.o.title||'',p:OR.path(),m:mark?1:0};
+  var end=on.o.prose&&on.ls.filter(function(x){return x.offsetParent}).pop();
+  if(!mark&&(scrollY<160||h-scrollY<60||(end&&end.getBoundingClientRect().bottom<innerHeight*.6))){if(!(pl[on.o.key]||{}).m)delete pl[on.o.key]}else if(mark||!(pl[on.o.key]||{}).m)pl[on.o.key]={l:t.dataset.l,at:Date.now(),t:on.o.title||'',p:OR.path(),m:mark?1:0};
   var k=Object.keys(pl);if(k.length>60)k.sort(function(a,b){return pl[a].at-pl[b].at}).slice(0,k.length-60).forEach(function(x){delete pl[x]});OR.store.set('place',pl)},
  detach:function(){if(!on)return;OR.read.save();removeEventListener('scroll',on.scroll);OR.awake(false);document.documentElement.classList.remove('rdon');on=null},
+ /* סיפורים ודפי צדיקים: הפסקאות הן המקומות, והסידור זוכר איפה עצרו */
+ prose:function(root,key,title){[].forEach.call(root.querySelectorAll('.prose p'),function(p,i){p.classList.add('l');p.setAttribute('data-l','p'+i)});
+  var m=(OR.store.get('place',{})[key]||{}).l,t=m&&root.querySelector('.l[data-l="'+m+'"]'),h=t&&t.closest('[hidden]');if(h){h.hidden=false;var b=root.querySelector('[data-do^="biomore"]');if(b)b.remove()}
+  OR.read.attach(root,{key:key,title:title,prose:true})},
  bar:'<div class="prog" aria-hidden="true"><i></i></div>'
 };
 OR.act.stophere=function(){if(!on)return;var t=on.top();if(!t)return;var was=t.classList.contains('mark');[].forEach.call(on.root.querySelectorAll('.mark'),function(x){x.classList.remove('mark')});

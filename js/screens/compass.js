@@ -69,5 +69,25 @@ function start(){stop();turn=0;was=false;bad=false;var jer=!here&&city().id==='j
  if(window.DeviceOrientationEvent&&OR.$('.cmr')&&phone())listen(true)}
 function draw(){var e=OR.$('.cmw');if(!e)return;e.innerHTML=body();start()}
 OR.act.cmgeo=function(){if(here){here=null;draw();return}say('מחפש את המקום...');navigator.geolocation.getCurrentPosition(function(p){here={lat:p.coords.latitude,lon:p.coords.longitude};draw()},function(){say('לא קיבלנו מיקום. הכיוון נשאר לפי העיר שלך.')},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
+/* מצפן קטן בעמוד התפילה, למי שהדליק אותו בהגדרות. בלי חיישן חי אין חץ, רק שם הכיוון, כדי שלא יטעה */
+var moff=null;
+function mstop(){if(moff){moff();moff=null}}
+function mlisten(){mstop();var f=function(e){var h=null,s=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+  if(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
+  else if((e.type==='deviceorientationabsolute'||e.absolute)&&e.alpha!=null)h=360-e.alpha;
+  var b=OR.$('.mc');if(h==null||!b)return;here=null;var p=place(),q=OR.toJerusalem(p.lat,p.lon),v=norm(h+s+decl(p)),diff=((q.deg-v+540)%360)-180;
+  b.classList.add('live');b.classList.toggle('ok',Math.abs(diff)<10);b.style.setProperty('--m',diff.toFixed(0)+'deg')};
+ addEventListener('deviceorientationabsolute',f);addEventListener('deviceorientation',f);
+ moff=function(){removeEventListener('deviceorientationabsolute',f);removeEventListener('deviceorientation',f)}}
+function mjer(){return city().id==='jerusalem'}
+OR.mini={
+ html:function(){if(!OR.store.get('cmp.mini',false))return '';var c=city(),d=mjer()?'הר הבית':DIR[Math.round(OR.toJerusalem(c.lat,c.lon).deg/45)%8];
+  return ui.b('minicmp','<i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2.5 18.5 20 12 16.2 5.5 20Z" fill="currentColor"/></svg></i><span>'+(mjer()?'':'<small>ירושלים</small>')+d+'</span>','mc','מצפן לירושלים: '+d)},
+ start:function(){mstop();var D=window.DeviceOrientationEvent;if(OR.$('.mc')&&D&&!D.requestPermission&&phone()&&!mjer())mlisten()},
+ stop:mstop};
+OR.act.minicmp=function(){var D=window.DeviceOrientationEvent,b=OR.$('.mc');
+ /* באייפון חובה אישור בנגיעה. נגיעה ראשונה מדליקה כאן, הבאה פותחת את המצפן הגדול */
+ if(D&&D.requestPermission&&phone()&&!mjer()&&b&&!b.classList.contains('live')&&!moff){D.requestPermission().then(function(r){if(r==='granted')mlisten();else OR.go('compass')},function(){OR.go('compass')});return}
+ OR.go('compass')};
 OR.screen('compass',function(){here=null;return {t:'לאן מתפללים',tab:'siddur',html:ui.top('לאן מתפללים',{sub:'מצפן לירושלים'})+'<div class="cmw">'+body()+'</div>',after:start}});
 })();

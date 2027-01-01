@@ -135,7 +135,7 @@ T.card=function(){
  if(s.k==='tefillin'&&!s.soon)btn=ui.b('remdone:'+s.id,'הנחתי','btn sm')+(s.last?'':ui.b('tefwait','תזכירו לי לפני '+e(s.s.endName),'btn lite sm'));
  else if(s.id&&!s.soon)btn=ui.b('remdone:'+s.id,'התפללתי','btn sm');
  return '<div id="tefc"><section class="tef '+s.k+' '+s.cls+(btn?'':' nob')+'" aria-label="התזכורת הקבועה">'+ui.pi(s.icon,62)+
-  '<div class="tx"><b>'+e(s.title)+'</b>'+(s.left!=null?'<span class="cd2" data-tef role="timer" aria-live="off">'+T.fmt(s.left)+'</span>':'')+
+  '<div class="tx"><b>'+e(s.title)+'</b>'+(s.left!=null&&T.cdOn()?'<span class="cd2" data-tef role="timer" aria-live="off">'+T.fmt(s.left)+'</span>':'')+
   (s.small?'<small>'+e(s.small)+'</small>':'')+(s.more?'<small class="q2">'+e(s.more)+'</small>':'')+'</div>'+
   (btn?'<div class="tb">'+btn+gear+'</div>':gear)+'</section></div>'
 };
@@ -144,7 +144,7 @@ function strip(s){
  var nav=OR.$('#nav'),e=OR.$('#tefs'),p=OR.cur().path||'',show=s&&s.last&&!/^(home|pray|book|story|q|guide|psalms\/|group|welcome|rest)/.test(p)&&!document.body.classList.contains('bare');
  if(!show){if(e)e.remove();return}
  if(!e){e=document.createElement('a');e.id='tefs';e.href='#home';nav.insertBefore(e,nav.firstChild)}
- e.innerHTML=ui.pi('tefillin',24)+'<span>תפילין, עד '+OR.esc(s.s.endName)+'</span><b data-tef>'+T.fmt(s.left)+'</b>'
+ e.innerHTML=ui.pi('tefillin',24)+'<span>תפילין, עד '+OR.esc(s.s.endName)+'</span>'+(T.cdOn()?'<b data-tef>'+T.fmt(s.left)+'</b>':'')
 }
 var last=null,sig0='';
 /* כל מה שהטלפון צריך לדעת: היום, ההגדרות והסימונים. כשמשהו מזה משתנה, התוכנית נשלחת אליו מחדש */
@@ -192,7 +192,8 @@ OR.act.teflead=function(v){
 };
 
 /* ---------- ההגדרות של התזכורת, מגלגל השיניים שבכרטיס ---------- */
-OR.act.remset=function(){
+/* אותו לוח משמש בגלגל השיניים (גיליון) ובדף ההגדרות (בתוך הדף) */
+function panel(host,into){
  var N=OR.native,kind=K(),perm='',hour='';
  function sw(k,t,s,v){return '<label class="sw"><span><b style="font-weight:650">'+t+'</b>'+(s?'<br><small>'+s+'</small>':'')+'</span><input type="checkbox" data-rem="'+k+'"'+(v?' checked':'')+'></label>'}
  function body(){
@@ -200,6 +201,7 @@ OR.act.remset=function(){
   var ts=T.state();if(ts&&ts.k==='tefillin'&&!ts.last&&ts.s)h+='<p style="margin:0 0 12px">'+ui.b('tefwait','להסתיר עכשיו, ולהזכיר לי לפני '+ts.s.endName,'btn lite sm')+'</p>';
   h+=sw('on','להציג את התזכורת','במסך היום: מה עכשיו, וכמה זמן נשאר',o.on);
   if(!o.on)return h+(OR.hil?OR.hil.settings(sw):'')+'</div>';
+  h+=sw('cd','לראות את השעון היורד','כמה זמן נשאר, בדקות ובשניות',T.cdOn());
   h+='<h3>מה להזכיר</h3>'+(f?'':sw('tef','תפילין','',o.tef))+sw('mincha','מנחה','',o.mincha)+sw('arvit','ערבית','',o.arvit);
   h+='<h3>מאיזו שעה להזכיר?</h3><div class="rhour"><input type="text" inputmode="numeric" maxlength="5" autocomplete="off" enterkeyhint="done" value="'+t+'" aria-label="מאיזו שעה להזכיר"><button type="button" class="btn sm" data-do="remhour">לשמור</button></div><p class="rhs" role="status">'+(hour||'אפשר להקליד, למשל 8:30')+'</p>';
   if(o.tef)h+='<h3>השעון של התפילין יורד עד</h3>'+ui.seg('remend',[['shkia','השקיעה'],['tzet','צאת הכוכבים']],o.end)+
@@ -212,31 +214,37 @@ OR.act.remset=function(){
   if(OR.hil)h+=OR.hil.settings(sw);
   return h+'</div>'
  }
- function re(){var b=OR.$('#sheet .sb');if(b)b.innerHTML=body();redraw()}
+ function re(){var b=into();if(b)b.innerHTML=body();redraw()}
  function bind(){
-  OR.$('#sheet').onchange=function(ev){
+  host.onchange=function(ev){
    var k=ev.target.dataset.rem,v=ev.target.checked;if(!k)return;
-   if(k==='on')St.set('rem.on',v);else if(k==='tef')St.set('tef.off',!v);else if(k==='mincha'||k==='arvit'||k==='pin')St.set('rem.'+k,v);else if(k==='hil'){St.set('hil.rem',v);T.arm()}
+   if(k==='cd')St.set('cd.off',!v);else if(k==='on')St.set('rem.on',v);else if(k==='tef')St.set('tef.off',!v);else if(k==='mincha'||k==='arvit'||k==='pin')St.set('rem.'+k,v);else if(k==='hil'){St.set('hil.rem',v);T.arm()}
    if(k==='pin'&&v)allow();
    re()
   };
-  OR.$('#sheet').onkeydown=function(ev){if(ev.key==='Enter'&&ev.target.closest('.rhour')){ev.preventDefault();OR.act.remhour()}};
+  host.onkeydown=function(ev){if(ev.key==='Enter'&&ev.target.closest('.rhour')){ev.preventDefault();OR.act.remhour()}};
   if(kind)N.notify.state().then(function(s){perm=s;re()})
  }
  /* השעה נשמרת רק בלחיצה על ״לשמור״ או באנטר. 8, 830, 8:30 ו־08.30 הם אותו דבר */
  OR.act.remhour=function(){
-  var i=OR.$('#sheet .rhour input'),m=T.hour(i&&i.value);
+  var i=host.querySelector('.rhour input'),m=T.hour(i&&i.value);
   if(m==null)hour='לא הבנתי את השעה. למשל 8:30';
   else if(m<240||m>960)hour='אפשר מ־4:00 בבוקר עד 16:00';
   else{St.set('tef.at',m);hour='נשמר. נזכיר מ־'+Math.floor(m/60)+':'+('0'+m%60).slice(-2);if(i)i.blur();re();T.arm();return}
-  var p=OR.$('#sheet .rhs');if(p)p.textContent=hour
+  var p=host.querySelector('.rhs');if(p)p.textContent=hour
  };
  OR.act.remend=function(v){St.set('tef.end',v==='tzet'?'tzet':'shkia');re()};
  OR.act.remlead=function(v){if(LD[v])St.set('tef.lead',+v);re()};
  OR.act.remask=function(){N.notify.ask().then(function(s){perm=s;re();T.arm()})};
+ return {body:body,bind:bind}
+}
+OR.act.remset=function(){
+ var sh=OR.$('#sheet'),p=panel(sh,function(){return OR.$('#sheet .sb')});
  OR.$('#toast').className='';
- OR.sheet('התזכורת הקבועה',body(),{after:bind,close:function(){OR.$('#sheet').onchange=null;OR.$('#sheet').onkeydown=null;redraw()}})
+ OR.sheet('התזכורת הקבועה',p.body(),{after:p.bind,close:function(){sh.onchange=null;sh.onkeydown=null;redraw()}})
 };
+T.mount=function(el){var p=panel(el,function(){return el});el.innerHTML=p.body();p.bind()};
+T.cdOn=function(){return !St.get('cd.off',false)};
 
 /* ---------- לטלפון ---------- */
 /* תזכורות חד־פעמיות עם צליל, לשבועיים הקרובים: בבוקר (רק כשאין התראה קבועה), ולפני סוף הזמן */

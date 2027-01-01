@@ -20,6 +20,9 @@ function tracks(){return St.get('learn.mine',{})||{}}
 /* ערבוב קבוע ליום: אותו סדר לאורך היום, סדר אחר מחר */
 OR.shuffle=function(id,seed){var s=String(id)+'|'+String(seed),h=2166136261,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return ('0000000'+(h>>>0).toString(16)).slice(-8)};
 OR.mine={
+ /* לדף ההגדרות: אותם מתגים כמו בגיליון. המניין מופיע שם ב״התפילה שלי״ */
+ rows:function(){return groups().map(function(g){return '<h3 class="mi-h">'+E(g[0])+'</h3><div class="mi-g">'+g[1].filter(function(x){return x[0]!=='me:minyan'}).map(row).join('')+'</div>'}).join('')},
+ set:function(k,on){set(k,on)},
  /* למדן: נוסח אשכנז, סדר מלא ובמניין. או מי שבחר ״סוגיה בעיון״. הדף שלו: סוגיות ולימוד, בלי סיפורים ובלי מילים טובות */
  deep:function(){var m=OR.me(),x=St.get('mine',null)||{};return !!x.iyun||(m.g!=='f'&&m.rite==='ash'&&m.mode==='full'&&!!m.minyan)},
  /* null: האדם עוד לא בחר */

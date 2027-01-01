@@ -147,7 +147,7 @@ OR.screen('person',function(a,cv){return Promise.all([OR.need('people'),OR.need(
   var srcs=(st&&st.src&&!OR.srcName(st.src,b.src)?[['',st.src]]:[]).concat(b.src||[]);
   return OR.moreChips('person/'+p.id,(p.r||[]).map(function(x){return 'person/'+x[1]}).concat(lib.map(function(s){return 'story/'+s.id}),['person/'+p.id]),near.concat([cs&&{t:OR.houseName(cs),to:'community/'+cs.id},{t:'עוד מ'+A.ERA_NAMES[era],to:'people/era/'+era}])).then(function(ch){
   return OR.pardesPart({pardes:b.pardes,src:srcs,key:st&&st.src,chips:ch,back:cv&&cv.back,sub:'איפה כתוב '+(f?'עליה':'עליו')+'. לחיצה פותחת את הספר במקום המדויק.'})}).then(function(pd){
-  return {t:p.s||p.n,tab:'people',kind:'text',html:ui.top(p.s||p.n,{tools:ui.b('sharep:'+p.id,OR.i('share',21),'ib','שיתוף')+OR.read.size()})+OR.trail.html()+
+  return {t:p.s||p.n,tab:'people',kind:'text',html:ui.top(p.s||p.n,{tools:ui.b('sharep:'+p.id,OR.i('share',21),'ib','שיתוף')+OR.read.tools()})+OR.trail.html()+
    A.hero(art)+A.strip(p)+'<div class="pid pid-'+A.kind(p)+'"><div class="pis">'+OR.seal(p,{size:118,sym:1})+'</div><div class="pit"><h1>'+E(p.n)+'</h1><p>'+ui.a('people/era/'+era,E(A.ERA_NAMES[era]))+(yrs?'<br>'+E(yrs).replace(/^([^·]*) · /,'<b class="ago">$1</b><br>'):'')+((p.pl||[]).length?'<br>'+E(p.pl.join(', ')):'')+'</p>'+(today?'<p class="tdy">ההילולא היום</p>':'')+'</div></div>'+
    (p.lead?'<p class="pld">'+E(p.lead)+'</p>':'')+(OR.kinBox?OR.kinBox(p.id):'')+facts(p,b,N)+(p.h&&OR.hil?OR.hil.bell(p.id):'')+
    (st&&(st.b||[]).length?'<section class="sec sth"><small>הסיפור המוכר</small><h2>'+E(st.t)+'</h2><div class="prose prs">'+A.pic(st.pic&&!/^a-/.test(st.pic)?st.pic:st.scene?A.scene(st.scene,p.id+'s'):A.tell(st.t+' '+st.b.join(' '),p,p.id+'-1',used),{small:1,cls:'flo'})+ui.paras(st.b,cx)+'</div>'+(st.src&&!gone(st.src)?'<p class="tlf">'+ref([OR.srcName(st.src,b.src)||'לקרוא במקור',st.src],'more')+'</p>':'')+'</section>':'')+
@@ -157,7 +157,7 @@ OR.screen('person',function(a,cv){return Promise.all([OR.need('people'),OR.need(
    (fam.length?ui.sec('המשפחה',family(tagEra(fam)),{cls:'pfm'}):'')+(oth.length?ui.sec(old||f?(f?'מי היו סביבה':'מי היו סביבו'):'רבותיו, תלמידיו וחבריו',OR.kinGrid(tagEra(oth)),{cls:'pfm'}):'')+
    ((b.w||[]).length?ui.sec('מה נשאר בידינו',works(b.w)):'')+
    pd.html+(p.unsrc?'<p class="unsrc">הדף הזה נכתב מידע כללי ונבדק פעמיים. מקור כתוב עוד לא צורף אליו.</p>':'')+((b.src||[]).length?'<div class="sec allsrc">'+OR.sources(b.src).replace('<summary>מקורות','<summary>כל המקורות של הדף'):'<div>')+'</div>',
-   after:function(root){pd.after(root)}}})})})});
+   after:function(root){pd.after(root);OR.read.prose(root,'person/'+p.id,p.s||p.n)},leave:OR.read.detach}})})})});
 /* הבית עצמו גלוי. אחים, סבים וקרובים רחוקים בלחיצה, כשיש הרבה */
 function family(l){var near=/^(אבי[וה]$|אמ[וה]$|הור|אשת|בעל|נש|בנו|בנה|בתו|בתה|בנ|בת)(?! ?אח)/,a=l.filter(function(x){return near.test(x[0])}),b=l.filter(function(x){return !near.test(x[0])});
  if(!a.length||b.length<5)return OR.family2(l);return OR.family2(a)+'<details class="fold"><summary>אחים, סבים וקרובים ('+b.length+')</summary>'+OR.family2(b)+'</details>'}

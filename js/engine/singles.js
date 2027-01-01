@@ -249,7 +249,9 @@
     const il = k => on(S, k + 'IL') || on(S, 'il'), has = k => kinds.includes(k), join = l => l.filter(Boolean).join(' ');
     const bare = s => s.replace(/[\s:.,]+$/, ''), and = (s, i) => i ? (/^וְ/.test(s) ? s : 'וְ' + s) : s.replace(/^וְ/, '');
     const words = e ? { grain: '54:3', wine: '54:4', fruit: '54:5' } : a ? { grain: '436:2', wine: '436:3', fruit: '436:4' } : { grain: '64:6', wine: '64:4', fruit: '64:5' };
-    const first = kinds.map((k, i) => and(bare(r(words[k], { from: '~על ה', edit: s => s.replace(/\(וְ\)/g, '') }).replace(/^[^א-ת]+/, '')), i));
+    // A row opens with its own instruction, up to "יאמר", a dash or a colon. Only that is cut: cutting at a later "על ה" once dropped "על המחיה".
+    const own = x => x.replace(/^[^]*?(?:יאמר|—|:(?=\s*\S))\s*/, '');
+    const first = kinds.map((k, i) => { const x = own(S.raw(words[k])[0][1]).replace(/\(וְ\)/g, ''); S.clear(); return and(bare(T.say(x, S.st, [])), i); });
     const head = bare(r(e ? '54:2' : a ? '436:1' : '64:3')), body = r(e ? '54:6' : a ? '436:5' : '64:8', a ? { upto: '~ובטהרה', paren: 'drop' } : { paren: 'drop' });
     add('mein', 'ברכה מעין שלוש', head + ' ' + first.join(' ') + ' ' + body.replace(/[:.]?$/, a ? '.' : ':'));
     const mem = [];
@@ -281,7 +283,7 @@
     } else if (a) {
       const a1 = { grain: '436:6', wine: '436:7', fruit: '436:8' }, a2 = { grain: '436:10', wine: '436:11', fruit: '436:12' };
       // Away from the Land the print gives the other wording in brackets.
-      const form = (spec, k) => { const x = S.raw(spec)[0][1], m = /\((?:בחו״ל|בחוץ לארץ)[^א-ת]*([^)]*)\)/.exec(x); S.clear(); return bare(T.say(m && !il(k) ? m[1] : x.replace(/\([^)]*\)/g, ''), S.st, [])); };
+      const form = (spec, k) => { const x = own(S.raw(spec)[0][1]), m = /\((?:בחו״ל|בחוץ לארץ)[^א-ת]*([^)]*)\)/.exec(x); S.clear(); return bare(T.say(m && !il(k) ? m[1] : x.replace(/\([^)]*\)/g, ''), S.st, [])); };
       const thank = bare(r('436:5', { from: '~כי אתה' }));
       close = join([thank, ...kinds.map(k => form(a1[k], k))]) + '. ' + join([bare(r('436:9')), ...kinds.map(k => form(a2[k], k))]) + '.';
     } else {

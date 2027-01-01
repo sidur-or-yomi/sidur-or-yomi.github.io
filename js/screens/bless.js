@@ -39,18 +39,21 @@ OR.act.food=function(id){var F=OR.sets.foods,f=F.byId[id];if(!f)return;var cs=ca
 var TILE=[['bread','bread','המוציא','לחם, פיתה, חלה'],['grain','cake','מזונות','עוגה, פסטה, קרקר'],['wine','cupgold','הגפן','יין ומיץ ענבים'],['tree','pomegranate','העץ','תפוח, זית, שקד'],['ground','banana','האדמה','ירקות, בננה, אבטיח'],['allfood','water','שהכול','מים, בשר, ביצה, שוקולד']];
 var ENDT=[['pray/birkat','tablebread','ברכת המזון','אחרי סעודה עם לחם'],['pray/mein','fig','מעין שלוש','על המחיה, על הגפן, על העץ'],['pray/nefashot','tea','בורא נפשות','אחרי כל השאר']];
 OR.screen('bless',function(){return OR.need('foods').then(function(F){
- var cats={},by={};F.list.forEach(function(f){(cats[f.cat]=cats[f.cat]||[]).push(f);String(OR.foodFirst(f)||'').split('+').forEach(function(k){(by[k]=by[k]||[]).push(f)})});var ks=Object.keys(cats).sort(function(a,b){return cats[b].length-cats[a].length}),open='';
+ var cats={},by={};F.list.forEach(function(f){(cats[f.cat]=cats[f.cat]||[]).push(f);String(OR.foodFirst(f)||'').split('+').forEach(function(k){(by[k]=by[k]||[]).push(f)})});var MAGA=['bread','grain','wine','tree','ground','allfood'],rank=function(f){var i=MAGA.indexOf(String(OR.foodFirst(f)||'').split('+')[0]);return i<0?9:i},
+  of=function(k){var n={},best=9,top=0;cats[k].forEach(function(f){var r=rank(f);n[r]=(n[r]||0)+1;if(n[r]>top){top=n[r];best=r}});return best};
+ var ks=Object.keys(cats).sort(function(a,b){return of(a)-of(b)||cats[b].length-cats[a].length}),open='';
  function show(k){var isB=/^b:/.test(k),key=k.slice(2),l=isB?by[key]||[]:cats[key]||[],b=isB&&F.first[key],box=OR.$(isB?'#flb':'#flc'),other=OR.$(isB?'#flc':'#flb');
   if(other)other.innerHTML='';[].forEach.call(document.querySelectorAll('#fc .chip,#fc .bt'),function(x){x.classList.toggle('on',x.getAttribute('data-do')===(isB?'fb:':'fcat:')+key&&open!==k)});
   open=open===k?'':k;if(!box)return;
-  box.innerHTML=!open?'':(b&&b.say?'<div class="blt bl-say"><small>נוסח הברכה</small><p class="txt" style="padding:0">'+OR.txt(b.say)+'</p></div>':'')+'<div class="rows">'+l.slice().sort(function(x,y){return x.n.localeCompare(y.n,'he')}).map(OR.foodRow).join('')+'</div>';
+  box.innerHTML=!open?'':(b&&b.say?'<div class="blt bl-say"><small>נוסח הברכה</small><p class="txt" style="padding:0">'+OR.txt(b.say)+'</p></div>':'')+'<div class="rows">'+l.slice().sort(function(x,y){return rank(x)-rank(y)||x.n.localeCompare(y.n,'he')}).map(OR.foodRow).join('')+'</div>';
   if(open&&box.scrollIntoView)setTimeout(function(){var r=box.getBoundingClientRect();if(r.top>innerHeight*.62)box.scrollIntoView({block:'center',behavior:'smooth'})},40)}
  return {t:'מה מברכים?',tab:'siddur',html:ui.top('מה מברכים?')+'<div class="ph bl-ph">'+A.pic('table',{eager:1})+'</div>'+ui.band()+
   '<div class="sec" style="padding-top:14px"><input type="search" id="fq" placeholder="במבה, סושי, מרק עוף, אבטיח…" aria-label="שם המאכל" autocomplete="off" enterkeyhint="search"><div class="rows" id="fr" style="margin-top:6px"></div><div id="fc">'+
+   ui.rows([ui.row({to:'moments',icon:ui.pi('rainbow',46),t:'ברכות של רגע',s:'על קשת, רעם, ריח טוב ובשורה טובה'})])+
    '<h2 class="bl-h">לפני שאוכלים</h2><div class="bl6">'+TILE.map(function(t){return ui.b('fb:'+t[0],ui.pi(t[1],62)+'<b>'+t[2]+'</b><small>'+t[3]+'</small>','bt',t[2]+': '+t[3])}).join('')+'</div><div id="flb"></div>'+
    '<h2 class="bl-h">אחרי שאכלו</h2><div class="bl6 e3">'+ENDT.map(function(t){return ui.a(t[0],ui.pi(t[1],62)+'<b>'+t[2]+'</b><small>'+t[3]+'</small>','bt',t[2]+': '+t[3])}).join('')+'</div>'+
    '<h2 class="bl-h">לפי סוג המאכל</h2><div class="bl6 cats">'+ks.map(function(k){return ui.b('fcat:'+k,ui.pi(FCP[k]||'bread',54)+'<b>'+E((F.cats&&F.cats[k])||k)+'</b>','bt')}).join('')+'</div><div id="flc" style="margin-top:10px"></div>'+
-   ui.rows([ui.row({to:'moments',icon:ui.pi('rainbow',46),t:'ברכות של רגע',s:'על קשת, רעם, ריח טוב ובשורה טובה'})])+
+   
    '<p class="sub" style="margin-top:16px">הברכה תלויה באופן ההכנה ובעיקר המאכל. בספק שואלים רב.</p></div></div>',
  after:function(){var q=OR.$('#fq');q.addEventListener('input',function(){var v=q.value.trim(),l=v?F.find(v,14):[];OR.$('#fr').innerHTML=v.length<2?'':l.length?l.map(OR.foodRow).join(''):'<p class="sub" style="padding:14px 0">לא מצאנו. אפשר לכתוב מילה אחת, למשל אורז.</p>';OR.$('#fc').hidden=v.length>1});
   OR.act.fcat=function(k){show('c:'+k)};OR.act.fb=function(k){show('b:'+k)}}}})});
